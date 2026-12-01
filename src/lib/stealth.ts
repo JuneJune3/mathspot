@@ -43,6 +43,11 @@ export function write(key: string, value: string) {
   window.dispatchEvent(new Event(SETTINGS_EVENT));
 }
 
+/** Metered cloud browsing is always off unless the user explicitly enables it. */
+export function cloudOptIn(value: string | null): boolean {
+  return value === "true";
+}
+
 /** Only http(s) URLs are allowed as panic targets or custom icons. */
 export function safeUrl(v: string, fallback: string): string {
   return /^https?:\/\//i.test(v.trim()) ? v.trim() : fallback;

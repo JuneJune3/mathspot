@@ -19,7 +19,7 @@ import l7 from "@/assets/logo7.asset.json";
 
 const LOGOS = [l7, l1, l2, l3, l4, l5, l6].map((l) => l.url);
 
-export type View = "home" | "gaming" | "chat" | "settings" | "profile" | "browse";
+export type View = "home" | "gaming" | "chat" | "settings" | "profile" | "browse" | "inbox" | "links";
 
 export type Live = {
   sessionId: string;

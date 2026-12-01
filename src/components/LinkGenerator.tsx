@@ -42,7 +42,8 @@ export default function LinkGenerator() {
 
   return (
     <div className="rounded-xl border border-site-import-card bg-site-import-background p-6 text-site-import-foreground">
-      <h3 className="m-0 mb-4 text-xl font-bold">Link Generator</h3>
+      <h1 className="m-0 mb-2 text-2xl font-bold">MathSpot Link Generator</h1>
+      <p className="m-0 mb-5 text-sm text-site-import-muted-foreground">Create a share link to this MathSpot site.</p>
       <form onSubmit={generate} className="space-y-4">
         <label className="block">
           <span className="mb-1 block text-sm text-site-import-muted-foreground">Page (optional)</span>

@@ -10,7 +10,9 @@
 - [ ] Pure black + white theme, no purple
 - [ ] Password vault for signed-in members
 - [ ] Call rooms with join codes
-- [ ] Link generator: MathSpot links only
 
 ## Done
+- [x] Owner inbox in the sidebar, restricted to the admin account
+- [x] Cloud browsing is opt-in and uses only the owner's project API keys
+- [x] MathSpot-only link generator restored in the sidebar
 - [x] Build errors from synced components fixed

@@ -12,6 +12,10 @@ import { useIdle, usePrefs, usePrefsEffects } from "@/lib/prefs";
 import { ExtraView, type Live, type View } from "@/routes/-views";
 import { createFileRoute } from "@tanstack/react-router";
 import { ContactInbox, ContactModal } from "@/components/Contact";
+import LinkGenerator from "@/components/LinkGenerator";
+import { useAuth } from "@/hooks/useAuth";
+import { amAdmin } from "@/lib/games.functions";
+import { cloudOptIn, KEYS, read } from "@/lib/stealth";
 import MusicPill from "@/components/MusicPill";
 import MusicHub from "@/components/MusicHub";
 import SlotBadges from "@/components/SlotBadges";
@@ -59,6 +63,23 @@ function Index() {
   const [address, setAddress] = useState("");
   const open = useServerFn(openSite);
   const close = useServerFn(closeSite);
+  const checkAdmin = useServerFn(amAdmin);
+  const { user } = useAuth();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setAdmin(false);
+    if (user) {
+      checkAdmin()
+        .then((result) => {
+          if (!cancelled) setAdmin(result.admin);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [user, checkAdmin]);
   const prefs = usePrefs();
   usePrefsEffects(prefs);
   const [notice, setNotice] = useState("");
@@ -87,7 +108,13 @@ function Index() {
     setError("");
     setNotice("");
     try {
-      const res = await open({ data: { query: target, provider: prefs.provider } });
+      const res = await open({
+        data: {
+          query: target,
+          provider: prefs.provider,
+          cloud: cloudOptIn(read(KEYS.cloudKernel)),
+        },
+      });
       setLive(res);
       setView("browse");
     } catch (err: any) {
@@ -190,6 +217,18 @@ function Index() {
         <path d="m21 21-4.3-4.3" />
       </svg>
     ),
+    link: (
+      <svg {...ic}>
+        <path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1" />
+        <path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" />
+      </svg>
+    ),
+    inbox: (
+      <svg {...ic}>
+        <path d="M4 4h16v16H4z" />
+        <path d="M4 14h4l2 3h4l2-3h4" />
+      </svg>
+    ),
   };
   const openMusic = () => {
     setMusicOpen(true);
@@ -228,7 +267,21 @@ function Index() {
             icon={I.games}
           />
           <NavBtn label="Music" active={musicOpen} onClick={openMusic} icon={I.music} />
+          <NavBtn
+            label="Link Generator"
+            active={view === "links"}
+            onClick={() => setView("links")}
+            icon={I.link}
+          />
           <div className="flex-1" />
+          {admin && (
+            <NavBtn
+              label="Owner Inbox"
+              active={view === "inbox"}
+              onClick={() => setView("inbox")}
+              icon={I.inbox}
+            />
+          )}
           <NavBtn
             label="Account"
             active={view === "profile"}
@@ -269,8 +322,13 @@ function Index() {
         />
         {contactOpen && <ContactModal onClose={() => setContactOpen(false)} />}
         <main className="relative flex flex-1 flex-col min-w-0 overflow-y-auto">
-          {view === "profile" && <ContactInbox />}
-          {view !== "home" && (
+          {view === "inbox" && <ContactInbox />}
+          {view === "links" && (
+            <div className="mx-auto w-full max-w-2xl px-6 py-14">
+              <LinkGenerator />
+            </div>
+          )}
+          {view !== "home" && view !== "inbox" && view !== "links" && (
             <ExtraView
               view={view}
               setView={setView}
