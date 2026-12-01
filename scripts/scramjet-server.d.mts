@@ -1,3 +1,3 @@
-import type { Server } from "node:http";
+import type { HttpServer } from "vite";
 
-export declare function attachScramjetWebSocket(server: Server, secret: string | undefined): void;
+export declare function attachScramjetWebSocket(server: HttpServer, secret: string | undefined): void;
