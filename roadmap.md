@@ -1,7 +1,7 @@
 # MathSpot build roadmap
 
 ## In progress
-- [ ] Customizable school-related short links without preview or Lovable names
+- [ ] Cloudflare-hosted customizable school-related links without preview or Lovable names
 - [ ] Guest browsing: search works with no account (logins only save things)
 - [ ] Live cloud slots: show used/available per service, gray out full ones
 - [ ] Game uploads: member submits, admin approves/declines, approved games appear in catalog
