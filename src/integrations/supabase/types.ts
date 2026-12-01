@@ -24,6 +24,7 @@ export type Database = {
           url: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           last_seen_at?: string
@@ -53,6 +54,7 @@ export type Database = {
           last_seen_at: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -80,6 +82,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -113,6 +116,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -135,6 +139,7 @@ export type Database = {
           name: string
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -168,6 +173,7 @@ export type Database = {
           submitted_by: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -208,6 +214,7 @@ export type Database = {
           id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -227,6 +234,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           api_key: string
           provider: string
@@ -247,6 +255,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -261,17 +270,18 @@ export type Database = {
       }
       user_settings: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -289,6 +299,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
