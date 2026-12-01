@@ -43,6 +43,13 @@
       "when": 1794098153697,
       "tag": "0005_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796128070751,
+      "tag": "0006_restrict_room_access_and_chat_visibility",
+      "breakpoints": true
     }
   ]
 }

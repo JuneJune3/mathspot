@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { approvedDestination, toUrl } from "@/lib/destinations";
 
 // ============= Multi-provider cloud browser router =============
 // Providers: Hyperbrowser, Steel, Kernel. The caller's chosen provider is

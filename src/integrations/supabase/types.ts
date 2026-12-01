@@ -114,6 +114,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          is_public: boolean
           name: string
         }
         ComputedFields: never
@@ -121,12 +122,14 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_public?: boolean
           name: string
         }
         Update: {
           created_at?: string
           created_by?: string | null
           id?: string
+          is_public?: boolean
           name?: string
         }
         Relationships: []

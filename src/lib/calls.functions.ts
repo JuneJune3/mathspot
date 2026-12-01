@@ -30,16 +30,16 @@ export const callCreate = createServerFn({ method: "POST" })
     return { id: room.id, code: room.code, name: room.name };
   });
 
-/** Live rooms: everyone who checked in within the last few minutes. */
+/** Live rooms hosted by the caller. Other rooms require their private join code. */
 export const callList = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  .handler(async ({ context }) => {
     const cutoff = new Date(Date.now() - ROOM_TTL_MS).toISOString();
-    await supabaseAdmin.from("call_rooms").delete().lt("last_seen_at", cutoff);
-    const { data } = await supabaseAdmin
+    const { data } = await context.supabase
       .from("call_rooms")
       .select("id,code,name,host_id,created_at")
+      .eq("host_id", context.userId)
+      .gte("last_seen_at", cutoff)
       .order("created_at");
     return { rows: data ?? [] };
   });
