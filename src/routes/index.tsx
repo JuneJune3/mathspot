@@ -12,6 +12,10 @@ import { useIdle, usePrefs, usePrefsEffects } from "@/lib/prefs";
 import { ExtraView, type Live, type View } from "@/routes/-views";
 import { createFileRoute } from "@tanstack/react-router";
 import { ContactInbox, ContactModal } from "@/components/Contact";
+import LinkGenerator from "@/components/LinkGenerator";
+import { useAuth } from "@/hooks/useAuth";
+import { amAdmin } from "@/lib/games.functions";
+import { cloudOptIn, KEYS, read } from "@/lib/stealth";
 import MusicPill from "@/components/MusicPill";
 import MusicHub from "@/components/MusicHub";
 import SlotBadges from "@/components/SlotBadges";
@@ -59,6 +63,23 @@ function Index() {
   const [address, setAddress] = useState("");
   const open = useServerFn(openSite);
   const close = useServerFn(closeSite);
+  const checkAdmin = useServerFn(amAdmin);
+  const { user } = useAuth();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setAdmin(false);
+    if (user) {
+      checkAdmin()
+        .then((result) => {
+          if (!cancelled) setAdmin(result.admin);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [user, checkAdmin]);
   const prefs = usePrefs();
   usePrefsEffects(prefs);
   const [notice, setNotice] = useState("");
@@ -87,7 +108,13 @@ function Index() {
     setError("");
     setNotice("");
     try {
-      const res = await open({ data: { query: target, provider: prefs.provider } });
+      const res = await open({
+        data: {
+          query: target,
+          provider: prefs.provider,
+          cloud: cloudOptIn(read(KEYS.cloudKernel)),
+        },
+      });
       setLive(res);
       setView("browse");
     } catch (err: any) {

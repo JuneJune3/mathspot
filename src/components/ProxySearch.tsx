@@ -80,7 +80,7 @@ export default function ProxySearch({
 
   // Tier 1: direct frame → Tier 2: repository proxy → Tier 3: cloud browser relay.
   const route = async (target: string) => {
-    const forceCloud = read(KEYS.cloudKernel) === "true";
+    const forceCloud = cloudOptIn(read(KEYS.cloudKernel));
     if (!forceCloud) {
       const direct = await check({ data: { url: target } }).catch(() => ({ frameable: false }));
       if (direct.frameable) {
@@ -97,7 +97,9 @@ export default function ProxySearch({
       }
     }
     try {
-      const live = await open({ data: { query: target, provider: prefs.provider } });
+      const live = await open({
+        data: { query: target, provider: prefs.provider, cloud: forceCloud },
+      });
       if (live.provider === "scramjet") {
         setTier("Scramjet");
         setActiveUrl("");

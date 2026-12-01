@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { approvedDestination, toUrl } from "@/lib/destinations";
 
 // ============= Multi-provider cloud browser router =============
@@ -276,6 +275,7 @@ const openInput = z.object({
   query: z.string().min(1).max(2000),
   sessionId: z.string().max(200).optional(),
   provider: z.enum(["hyperbrowser", "steel", "kernel"]).optional(),
+  cloud: z.boolean().default(false),
 });
 
 /**
@@ -288,28 +288,16 @@ export const openSite = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const userId = await callerId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const userKeys: Partial<Record<ProviderId, string>> = {};
-    if (userId) {
-      const { data: rows } = await supabaseAdmin
-        .from("user_api_keys")
-        .select("provider, api_key")
-        .eq("user_id", userId);
-      for (const row of rows ?? []) {
-        if (PROVIDER_IDS.includes(row.provider as ProviderId))
-          userKeys[row.provider as ProviderId] = row.api_key;
-      }
-    }
-
     const slots = await readSlots();
     const url = toUrl(data.query);
     const cloudDestination = approvedDestination(url);
-    const candidates = cloudDestination
-      ? resolveOrder(data.provider, userKeys, slots, !userId)
-      : [];
-    // Metered cloud browsers only visit curated sites and search engines.
-    // Everything else uses the built-in proxy instead of spending provider credits.
-    if (!cloudDestination || candidates.length === 0) return openScramjetFallback(url, userId);
+    const candidates =
+      data.cloud && cloudDestination ? resolveOrder(data.provider, slots, !userId) : [];
+    // Cloud API requests happen only after explicit opt-in, only for curated
+    // destinations, and always with the owner's project keys. Everything else
+    // uses the built-in proxy instead of spending provider credits.
+    if (!data.cloud || !cloudDestination || candidates.length === 0)
+      return openScramjetFallback(url, userId);
 
     const errors: string[] = [];
     for (const { provider, key } of candidates) {
@@ -364,17 +352,7 @@ export const closeSite = createServerFn({ method: "POST" })
       return { ok: true };
     }
 
-    let key: string | undefined;
-    if (userId) {
-      const { data: row } = await supabaseAdmin
-        .from("user_api_keys")
-        .select("api_key")
-        .eq("user_id", userId)
-        .eq("provider", p)
-        .maybeSingle();
-      key = row?.api_key;
-    }
-    key = key || providerFromEnv(p);
+    const key = providerFromEnv(p);
     if (!key) return { ok: false };
 
     try {
