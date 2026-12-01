@@ -1,18 +1,10 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
-// Short links always point at MathSpot's public site, never a local or preview address.
-const PUBLIC_ORIGIN = "https://mathspot.lovable.app";
+const CLOUDFLARE_ORIGIN = "https://mathspot-class.junejuneeditz.workers.dev";
 
 export function buildSiteLink(origin: string, path: string) {
   const clean = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
   return `${origin.replace(/\/$/, "")}/${clean}`;
-}
-
-export function publicSiteOrigin(origin: string): string {
-  const clean = origin.trim().replace(/\/$/, "");
-  if (!clean || clean.includes("id-preview--") || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(clean))
-    return PUBLIC_ORIGIN;
-  return clean;
 }
 
 export function normalizeLinkEnding(value: string): string {
@@ -25,26 +17,22 @@ export function normalizeLinkEnding(value: string): string {
     .slice(0, 30);
 }
 
-export function tinyUrlCreateUrl(origin: string, path: string, ending: string): string {
-  const params = new URLSearchParams({
-    url: buildSiteLink(publicSiteOrigin(origin), path),
-    alias: normalizeLinkEnding(ending),
-  });
-  return `https://tinyurl.com/api-create.php?${params.toString()}`;
+export function buildCloudflareLink(path: string, ending: string): string {
+  const cleanEnding = normalizeLinkEnding(ending);
+  const link = new URL(`/${cleanEnding}`, CLOUDFLARE_ORIGIN);
+  const cleanPath = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
+  if (cleanPath) link.searchParams.set("page", cleanPath);
+  return link.toString();
 }
 
 export default function LinkGenerator() {
-  const [origin, setOrigin] = useState("");
   const [path, setPath] = useState("");
-  const [ending, setEnding] = useState("mathspot-class");
+  const [ending, setEnding] = useState("homework-help");
   const [link, setLink] = useState("");
-  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => setOrigin(publicSiteOrigin(window.location.origin)), []);
-
-  const generate = async (e: FormEvent) => {
+  const generate = (e: FormEvent) => {
     e.preventDefault();
     const cleanEnding = normalizeLinkEnding(ending);
     setCopied(false);
@@ -54,20 +42,7 @@ export default function LinkGenerator() {
       setError("Use at least 5 letters or numbers for the link ending.");
       return;
     }
-    setBusy(true);
-    try {
-      const response = await fetch(tinyUrlCreateUrl(origin, path, cleanEnding));
-      const result = (await response.text()).trim();
-      if (!response.ok || !/^https:\/\/(www\.)?tinyurl\.com\//i.test(result)) {
-        setError("That ending is taken or unavailable. Try another school-related ending.");
-        return;
-      }
-      setLink(result);
-    } catch {
-      setError("Could not create the short link. Check your connection and try again.");
-    } finally {
-      setBusy(false);
-    }
+    setLink(buildCloudflareLink(path, cleanEnding));
   };
 
   const copy = async () => {
@@ -79,7 +54,7 @@ export default function LinkGenerator() {
     <div className="rounded-xl border border-site-import-card bg-site-import-background p-6 text-site-import-foreground">
       <h1 className="m-0 mb-2 text-2xl font-bold">School Link Generator</h1>
       <p className="m-0 mb-5 text-sm text-site-import-muted-foreground">
-        Create a custom school-friendly short link to MathSpot.
+        Create a custom school-friendly Cloudflare link to MathSpot.
       </p>
       <form onSubmit={generate} className="space-y-4">
         <label className="block">
@@ -96,10 +71,10 @@ export default function LinkGenerator() {
         </label>
         <label className="block">
           <span className="mb-1 block text-sm text-site-import-muted-foreground">
-            Custom short-link ending
+            Custom link ending
           </span>
           <div className="flex items-center rounded-lg border border-site-import-card bg-site-import-border">
-            <span className="pl-3 text-sm text-site-import-muted-foreground">tinyurl.com/</span>
+            <span className="pl-3 text-sm text-site-import-muted-foreground">workers.dev/</span>
             <input
               value={ending}
               onChange={(e) => setEnding(normalizeLinkEnding(e.target.value))}
@@ -111,7 +86,7 @@ export default function LinkGenerator() {
             />
           </div>
           <span className="mt-1 block text-xs text-site-import-muted-foreground">
-            5–30 letters, numbers, or hyphens. Try mathspot-class or homework-help.
+            5–30 letters, numbers, or hyphens. Try homework-help or study-room.
           </span>
         </label>
         {error && (
@@ -121,10 +96,9 @@ export default function LinkGenerator() {
         )}
         <button
           type="submit"
-          disabled={busy || !origin}
-          className="w-full rounded-lg bg-site-import-foreground py-2 font-semibold text-site-import-background cursor-pointer disabled:opacity-50"
+          className="w-full rounded-lg bg-site-import-foreground py-2 font-semibold text-site-import-background cursor-pointer"
         >
-          {busy ? "Creating short link…" : "Create School Link"}
+          Create Cloudflare Link
         </button>
       </form>
       {link && (
