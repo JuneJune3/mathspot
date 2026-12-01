@@ -25,7 +25,7 @@ export function SettingsModal({ isOpen, onClose, onMore }: { isOpen: boolean; on
         <div className="glass-card p-4 flex items-center justify-between gap-4">
           <div>
             <h3 className="text-sm font-semibold">Cloud browser</h3>
-            <p className="text-xs text-muted-foreground m-0">Open proxy searches in a cloud browser instead of loading them directly. Uses the site's own browsing service.</p>
+            <p className="text-xs text-muted-foreground m-0">Off by default. When enabled, supported sites can use the owner's saved Hyperbrowser, Steel, or Kernel keys. No visitor API key is needed.</p>
           </div>
           <input type="checkbox" checked={cloud} onChange={(e) => { setCloud(e.target.checked); write(KEYS.cloudKernel, String(e.target.checked)); }} className="w-4 h-4 accent-brand cursor-pointer" aria-label="Use cloud browser" />
         </div>

@@ -6,8 +6,8 @@ import { approvedDestination, toUrl } from "@/lib/destinations";
 
 // ============= Multi-provider cloud browser router =============
 // Providers: Hyperbrowser, Steel, Kernel. The caller's chosen provider is
-// tried first; any other provider with a key acts as a fallback. Keys come
-// from the signed-in user's saved key (user_api_keys) or the project secrets.
+// tried first; any other provider with a project key acts as a fallback.
+// Cloud browsing is strictly opt-in and always uses the owner's project keys.
 // Browsing is open to guests: keys are read server-side only and never leave
 // this file. Live sessions are counted in public.browser_sessions so the UI
 // can show how many slots are free and refuse to start one when full.
@@ -95,74 +95,13 @@ export const providerStatus = createServerFn({ method: "GET" }).handler(async ()
   return { available, slots };
 });
 
-/** Saves the signed-in user's own API key for a provider (overrides the project key). */
-export const saveProviderKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z
-      .object({
-        provider: z.enum(["hyperbrowser", "steel", "kernel"]),
-        apiKey: z.string().trim().min(8).max(300),
-      })
-      .parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("user_api_keys")
-      .upsert(
-        {
-          user_id: context.userId,
-          provider: data.provider,
-          api_key: data.apiKey,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id,provider" },
-      );
-    if (error) throw new Error("Could not save the key. Please try again.");
-    return { ok: true };
-  });
-
-/** Removes the signed-in user's saved key for a provider (falls back to the project key). */
-export const clearProviderKey = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
-    z.object({ provider: z.enum(["hyperbrowser", "steel", "kernel"]) }).parse(d),
-  )
-  .handler(async ({ data, context }) => {
-    await context.supabase
-      .from("user_api_keys")
-      .delete()
-      .eq("user_id", context.userId)
-      .eq("provider", data.provider);
-    return { ok: true };
-  });
-
-/** Which providers the signed-in user has saved a personal key for (no values returned). */
-export const providerKeyState = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
-      .from("user_api_keys")
-      .select("provider, updated_at");
-    const own: Record<string, boolean> = { hyperbrowser: false, steel: false, kernel: false };
-    if (!error) for (const row of data ?? []) own[row.provider] = true;
-    const available: Record<ProviderId, boolean> = {
-      hyperbrowser: false,
-      steel: false,
-      kernel: false,
-    };
-    for (const p of PROVIDER_IDS) available[p] = Boolean(own[p] || providerFromEnv(p));
-    return { own, available };
-  });
-
 function resolveOrder(
   requested: ProviderId | undefined,
-  userKeys: Partial<Record<ProviderId, string>>,
   slots: Slots,
   isGuest: boolean,
 ): { provider: ProviderId; key: string }[] {
   const usable = PROVIDER_IDS.filter((p) => {
-    if (!(userKeys[p] || providerFromEnv(p))) return false;
+    if (!providerFromEnv(p)) return false;
     if (slots[p].free <= 0) return false;
     if (isGuest && slots[p].guests >= GUEST_CAPS[p]) return false;
     return true;
@@ -171,7 +110,7 @@ function resolveOrder(
     requested && usable.includes(requested)
       ? [requested, ...usable.filter((p) => p !== requested)]
       : usable;
-  return order.map((p) => ({ provider: p, key: userKeys[p] ?? providerFromEnv(p)! }));
+  return order.map((p) => ({ provider: p, key: providerFromEnv(p)! }));
 }
 
 async function openScramjetFallback(url: string, userId: string | null): Promise<Live> {

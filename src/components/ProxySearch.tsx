@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { closeSite, openSite, type Live } from "@/lib/hyperbrowser.functions";
 import { ScramjetBrowser } from "@/components/ScramjetBrowser";
 import { checkFrame } from "@/lib/frame-check.functions";
-import { KEYS, read } from "@/lib/stealth";
+import { cloudOptIn, KEYS, read } from "@/lib/stealth";
 import { usePrefs } from "@/lib/prefs";
 import { PROXY_SERVER } from "./ProxyHub";
 import { Search, Globe, RefreshCw, ExternalLink, Shield } from "lucide-react";
