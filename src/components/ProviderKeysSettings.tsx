@@ -34,11 +34,13 @@ export function ProviderKeysSettings() {
           const full = !slots || slots.free <= 0;
           const disabled = !ready || full;
           const selected = prefs.provider === provider.id;
-          const state = !ready
-            ? "Unavailable"
-            : full
-              ? "Full"
-              : `${slots.free} of ${slots.cap} free`;
+          const state = !status
+            ? "Checking…"
+            : !ready
+              ? "Unavailable"
+              : full
+                ? "Full"
+                : `${slots.free} of ${slots.cap} free`;
           return (
             <button
               key={provider.id}

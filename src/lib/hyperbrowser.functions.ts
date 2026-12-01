@@ -279,9 +279,9 @@ const openInput = z.object({
 });
 
 /**
- * Opens a site in a cloud browser. Guests may call this: the provider keys are
- * read from server-side config only, and every session takes a counted slot so
- * the shared services cannot be overrun.
+ * Opens the built-in proxy by default, or a cloud browser after explicit opt-in.
+ * Guests may call this: project keys stay server-side and every session takes a
+ * counted slot so the shared services cannot be overrun.
  */
 export const openSite = createServerFn({ method: "POST" })
   .inputValidator((d) => openInput.parse(d))
