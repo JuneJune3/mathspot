@@ -339,7 +339,6 @@ export const closeSite = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const p: BrowserProvider = data.provider ?? "hyperbrowser";
 
-    const userId = await callerId();
     if (p === "scramjet") {
       const { revokeScramjetSession } = await import("./scramjet-token.mjs");
       revokeScramjetSession(data.sessionId);
