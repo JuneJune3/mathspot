@@ -1,13 +1,40 @@
 import { describe, it, expect } from "vitest";
-import { buildSiteLink } from "@/components/LinkGenerator";
+import {
+  buildCloudflareLink,
+  buildSiteLink,
+  normalizeLinkEnding,
+} from "@/components/LinkGenerator";
 import { SLOT_CAPS } from "@/lib/hyperbrowser.functions";
 
 describe("site-only links", () => {
   it("always points at the current site even if another site is pasted", () => {
-    expect(buildSiteLink("https://mathspot.lovable.app", "https://evil.com/games")).toBe("https://mathspot.lovable.app/games");
+    expect(buildSiteLink("https://mathspot.lovable.app", "https://evil.com/games")).toBe(
+      "https://mathspot.lovable.app/games",
+    );
   });
-  it("follows the site address when it changes", () => {
+
+  it("follows a custom site address when it changes", () => {
     expect(buildSiteLink("https://new-mathspot.app", "")).toBe("https://new-mathspot.app/");
+  });
+});
+
+describe("custom Cloudflare school links", () => {
+  it("turns a friendly name into a simple lowercase ending", () => {
+    expect(normalizeLinkEnding("Math Class 101!")).toBe("math-class-101");
+  });
+
+  it("uses the school-related Cloudflare address without preview or Lovable names", () => {
+    const link = buildCloudflareLink("games", "Homework Help");
+    expect(link).toBe(
+      "https://mathspot-class.junejuneeditz.workers.dev/homework-help?page=games",
+    );
+    expect(link).not.toContain("id-preview");
+    expect(link).not.toContain("lovable");
+  });
+
+  it("keeps the destination on MathSpot even if another site is pasted as the page", () => {
+    const link = new URL(buildCloudflareLink("https://evil.com/games", "study-room"));
+    expect(link.searchParams.get("page")).toBe("games");
   });
 });
 
