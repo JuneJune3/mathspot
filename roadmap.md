@@ -1,6 +1,9 @@
 # MathSpot build roadmap
 
 ## In progress
+- [ ] Owner inbox in the sidebar, restricted to the admin account
+- [ ] Cloud browsing is opt-in and uses only the owner's project API keys
+- [ ] Restore the MathSpot-only link generator in the sidebar
 - [ ] Guest browsing: search works with no account (logins only save things)
 - [ ] Live cloud slots: show used/available per service, gray out full ones
 - [ ] Game uploads: member submits, admin approves/declines, approved games appear in catalog
