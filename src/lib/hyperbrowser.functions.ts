@@ -271,7 +271,7 @@ async function createKernel(key: string, url: string): Promise<Live> {
 
 // ---------- Public server functions ----------
 
-const openInput = z.object({
+export const openInput = z.object({
   query: z.string().min(1).max(2000),
   sessionId: z.string().max(200).optional(),
   provider: z.enum(["hyperbrowser", "steel", "kernel"]).optional(),

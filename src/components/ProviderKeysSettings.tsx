@@ -36,9 +36,9 @@ export function ProviderKeysSettings() {
           const selected = prefs.provider === provider.id;
           const state = !status
             ? "Checking…"
-            : !ready
+            : !ready || !slots
               ? "Unavailable"
-              : full
+              : slots.free <= 0
                 ? "Full"
                 : `${slots.free} of ${slots.cap} free`;
           return (
