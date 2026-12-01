@@ -126,13 +126,13 @@ export function ContactInbox() {
               }
               setRows((messages as Row[] | null) ?? []);
             })
-            .catch((error) => {
+            .then(undefined, (error: unknown) => {
               if (cancelled) return;
               console.error("Could not load contact messages:", error);
               setLoadError("Could not load contact messages.");
             });
         })
-        .catch((error) => {
+        .then(undefined, (error: unknown) => {
           if (cancelled) return;
           console.error("Could not check contact inbox access:", error);
           setLoadError("Could not verify contact inbox access.");

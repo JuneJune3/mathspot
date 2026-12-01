@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { approvedDestination, toUrl } from "@/lib/destinations";
 
 // ============= Multi-provider cloud browser router =============
 // Providers: Hyperbrowser, Steel, Kernel. The caller's chosen provider is
@@ -206,13 +207,6 @@ async function openScramjetFallback(url: string, userId: string | null): Promise
   return { sessionId, liveUrl: "", url, provider: "scramjet", scramjetToken };
 }
 
-export function toUrl(input: string): string {
-  const q = input.trim();
-  if (/^https?:\/\//i.test(q)) return q;
-  if (/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(q)) return "https://" + q;
-  return "https://www.google.com/search?q=" + encodeURIComponent(q);
-}
-
 // ---------- Hyperbrowser ----------
 
 type HbSession = { id: string; liveUrl?: string; computerActionEndpoint?: string };
@@ -369,19 +363,24 @@ export const openSite = createServerFn({ method: "POST" })
     }
 
     const slots = await readSlots();
-    const candidates = resolveOrder(data.provider, userKeys, slots, !userId);
     const url = toUrl(data.query);
-    if (candidates.length === 0) return openScramjetFallback(url, userId);
+    const cloudDestination = approvedDestination(url);
+    const candidates = cloudDestination
+      ? resolveOrder(data.provider, userKeys, slots, !userId)
+      : [];
+    // Metered cloud browsers only visit curated sites and search engines.
+    // Everything else uses the built-in proxy instead of spending provider credits.
+    if (!cloudDestination || candidates.length === 0) return openScramjetFallback(url, userId);
 
     const errors: string[] = [];
     for (const { provider, key } of candidates) {
       try {
         const live =
           provider === "steel"
-            ? await createSteel(key, url)
+            ? await createSteel(key, cloudDestination)
             : provider === "kernel"
-              ? await createKernel(key, url)
-              : await createHyper(key, url);
+              ? await createKernel(key, cloudDestination)
+              : await createHyper(key, cloudDestination);
         await supabaseAdmin.from("browser_sessions").upsert(
           {
             provider,
