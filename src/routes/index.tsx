@@ -217,6 +217,18 @@ function Index() {
         <path d="m21 21-4.3-4.3" />
       </svg>
     ),
+    link: (
+      <svg {...ic}>
+        <path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1" />
+        <path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" />
+      </svg>
+    ),
+    inbox: (
+      <svg {...ic}>
+        <path d="M4 4h16v16H4z" />
+        <path d="M4 14h4l2 3h4l2-3h4" />
+      </svg>
+    ),
   };
   const openMusic = () => {
     setMusicOpen(true);
@@ -255,7 +267,21 @@ function Index() {
             icon={I.games}
           />
           <NavBtn label="Music" active={musicOpen} onClick={openMusic} icon={I.music} />
+          <NavBtn
+            label="Link Generator"
+            active={view === "links"}
+            onClick={() => setView("links")}
+            icon={I.link}
+          />
           <div className="flex-1" />
+          {admin && (
+            <NavBtn
+              label="Owner Inbox"
+              active={view === "inbox"}
+              onClick={() => setView("inbox")}
+              icon={I.inbox}
+            />
+          )}
           <NavBtn
             label="Account"
             active={view === "profile"}
@@ -296,8 +322,13 @@ function Index() {
         />
         {contactOpen && <ContactModal onClose={() => setContactOpen(false)} />}
         <main className="relative flex flex-1 flex-col min-w-0 overflow-y-auto">
-          {view === "profile" && <ContactInbox />}
-          {view !== "home" && (
+          {view === "inbox" && <ContactInbox />}
+          {view === "links" && (
+            <div className="mx-auto w-full max-w-2xl px-6 py-14">
+              <LinkGenerator />
+            </div>
+          )}
+          {view !== "home" && view !== "inbox" && view !== "links" && (
             <ExtraView
               view={view}
               setView={setView}
