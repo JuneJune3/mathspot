@@ -64,13 +64,21 @@ export const callJoin = createServerFn({ method: "POST" })
     return { id: room.id, code: room.code, name: room.name, hostId: room.host_id };
   });
 
-/** Keeps the room alive while the caller is still in it. */
+/** Keeps a room alive only when the caller supplies its private join code. */
 export const callKeepAlive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
+  .inputValidator((d) => joinInput.parse(d))
+  .handler(async ({ data }) => {
+    const code = data.code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    if (code.length !== 6) throw new Error("That code is not complete.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("call_rooms").update({ last_seen_at: new Date().toISOString() }).eq("id", data.id);
+    const { data: room, error } = await supabaseAdmin
+      .from("call_rooms")
+      .update({ last_seen_at: new Date().toISOString() })
+      .eq("code", code)
+      .select("id")
+      .maybeSingle();
+    if (error || !room) throw new Error("No room with that code is open right now.");
     return { ok: true };
   });
 

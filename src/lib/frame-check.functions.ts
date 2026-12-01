@@ -24,5 +24,7 @@ export const checkFrame = createServerFn({ method: "POST" })
       return { frameable: true };
     } catch {
       return { frameable: false };
+    } finally {
+      clearTimeout(t);
     }
   });
