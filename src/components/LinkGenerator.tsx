@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 
 const CLOUDFLARE_ORIGIN = "https://mathspot-class.junejuneeditz.workers.dev";
+// Enable only after the owner approves provisioning and the redirect is verified live.
+const CLOUDFLARE_READY = false;
 
 export function buildSiteLink(origin: string, path: string) {
   const clean = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
@@ -34,6 +36,7 @@ export default function LinkGenerator() {
 
   const generate = (e: FormEvent) => {
     e.preventDefault();
+    if (!CLOUDFLARE_READY) return;
     const cleanEnding = normalizeLinkEnding(ending);
     setCopied(false);
     setLink("");
@@ -56,6 +59,11 @@ export default function LinkGenerator() {
       <p className="m-0 mb-5 text-sm text-site-import-muted-foreground">
         Create a custom school-friendly Cloudflare link to MathSpot.
       </p>
+      {!CLOUDFLARE_READY && (
+        <p role="status" className="mb-4 text-sm text-site-import-muted-foreground">
+          Cloudflare link setup is awaiting the owner's approval.
+        </p>
+      )}
       <form onSubmit={generate} className="space-y-4">
         <label className="block">
           <span className="mb-1 block text-sm text-site-import-muted-foreground">
@@ -96,7 +104,8 @@ export default function LinkGenerator() {
         )}
         <button
           type="submit"
-          className="w-full rounded-lg bg-site-import-foreground py-2 font-semibold text-site-import-background cursor-pointer"
+          disabled={!CLOUDFLARE_READY}
+          className="w-full rounded-lg bg-site-import-foreground py-2 font-semibold text-site-import-background cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Create Cloudflare Link
         </button>
