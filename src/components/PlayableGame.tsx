@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { unzipSync } from "fflate";
 import { LoaderCircle } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { getGameFile } from "@/lib/games.functions";
+import { gameFileLink, getGameFile } from "@/lib/games.functions";
 
 // Turns an uploaded game file into something playable inside the page.
 // A single .html file is opened straight from storage. A .zip is unpacked in
@@ -86,16 +86,17 @@ function buildFromZip(buffer: ArrayBuffer): { html: string; urls: string[] } {
   return { html, urls };
 }
 
-type Props = { path: string; name: string; className?: string };
+type Props = { path: string; name: string; className?: string; review?: boolean };
 
 /** Renders an approved upload: an HTML file, or a ZIP unpacked in the browser. */
-export default function PlayableGame({ path, name, className = "" }: Props) {
+export default function PlayableGame({ path, name, className = "", review = false }: Props) {
   const [html, setHtml] = useState("");
   const [direct, setDirect] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const objectUrls = useRef<string[]>([]);
   const loadFile = useServerFn(getGameFile);
+  const reviewFile = useServerFn(gameFileLink);
 
   useEffect(() => {
     let cancelled = false;
@@ -106,7 +107,7 @@ export default function PlayableGame({ path, name, className = "" }: Props) {
     setDirect("");
 
     (async () => {
-      const file = await loadFile({ data: { path } }).catch(() => null);
+      const file = await (review ? reviewFile : loadFile)({ data: { path } }).catch(() => null);
       if (cancelled) return;
       if (!file?.url) {
         setError("That game file could not be opened.");
@@ -142,7 +143,7 @@ export default function PlayableGame({ path, name, className = "" }: Props) {
       urls.forEach((u) => URL.revokeObjectURL(u));
       objectUrls.current = [];
     };
-  }, [path, name, loadFile]);
+  }, [path, name, review, loadFile, reviewFile]);
 
   if (busy)
     return (
