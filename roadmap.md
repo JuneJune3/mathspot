@@ -14,6 +14,8 @@
 - [ ] Call rooms with join codes
 
 ## Done
+- [x] Seven selected security fixes: review bypass blocked; call refresh host-only; browser closure ownership checked; game downloads recheck approval/admin access; exposed movie key removed from client
+- [x] Verified pending submissions, admin game review, guest playback, approval withdrawal, and reusable storage-link blocking; 17 focused tests passed
 - [x] Owner inbox in the sidebar, restricted to the admin account
 - [x] Cloud browsing is opt-in and uses only the owner's project API keys
 - [x] MathSpot-only link generator restored in the sidebar
