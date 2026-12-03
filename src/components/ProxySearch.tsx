@@ -5,7 +5,6 @@ import { ScramjetBrowser } from "@/components/ScramjetBrowser";
 import { checkFrame } from "@/lib/frame-check.functions";
 import { cloudOptIn, KEYS, read } from "@/lib/stealth";
 import { usePrefs } from "@/lib/prefs";
-import { PROXY_SERVER } from "./ProxyHub";
 import { Search, Globe, RefreshCw, ExternalLink, Shield } from "lucide-react";
 
 interface ProxySearchProps {
@@ -86,13 +85,6 @@ export default function ProxySearch({
       if (direct.frameable) {
         setTier("Direct");
         setActiveUrl(target);
-        return;
-      }
-      const proxied = `${PROXY_SERVER}${encodeURIComponent(target)}`;
-      const viaProxy = await check({ data: { url: proxied } }).catch(() => ({ frameable: false }));
-      if (viaProxy.frameable) {
-        setTier("Proxy");
-        setActiveUrl(proxied);
         return;
       }
     }

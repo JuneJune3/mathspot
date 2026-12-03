@@ -30,13 +30,14 @@ export function attachScramjetWebSocket(server, secret) {
     try {
       const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
       pathname = url.pathname;
-      token = url.searchParams.get("token");
+      const match = pathname.match(/^\/wisp\/([^/]+)\/$/);
+      token = match ? decodeURIComponent(match[1]) : url.searchParams.get("token");
     } catch {
       socket.destroy();
       return;
     }
 
-    if (pathname !== "/wisp/") return;
+    if (pathname !== "/wisp/" && !/^\/wisp\/[^/]+\/$/.test(pathname)) return;
     const session = token ? verifyScramjetToken(token, secret) : null;
     if (
       !session ||
