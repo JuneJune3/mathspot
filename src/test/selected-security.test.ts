@@ -8,6 +8,7 @@ const state = vi.hoisted(() => ({
   roomHost: "owner",
   filters: [] as [string, unknown][],
   updates: vi.fn(),
+  inserts: vi.fn(),
   deletes: vi.fn(),
   file: vi.fn().mockResolvedValue("data:text/html;base64,SGVsbG8="),
   proof: null as { sessionId: string; expiresAt: number } | null,
@@ -39,6 +40,7 @@ function client() {
     const filters: [string, unknown][] = [];
     const builder = {
       select: () => builder,
+      insert: (value: unknown) => { state.inserts(value); return Promise.resolve({ error: null }); },
       update: (value: unknown) => { state.updates(value); return builder; },
       delete: () => { state.deletes(); return builder; },
       eq: (column: string, value: unknown) => { filters.push([column, value]); state.filters.push([column, value]); return builder; },
@@ -59,7 +61,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: client }));
 
 import { callJoin, callKeepAlive } from "@/lib/calls.functions";
 import { closeSite } from "@/lib/hyperbrowser.functions";
-import { gameFileLink, getGameFile } from "@/lib/games.functions";
+import { gameFileLink, getGameFile, submitGame } from "@/lib/games.functions";
 import { movieSearchInput } from "@/lib/movies.functions";
 
 // Invoke the real handler with a verified middleware context; no provider calls.
@@ -82,6 +84,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("selected security boundaries", () => {
+  it("member submissions always enter the pending review queue", async () => {
+    await invoke(submitGame, { title: "Game", category: "Casual", description: "", kind: "url", gameUrl: "https://example.com" }, "member");
+    expect(state.inserts).toHaveBeenCalledWith(expect.objectContaining({ status: "pending", submitted_by: "member" }));
+  });
   it("joining another host's call never extends its lifetime", async () => {
     await invoke(callJoin, { code: "ABC234" }, "visitor");
     expect(state.updates).not.toHaveBeenCalled();
