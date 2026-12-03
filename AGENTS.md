@@ -13,3 +13,7 @@
 - Personal game ratings are stored on the current device, not represented as community vote counts.
 - Cross-origin iframe focus is treated as activity while this tab is visible; parent pages cannot inspect in-game keyboard and mouse events.
 - Cloudflare share-link generation stays disabled until the owner approves the dedicated redirect service and its public redirect is verified, preventing dead links.
+- Game-file playback and review return bytes only after a fresh approval or admin check; direct storage reads are blocked to prevent reusable signed capabilities.
+- Call-room joins are read-only and only hosts can refresh presence, so join-code holders cannot extend other users' rooms.
+- Session closure requires the stored owner or a matching signed guest-proxy token, so session IDs alone cannot stop browsing.
+- Movie catalog credentials stay in authenticated server functions, so browser bundles cannot disclose private catalog keys.

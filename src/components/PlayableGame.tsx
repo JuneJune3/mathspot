@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { unzipSync } from "fflate";
 import { LoaderCircle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getGameFile } from "@/lib/games.functions";
 
 // Turns an uploaded game file into something playable inside the page.
 // A single .html file is opened straight from storage. A .zip is unpacked in
@@ -94,6 +95,7 @@ export default function PlayableGame({ path, name, className = "" }: Props) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const objectUrls = useRef<string[]>([]);
+  const loadFile = useServerFn(getGameFile);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,21 +106,21 @@ export default function PlayableGame({ path, name, className = "" }: Props) {
     setDirect("");
 
     (async () => {
-      const { data: signed, error: signError } = await supabase.storage.from("game-files").createSignedUrl(path, 600);
+      const file = await loadFile({ data: { path } }).catch(() => null);
       if (cancelled) return;
-      if (signError || !signed?.signedUrl) {
+      if (!file?.url) {
         setError("That game file could not be opened.");
         setBusy(false);
         return;
       }
       const isZip = /\.zip$/i.test(name) || /\.zip$/i.test(path);
       if (!isZip) {
-        setDirect(signed.signedUrl);
+        setDirect(file.url);
         setBusy(false);
         return;
       }
       try {
-        const res = await fetch(signed.signedUrl);
+        const res = await fetch(file.url);
         if (!res.ok) throw new Error("The download failed.");
         const built = buildFromZip(await res.arrayBuffer());
         if (cancelled) {
@@ -140,7 +142,7 @@ export default function PlayableGame({ path, name, className = "" }: Props) {
       urls.forEach((u) => URL.revokeObjectURL(u));
       objectUrls.current = [];
     };
-  }, [path, name]);
+  }, [path, name, loadFile]);
 
   if (busy)
     return (

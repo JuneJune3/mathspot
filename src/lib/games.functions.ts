@@ -125,13 +125,37 @@ export const amAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => ({ admin: await isAdmin(context) }));
 
-/** A signed link to an uploaded game file, for admins reviewing it. */
+/** File bytes for review; every request checks the caller's current role. */
 export const gameFileLink = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ path: z.string().trim().max(400) }).parse(d))
   .handler(async ({ data, context }) => {
     if (!(await isAdmin(context))) throw new Error("Admins only.");
-    const { data: signed } = await context.supabase.storage.from("game-files").createSignedUrl(data.path, 600);
-    if (!signed?.signedUrl) throw new Error("That file is not available.");
-    return { url: signed.signedUrl };
+    const { readAuthorizedGameFile } = await import("./game-files.server");
+    return { url: await readAuthorizedGameFile(data.path) };
+  });
+
+/** Public playback checks current approval before returning bytes, not a storage capability. */
+export const getGameFile = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ path: z.string().trim().min(1).max(400) }).parse(d))
+  .handler(async ({ data }) => {
+    const { createClient } = await import("@supabase/supabase-js");
+    const url = process.env["SUPABASE_URL"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    if (!url || !key) throw new Error("Game files are unavailable.");
+    const publicClient = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`)
+          headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      } },
+    });
+    const { data: approved, error } = await publicClient.from("game_submissions")
+      .select("id").eq("file_path", data.path).eq("status", "approved").limit(1).maybeSingle();
+    if (error || !approved) throw new Error("That game is not currently approved.");
+    const { readAuthorizedGameFile } = await import("./game-files.server");
+    return { url: await readAuthorizedGameFile(data.path) };
   });

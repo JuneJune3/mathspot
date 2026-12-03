@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { searchMovies } from '@/lib/movies.functions';
 
 // Free multi-server endpoints accepting TMDB/IMDb IDs
 const STREAM_SERVERS = [
@@ -35,12 +37,13 @@ export function MovieHub() {
   const [season, setSeason] = useState(1);
   const [episode, setEpisode] = useState(1);
 
-  // TMDB Read-Only Demo Key for metadata search
-  const TMDB_KEY = '15d2dde73f4ee803f22b923f05354063';
+  const searchCatalog = useServerFn(searchMovies);
+  const [catalogError, setCatalogError] = useState('');
 
   useEffect(() => {
     const searchInfiniteCatalog = async () => {
       setLoading(true);
+      setCatalogError('');
       try {
         if (activeTab === 'anime') {
           // Fetch from MyAnimeList / Jikan API
@@ -60,26 +63,12 @@ export function MovieHub() {
           }));
           setResults(items);
         } else {
-          // Fetch Live Movies/TV from TMDB API
-          const endpoint = query
-            ? `https://api.themoviedb.org/3/search/${activeTab}?api_key=${TMDB_KEY}&query=${encodeURIComponent(query)}`
-            : `https://api.themoviedb.org/3/${activeTab}/popular?api_key=${TMDB_KEY}`;
-
-          const res = await fetch(endpoint);
-          const data = await res.json();
-          const items = (data.results || []).map((item) => ({
-            id: item.id,
-            title: item.title || item.name,
-            year: (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A',
-            poster: item.poster_path 
-              ? `https://image.tmdb.org/t/p/w500${item.poster_path}` 
-              : 'https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=500',
-            type: activeTab
-          }));
-          setResults(items);
+          const data = await searchCatalog({ data: { type: activeTab, query } });
+          setResults(data.items);
         }
       } catch (err) {
-        console.error('Catalog Fetch Error:', err);
+        setResults([]);
+        setCatalogError(err?.message || 'Movie search is temporarily unavailable.');
       } finally {
         setLoading(false);
       }
@@ -87,7 +76,7 @@ export function MovieHub() {
 
     const debounceTimer = setTimeout(searchInfiniteCatalog, 300);
     return () => clearTimeout(debounceTimer);
-  }, [activeTab, query]);
+  }, [activeTab, query, searchCatalog]);
 
   const activeUrl = activeMedia
     ? currentServer.getUrl(activeMedia.id, activeMedia.type, season, episode)
@@ -201,7 +190,7 @@ export function MovieHub() {
           {loading ? (
             <div className="col-span-full py-16 text-center text-xs text-gray-400 animate-pulse">Searching global databases...</div>
           ) : results.length === 0 ? (
-            <div className="col-span-full py-16 text-center text-xs text-gray-400">No results found for your search.</div>
+            <div role="status" className="col-span-full py-16 text-center text-xs text-gray-400">{catalogError || 'No results found for your search.'}</div>
           ) : (
             results.map((item) => (
               <div
