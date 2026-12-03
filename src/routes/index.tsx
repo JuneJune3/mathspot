@@ -88,7 +88,7 @@ function Index() {
     if (!live || closing.current || loading) return;
     closing.current = true;
     try {
-      await close({ data: { sessionId: live.sessionId, provider: live.provider } });
+      await close({ data: { sessionId: live.sessionId, provider: live.provider, ...(live.scramjetToken ? { scramjetToken: live.scramjetToken } : {}) } });
       setLive(null);
       setView("home");
       setNotice("Browser closed after inactivity.");
@@ -128,7 +128,7 @@ function Index() {
     if (!live || loading) return;
     setLoading(true);
     try {
-      await close({ data: { sessionId: live.sessionId, provider: live.provider } });
+      await close({ data: { sessionId: live.sessionId, provider: live.provider, ...(live.scramjetToken ? { scramjetToken: live.scramjetToken } : {}) } });
       setLive(null);
       setView("home");
     } catch (err: any) {

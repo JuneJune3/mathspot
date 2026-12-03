@@ -109,7 +109,10 @@ function resolveOrder(
     requested && usable.includes(requested)
       ? [requested, ...usable.filter((p) => p !== requested)]
       : usable;
-  return order.map((p) => ({ provider: p, key: providerFromEnv(p)! }));
+  return order.flatMap((p) => {
+    const key = providerFromEnv(p);
+    return key ? [{ provider: p, key }] : [];
+  });
 }
 
 async function openScramjetFallback(url: string, userId: string | null): Promise<Live> {
@@ -330,14 +333,33 @@ export const openSite = createServerFn({ method: "POST" })
 const closeInput = z.object({
   sessionId: z.string().max(200),
   provider: z.enum(["hyperbrowser", "steel", "kernel", "scramjet"]).optional(),
+  scramjetToken: z.string().max(512).optional(),
 });
 
 /** Stops the session on its provider so idle windows stop consuming credits. */
 export const closeSite = createServerFn({ method: "POST" })
   .inputValidator((d) => closeInput.parse(d))
   .handler(async ({ data }) => {
+    const userId = await callerId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const p: BrowserProvider = data.provider ?? "hyperbrowser";
+    const { data: session, error: lookupError } = await supabaseAdmin
+      .from("browser_sessions")
+      .select("user_id")
+      .eq("provider", p)
+      .eq("session_id", data.sessionId)
+      .maybeSingle();
+    if (lookupError || !session) throw new Error("That session is not available.");
+    if (session.user_id) {
+      if (session.user_id !== userId) throw new Error("Only the session owner can close it.");
+    } else {
+      const { verifyScramjetToken } = await import("./scramjet-token.mjs");
+      const proof = p === "scramjet" && data.scramjetToken
+        ? verifyScramjetToken(data.scramjetToken, process.env["SCRAMJET_SESSION_SECRET"])
+        : null;
+      if (!proof || proof.sessionId !== data.sessionId)
+        throw new Error("Only the session owner can close it.");
+    }
 
     if (p === "scramjet") {
       const { revokeScramjetSession } = await import("./scramjet-token.mjs");

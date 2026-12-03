@@ -1,6 +1,7 @@
 # MathSpot build roadmap
 
 ## In progress
+- [ ] Selected security fixes: cloud sign-in restriction awaits owner confirmation; movie catalog needs replacement private key after exposed-key rotation
 - [ ] Cloudflare school links: mathspot-class.pages.dev project created with owner approval; blocked on redirect upload because the connection call supports JSON/form fields, not Pages file uploads; generator disabled until public redirect is verified
 - [ ] Guest browsing: search works with no account (logins only save things)
 - [ ] Live cloud slots: show used/available per service, gray out full ones
@@ -13,6 +14,8 @@
 - [ ] Call rooms with join codes
 
 ## Done
+- [x] Seven selected security fixes: review bypass blocked; call refresh host-only; browser closure ownership checked; game downloads recheck approval/admin access; exposed movie key removed from client
+- [x] Verified pending submissions, admin game review, guest playback, approval withdrawal, and reusable storage-link blocking; 17 focused tests passed
 - [x] Owner inbox in the sidebar, restricted to the admin account
 - [x] Cloud browsing is opt-in and uses only the owner's project API keys
 - [x] MathSpot-only link generator restored in the sidebar

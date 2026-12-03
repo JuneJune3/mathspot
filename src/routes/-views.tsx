@@ -106,7 +106,7 @@ function Gaming({ go }: Props) {
   const review = useServerFn(reviewSubmission);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [community, setCommunity] = useState<Community[]>([]);
-  const [playing, setPlaying] = useState<Community | null>(null);
+  const [playing, setPlaying] = useState<(Community & { review?: boolean }) | null>(null);
   const [admin, setAdmin] = useState(false);
   const [pending, setPending] = useState<Pending[]>([]);
   const refresh = () => {
@@ -189,6 +189,7 @@ function Gaming({ go }: Props) {
           <PlayableGame
             path={playing.file_path}
             name={playing.file_path}
+            review={playing.review === true}
             className="flex-1 w-full"
           />
         </div>
@@ -219,6 +220,7 @@ function Gaming({ go }: Props) {
                       category: p.category,
                       game_url: null,
                       file_path: p.file_path,
+                      review: true,
                     })
                   }
                 >

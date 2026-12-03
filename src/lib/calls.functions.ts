@@ -60,22 +60,21 @@ export const callJoin = createServerFn({ method: "POST" })
       .eq("code", code)
       .maybeSingle();
     if (!room) throw new Error("No room with that code is open right now.");
-    await supabaseAdmin.from("call_rooms").update({ last_seen_at: new Date().toISOString() }).eq("id", room.id);
     return { id: room.id, code: room.code, name: room.name, hostId: room.host_id };
   });
 
-/** Keeps a room alive only when the caller supplies its private join code. */
+/** Only the host can extend the room's lifetime. Joining never extends it. */
 export const callKeepAlive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => joinInput.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const code = data.code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
     if (code.length !== 6) throw new Error("That code is not complete.");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: room, error } = await supabaseAdmin
+    const { data: room, error } = await context.supabase
       .from("call_rooms")
       .update({ last_seen_at: new Date().toISOString() })
       .eq("code", code)
+      .eq("host_id", context.userId)
       .select("id")
       .maybeSingle();
     if (error || !room) throw new Error("No room with that code is open right now.");
