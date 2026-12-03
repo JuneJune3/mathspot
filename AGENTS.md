@@ -17,3 +17,4 @@
 - Call-room joins are read-only and only hosts can refresh presence, so join-code holders cannot extend other users' rooms.
 - Session closure requires the stored owner or a matching signed guest-proxy token, so session IDs alone cannot stop browsing.
 - Movie catalog credentials stay in authenticated server functions, so browser bundles cannot disclose private catalog keys.
+- Initialize the Scramjet controller database before activating its service worker, and intercept only proxy requests, to prevent empty-store startup races.

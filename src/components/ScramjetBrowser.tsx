@@ -51,8 +51,23 @@ export function ScramjetBrowser({ url, sessionId, token, onLoad, onError }: Prop
     const start = async () => {
       try {
         await Promise.all([loadScript("/scram/scramjet.all.js"), loadScript("/baremux/index.js")]);
-        await navigator.serviceWorker.register("/sw.js");
-        await navigator.serviceWorker.ready;
+        // A worker must not open the database before the controller creates
+        // its stores. Repair only incomplete proxy databases from old starts.
+        await new Promise<void>((resolve, reject) => {
+          const request = indexedDB.open("$scramjet", 1);
+          request.onerror = () => reject(new Error("Proxy storage could not be opened."));
+          request.onsuccess = () => {
+            const database = request.result;
+            const complete = ["config", "cookies", "redirectTrackers", "referrerPolicies", "publicSuffixList"]
+              .every((name) => database.objectStoreNames.contains(name));
+            database.close();
+            if (complete) { resolve(); return; }
+            const removal = indexedDB.deleteDatabase("$scramjet");
+            removal.onsuccess = () => resolve();
+            removal.onerror = () => reject(new Error("Proxy storage could not be repaired."));
+            removal.onblocked = () => reject(new Error("Close other proxy tabs, then try again."));
+          };
+        });
         if (cancelled) return;
 
         const loader = window.$scramjetLoadController;
@@ -68,6 +83,8 @@ export function ScramjetBrowser({ url, sessionId, token, onLoad, onError }: Prop
           },
         });
         await controller.init();
+        await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
         if (cancelled) return;
 
         const connection = new BareMuxConnection(
