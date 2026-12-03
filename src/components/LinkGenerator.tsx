@@ -61,7 +61,7 @@ export default function LinkGenerator() {
       </p>
       {!CLOUDFLARE_READY && (
         <p role="status" className="mb-4 text-sm text-site-import-muted-foreground">
-          Cloudflare link setup is awaiting the owner's approval.
+          School address reserved. Redirect setup is not live yet.
         </p>
       )}
       <form onSubmit={generate} className="space-y-4">

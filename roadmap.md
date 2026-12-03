@@ -1,7 +1,7 @@
 # MathSpot build roadmap
 
 ## In progress
-- [ ] Cloudflare-hosted customizable school-related links without the owner's username or account subdomain — prepare mathspot-class.pages.dev, confirm Pages project creation, verify redirect; generator disabled until verified
+- [ ] Cloudflare school links: mathspot-class.pages.dev project created with owner approval; blocked on redirect upload because the connection call supports JSON/form fields, not Pages file uploads; generator disabled until public redirect is verified
 - [ ] Guest browsing: search works with no account (logins only save things)
 - [ ] Live cloud slots: show used/available per service, gray out full ones
 - [ ] Game uploads: member submits, admin approves/declines, approved games appear in catalog
