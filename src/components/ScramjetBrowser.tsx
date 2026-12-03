@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { BareMuxConnection } from "@mercuryworkshop/bare-mux";
 import type { ScramjetFrame } from "@mercuryworkshop/scramjet";
+import { proxyRelayUrl } from "@/lib/proxy-relay";
 
 declare global {
   interface Window {
@@ -90,9 +91,8 @@ export function ScramjetBrowser({ url, sessionId, token, onLoad, onError }: Prop
         const connection = new BareMuxConnection(
           `/baremux/worker.js?session=${encodeURIComponent(sessionId)}`,
         );
-        const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
         await connection.setTransport("/libcurl/index.mjs", [
-          { websocket: `${wsProtocol}//${location.host}/wisp/?token=${encodeURIComponent(token)}` },
+          { websocket: proxyRelayUrl(location.origin, token) },
         ]);
         if (cancelled) return;
 
