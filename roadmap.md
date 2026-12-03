@@ -1,7 +1,7 @@
 # MathSpot build roadmap
 
 ## In progress
-- [ ] GitHub proxy: generated missing signing secret; fixing startup storage race; published relay awaits user's deployed address
+- [ ] GitHub proxy on published site: awaits user's deployed relay address; published proxy assets currently return missing-file errors
 - [ ] Selected security fixes: cloud sign-in restriction awaits owner confirmation; movie catalog needs replacement private key after exposed-key rotation
 - [ ] Cloudflare school links: mathspot-class.pages.dev project created with owner approval; blocked on redirect upload because the connection call supports JSON/form fields, not Pages file uploads; generator disabled until public redirect is verified
 - [ ] Guest browsing: search works with no account (logins only save things)
@@ -15,6 +15,7 @@
 - [ ] Call rooms with join codes
 
 ## Done
+- [x] GitHub proxy preview: missing secret generated, storage initialization repaired, relay URL corrected, Wisp crash fixed; home and proxy-page guest browsing verified with six focused tests
 - [x] Seven selected security fixes: review bypass blocked; call refresh host-only; browser closure ownership checked; game downloads recheck approval/admin access; exposed movie key removed from client
 - [x] Verified pending submissions, admin game review, guest playback, approval withdrawal, and reusable storage-link blocking; 17 focused tests passed
 - [x] Owner inbox in the sidebar, restricted to the admin account
