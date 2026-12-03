@@ -38,7 +38,7 @@ export default function ProxySearch({
       const active = scramjetRef.current;
       if (active) {
         void closeRef
-          .current({ data: { sessionId: active.sessionId, provider: "scramjet" } })
+          .current({ data: { sessionId: active.sessionId, provider: "scramjet", ...(active.scramjetToken ? { scramjetToken: active.scramjetToken } : {}) } })
           .catch((error) => {
             console.error("Could not close the Scramjet proxy session.", error);
           });
@@ -53,7 +53,7 @@ export default function ProxySearch({
     const previous = scramjetRef.current;
     if (previous) {
       scramjetRef.current = null;
-      void close({ data: { sessionId: previous.sessionId, provider: "scramjet" } }).catch(
+      void close({ data: { sessionId: previous.sessionId, provider: "scramjet", ...(previous.scramjetToken ? { scramjetToken: previous.scramjetToken } : {}) } }).catch(
         (error) => {
           console.error("Could not close the previous Scramjet proxy session.", error);
         },
