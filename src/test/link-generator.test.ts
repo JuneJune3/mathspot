@@ -23,11 +23,10 @@ describe("custom Cloudflare school links", () => {
     expect(normalizeLinkEnding("Math Class 101!")).toBe("math-class-101");
   });
 
-  it("uses the school-related Cloudflare address without preview or Lovable names", () => {
+  it("uses a school-related Cloudflare address without an account subdomain", () => {
     const link = buildCloudflareLink("games", "Homework Help");
-    expect(link).toBe(
-      "https://mathspot-class.junejuneeditz.workers.dev/homework-help?page=games",
-    );
+    expect(link).toBe("https://mathspot-class.pages.dev/homework-help?page=games");
+    expect(link).not.toContain("junejuneeditz");
     expect(link).not.toContain("id-preview");
     expect(link).not.toContain("lovable");
   });

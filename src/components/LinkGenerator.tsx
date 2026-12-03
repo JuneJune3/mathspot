@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-const CLOUDFLARE_ORIGIN = "https://mathspot-class.junejuneeditz.workers.dev";
+const CLOUDFLARE_ORIGIN = "https://mathspot-class.pages.dev";
 // Enable only after the owner approves provisioning and the redirect is verified live.
 const CLOUDFLARE_READY = false;
 
@@ -82,7 +82,7 @@ export default function LinkGenerator() {
             Custom link ending
           </span>
           <div className="flex items-center rounded-lg border border-site-import-card bg-site-import-border">
-            <span className="pl-3 text-sm text-site-import-muted-foreground">workers.dev/</span>
+            <span className="pl-3 text-sm text-site-import-muted-foreground">pages.dev/</span>
             <input
               value={ending}
               onChange={(e) => setEnding(normalizeLinkEnding(e.target.value))}
