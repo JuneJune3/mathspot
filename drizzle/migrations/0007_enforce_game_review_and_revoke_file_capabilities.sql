@@ -1,0 +1,2 @@
+ALTER POLICY "game_submissions: members submit their own" ON public.game_submissions WITH CHECK (submitted_by = auth.uid() AND status = 'pending' AND reviewed_by IS NULL AND reviewed_at IS NULL AND review_note IS NULL);
+CREATE POLICY "game files: no reusable read capabilities" ON storage.objects AS RESTRICTIVE FOR SELECT TO anon, authenticated USING (bucket_id <> 'game-files');
