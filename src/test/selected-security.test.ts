@@ -60,7 +60,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: client(
 vi.mock("@supabase/supabase-js", () => ({ createClient: client }));
 
 import { callJoin, callKeepAlive } from "@/lib/calls.functions";
-import { closeSite } from "@/lib/hyperbrowser.functions";
+import { closeSite, openSite } from "@/lib/hyperbrowser.functions";
 import { gameFileLink, getGameFile, submitGame } from "@/lib/games.functions";
 import { movieSearchInput } from "@/lib/movies.functions";
 
@@ -81,9 +81,23 @@ beforeEach(() => {
   vi.stubEnv("SUPABASE_URL", "https://example.invalid");
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 
 describe("selected security boundaries", () => {
+  it("guests cannot start metered cloud browser sessions", async () => {
+    state.caller = null;
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await expect(invoke(openSite, {
+      query: "https://example.com",
+      provider: "steel",
+      cloud: true,
+    })).rejects.toThrow("Sign in to use a cloud browser");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(state.inserts).not.toHaveBeenCalled();
+  });
   it("member submissions always enter the pending review queue", async () => {
     await invoke(submitGame, { title: "Game", category: "Casual", description: "", kind: "url", gameUrl: "https://example.com" }, "member");
     expect(state.inserts).toHaveBeenCalledWith(expect.objectContaining({ status: "pending", submitted_by: "member" }));
