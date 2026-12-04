@@ -3,7 +3,6 @@
 ## In progress
 - [ ] GitHub proxy on published site: awaits user's deployed relay address; published proxy assets currently return missing-file errors
 - [ ] Movie catalog needs a replacement private key after exposed-key rotation
-- [ ] Cloudflare school links: mathspot-class.pages.dev project created with owner approval; blocked on redirect upload because the connection call supports JSON/form fields, not Pages file uploads; generator disabled until public redirect is verified
 - [ ] Guest browsing: search works with no account (logins only save things)
 - [ ] Live cloud slots: show used/available per service, gray out full ones
 - [ ] Game uploads: member submits, admin approves/declines, approved games appear in catalog
@@ -15,6 +14,7 @@
 - [ ] Call rooms with join codes
 
 ## Done
+- [x] Cloudflare school links: approved redirect deployed and verified; customizable generator enabled
 - [x] Cloud browser sessions require sign-in; guest search remains on the built-in proxy
 - [x] GitHub proxy preview: missing secret generated, storage initialization repaired, relay URL corrected, Wisp crash fixed; home and proxy-page guest browsing verified with six focused tests
 - [x] Seven selected security fixes: review bypass blocked; call refresh host-only; browser closure ownership checked; game downloads recheck approval/admin access; exposed movie key removed from client

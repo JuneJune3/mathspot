@@ -8,8 +8,14 @@ import { SLOT_CAPS } from "@/lib/hyperbrowser.functions";
 
 describe("site-only links", () => {
   it("always points at the current site even if another site is pasted", () => {
-    expect(buildSiteLink("https://mathspot.lovable.app", "https://evil.com/games")).toBe(
-      "https://mathspot.lovable.app/games",
+    expect(buildSiteLink("https://mathspot.lovable.app", "https://evil.com/proxy")).toBe(
+      "https://mathspot.lovable.app/proxy",
+    );
+  });
+
+  it("opens the real Games screen instead of a missing page", () => {
+    expect(buildSiteLink("https://mathspot.lovable.app", "games")).toBe(
+      "https://mathspot.lovable.app/?view=gaming",
     );
   });
 
@@ -25,7 +31,7 @@ describe("custom Cloudflare school links", () => {
 
   it("uses a school-related Cloudflare address without an account subdomain", () => {
     const link = buildCloudflareLink("games", "Homework Help");
-    expect(link).toBe("https://mathspot-class.pages.dev/homework-help?page=games");
+    expect(link).toBe("https://mathspot-class.pages.dev/homework-help?page=%3Fview%3Dgaming");
     expect(link).not.toContain("junejuneeditz");
     expect(link).not.toContain("id-preview");
     expect(link).not.toContain("lovable");
@@ -33,7 +39,7 @@ describe("custom Cloudflare school links", () => {
 
   it("keeps the destination on MathSpot even if another site is pasted as the page", () => {
     const link = new URL(buildCloudflareLink("https://evil.com/games", "study-room"));
-    expect(link.searchParams.get("page")).toBe("games");
+    expect(link.searchParams.get("page")).toBe("?view=gaming");
   });
 });
 

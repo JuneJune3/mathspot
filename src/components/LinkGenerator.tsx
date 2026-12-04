@@ -1,12 +1,44 @@
 import { useState, type FormEvent } from "react";
 
 const CLOUDFLARE_ORIGIN = "https://mathspot-class.pages.dev";
-// Enable only after the owner approves provisioning and the redirect is verified live.
-const CLOUDFLARE_READY = false;
+// The owner approved provisioning and the public redirect was verified live.
+const CLOUDFLARE_READY = true;
+
+const PAGE_OPTIONS = [
+  ["", "MathSpot home"],
+  ["games", "Games"],
+  ["chat", "Chat"],
+  ["music", "Music"],
+  ["proxy", "Proxy"],
+  ["account", "Account"],
+  ["settings", "Settings"],
+  ["links", "Link Generator"],
+] as const;
+
+const PAGE_PATHS: Record<string, string> = {
+  "": "",
+  home: "",
+  games: "?view=gaming",
+  gaming: "?view=gaming",
+  chat: "?view=chat",
+  music: "music",
+  proxy: "proxy",
+  account: "?view=profile",
+  profile: "?view=profile",
+  settings: "?view=settings",
+  links: "?view=links",
+  "link-generator": "?view=links",
+  auth: "auth",
+};
+
+/** Maps friendly page names to real MathSpot screens and strips outside origins. */
+export function normalizeMathSpotPage(path: string): string {
+  const clean = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
+  return PAGE_PATHS[clean.toLowerCase()] ?? "";
+}
 
 export function buildSiteLink(origin: string, path: string) {
-  const clean = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
-  return `${origin.replace(/\/$/, "")}/${clean}`;
+  return `${origin.replace(/\/$/, "")}/${normalizeMathSpotPage(path)}`;
 }
 
 export function normalizeLinkEnding(value: string): string {
@@ -22,7 +54,7 @@ export function normalizeLinkEnding(value: string): string {
 export function buildCloudflareLink(path: string, ending: string): string {
   const cleanEnding = normalizeLinkEnding(ending);
   const link = new URL(`/${cleanEnding}`, CLOUDFLARE_ORIGIN);
-  const cleanPath = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
+  const cleanPath = normalizeMathSpotPage(path);
   if (cleanPath) link.searchParams.set("page", cleanPath);
   return link.toString();
 }
@@ -67,15 +99,18 @@ export default function LinkGenerator() {
       <form onSubmit={generate} className="space-y-4">
         <label className="block">
           <span className="mb-1 block text-sm text-site-import-muted-foreground">
-            MathSpot page (optional)
+            MathSpot page
           </span>
-          <input
+          <select
             value={path}
             onChange={(e) => setPath(e.target.value)}
-            placeholder="games"
             className="w-full rounded-lg border border-site-import-card bg-site-import-border px-3 py-2 text-site-import-foreground outline-none"
             aria-label="Page"
-          />
+          >
+            {PAGE_OPTIONS.map(([value, label]) => (
+              <option key={value || "home"} value={value}>{label}</option>
+            ))}
+          </select>
         </label>
         <label className="block">
           <span className="mb-1 block text-sm text-site-import-muted-foreground">
