@@ -6,10 +6,10 @@ import { approvedDestination, toUrl } from "@/lib/destinations";
 // ============= Multi-provider cloud browser router =============
 // Providers: Hyperbrowser, Steel, Kernel. The caller's chosen provider is
 // tried first; any other provider with a project key acts as a fallback.
-// Cloud browsing is strictly opt-in and always uses the owner's project keys.
-// Browsing is open to guests: keys are read server-side only and never leave
-// this file. Live sessions are counted in public.browser_sessions so the UI
-// can show how many slots are free and refuse to start one when full.
+// Cloud browsing is strictly opt-in, requires sign-in, and always uses the
+// owner's project keys. Built-in proxy browsing stays open to guests. Keys are
+// read server-side only and never leave this file. Live sessions are counted in
+// public.browser_sessions so the UI can show free slots and refuse full services.
 
 type ProviderId = "hyperbrowser" | "steel" | "kernel";
 type BrowserProvider = ProviderId | "scramjet";
@@ -23,9 +23,6 @@ const ENV_KEYS: Record<ProviderId, string> = {
 
 /** How many live sessions each service may hold at once. */
 export const SLOT_CAPS: Record<ProviderId, number> = { hyperbrowser: 1, steel: 3, kernel: 3 };
-/** Guests get a smaller share of each service than signed-in members. */
-export const GUEST_CAPS: Record<ProviderId, number> = { hyperbrowser: 1, steel: 1, kernel: 1 };
-
 /** Sessions older than this are considered dead and free their slot. */
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const SCRAMJET_SLOT_CAP = 20;
@@ -97,12 +94,10 @@ export const providerStatus = createServerFn({ method: "GET" }).handler(async ()
 function resolveOrder(
   requested: ProviderId | undefined,
   slots: Slots,
-  isGuest: boolean,
 ): { provider: ProviderId; key: string }[] {
   const usable = PROVIDER_IDS.filter((p) => {
     if (!providerFromEnv(p)) return false;
     if (slots[p].free <= 0) return false;
-    if (isGuest && slots[p].guests >= GUEST_CAPS[p]) return false;
     return true;
   });
   const order =
@@ -283,19 +278,24 @@ export const openInput = z.object({
 
 /**
  * Opens the built-in proxy by default, or a cloud browser after explicit opt-in.
- * Guests may call this: project keys stay server-side and every session takes a
- * counted slot so the shared services cannot be overrun.
+ * Guests may use the built-in proxy, but only verified signed-in callers may
+ * spend the owner's metered cloud-provider credits.
  */
 export const openSite = createServerFn({ method: "POST" })
   .inputValidator((d) => openInput.parse(d))
   .handler(async ({ data }) => {
     const userId = await callerId();
+    if (data.cloud && !userId) {
+      throw new Error(
+        "Sign in to use a cloud browser. Guest search stays available through the built-in proxy.",
+      );
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const slots = await readSlots();
     const url = toUrl(data.query);
     const cloudDestination = approvedDestination(url);
     const candidates =
-      data.cloud && cloudDestination ? resolveOrder(data.provider, slots, !userId) : [];
+      data.cloud && cloudDestination ? resolveOrder(data.provider, slots) : [];
     // Cloud API requests happen only after explicit opt-in, only for curated
     // destinations, and always with the owner's project keys. Everything else
     // uses the built-in proxy instead of spending provider credits.
