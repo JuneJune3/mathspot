@@ -57,6 +57,12 @@ function Index() {
     return () => window.removeEventListener("keydown", k);
   }, []);
   const [view, setView] = useState<View>("home");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("view");
+    if (["gaming", "chat", "links", "profile", "settings"].includes(requested ?? "")) {
+      setView(requested as View);
+    }
+  }, []);
   const [live, setLive] = useState<Live | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
