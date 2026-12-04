@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 
 const CLOUDFLARE_ORIGIN = "https://mathspot-class.pages.dev";
-// Enable only after the owner approves provisioning and the redirect is verified live.
-const CLOUDFLARE_READY = false;
+// The owner approved provisioning and the public redirect was verified live.
+const CLOUDFLARE_READY = true;
 
 export function buildSiteLink(origin: string, path: string) {
   const clean = path.trim().replace(/^https?:\/\/[^/]+/i, "").replace(/^\/+/, "");
