@@ -1,0 +1,12 @@
+ALTER TABLE public.vault_items ADD COLUMN encrypted_payload text;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.vault_items TO authenticated;
+GRANT ALL ON public.vault_items TO service_role;
+ALTER TABLE public.vault_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.vault_items ADD CONSTRAINT vault_encrypted_credentials CHECK (encrypted_payload IS NOT NULL AND encrypted_payload LIKE 'v1.%' AND password = '' AND username = '' AND notes = '' AND site_url = '' AND site_name = 'Encrypted login') NOT VALID;
+ALTER TABLE public.vault_items VALIDATE CONSTRAINT vault_encrypted_credentials;
+COMMENT ON COLUMN public.vault_items.encrypted_payload IS 'AES-GCM encrypted credential payload, bound to the owning user and entry ID.';
+COMMENT ON COLUMN public.vault_items.password IS 'DEPRECATED: credentials are stored in encrypted_payload; this field must be empty.';
+COMMENT ON COLUMN public.vault_items.username IS 'DEPRECATED: stored inside encrypted_payload.';
+COMMENT ON COLUMN public.vault_items.notes IS 'DEPRECATED: stored inside encrypted_payload.';
+COMMENT ON COLUMN public.vault_items.site_url IS 'DEPRECATED: stored inside encrypted_payload.';
+COMMENT ON COLUMN public.vault_items.site_name IS 'DEPRECATED: stored inside encrypted_payload; this field contains only a fixed placeholder.';
