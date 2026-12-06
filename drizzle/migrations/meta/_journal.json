@@ -57,6 +57,13 @@
       "when": 1796264287020,
       "tag": "0007_enforce_game_review_and_revoke_file_capabilities",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796518379130,
+      "tag": "0008_encrypted_member_vault",
+      "breakpoints": true
     }
   ]
 }

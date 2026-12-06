@@ -7,10 +7,10 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — WebPortal Hub" },
-      { name: "description", content: "Sign in or create your WebPortal Hub account with email, Google or Apple." },
-      { property: "og:title", content: "Sign in — WebPortal Hub" },
-      { property: "og:description", content: "Sign in or create your WebPortal Hub account." },
+      { title: "Sign in — MathSpot" },
+      { name: "description", content: "Sign in or create your MathSpot account to access your private vault and saved settings." },
+      { property: "og:title", content: "Sign in — MathSpot" },
+      { property: "og:description", content: "Sign in to MathSpot for your private password vault and saved settings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

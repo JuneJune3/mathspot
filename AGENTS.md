@@ -19,3 +19,4 @@
 - Movie catalog credentials stay in authenticated server functions, so browser bundles cannot disclose private catalog keys.
 - Initialize the Scramjet controller database before activating its service worker, and intercept only proxy requests, to prevent empty-store startup races.
 - Proxy launch controls share ProxySearch and authenticated slash-terminated relay URLs; never construct links to an unverified third-party proxy.
+- Vault credentials use AES-GCM envelopes bound to the owner and entry ID with a server-only encryption secret; authenticated owner-scoped actions decrypt on demand, never persisting credentials in browser storage or returning passwords in list responses.

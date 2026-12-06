@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { usePrefs, setPrefs, MAX_ICON_BYTES, MAX_IDLE_MINUTES, type Motion } from "@/lib/prefs";
 import { ProviderKeysSettings } from "@/components/ProviderKeysSettings";
+import { PasswordVault } from "@/components/PasswordVault";
 import { ScramjetBrowser } from "@/components/ScramjetBrowser";
 import l1 from "@/assets/logo1.asset.json";
 import l2 from "@/assets/logo2.asset.json";
@@ -706,7 +707,7 @@ function Profile() {
     ["0", "Chats"],
   ];
   return (
-    <div className="mx-auto max-w-md w-full py-14 px-6">
+    <div className="mx-auto max-w-3xl w-full py-14 px-6">
       <div className={`${card} rounded-[1.5rem] p-8 text-center mb-4`}>
         <span className="grid place-items-center mx-auto h-16 w-16 rounded-[1rem] bg-site-import-primary text-site-import-foreground text-[22px] font-semibold mb-4 brand-gradient">
           {(username || "G").charAt(0).toUpperCase()}
@@ -730,6 +731,9 @@ function Profile() {
             </div>
           </div>
         ))}
+      </div>
+      <div className="mt-10">
+        <PasswordVault />
       </div>
     </div>
   );

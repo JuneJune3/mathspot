@@ -293,6 +293,7 @@ export type Database = {
       vault_items: {
         Row: {
           created_at: string
+          encrypted_payload: string | null
           id: string
           notes: string
           password: string
@@ -305,6 +306,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           notes?: string
           password: string
@@ -316,6 +318,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          encrypted_payload?: string | null
           id?: string
           notes?: string
           password?: string
