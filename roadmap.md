@@ -1,6 +1,7 @@
 # MathSpot build roadmap
 
 ## In progress
+- [ ] Connect member password vault with encrypted cloud saving, generation, copy controls, and verified owner-only access
 - [ ] GitHub proxy on published site: awaits user's deployed relay address; published proxy assets currently return missing-file errors
 - [ ] Movie catalog needs a replacement private key after exposed-key rotation
 - [ ] Guest browsing: search works with no account (logins only save things)
