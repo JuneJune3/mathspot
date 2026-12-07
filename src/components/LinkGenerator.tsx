@@ -66,7 +66,12 @@ export default function LinkGenerator() {
   const [ending, setEnding] = useState("homework-help");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
-   const generate = async (e: FormEvent) => {
+  const [error, setError] = useState("");
+  const [selectedBlocker, setSelectedBlocker] = useState("securly");
+  const [useTinyUrl, setUseTinyUrl] = useState(false);
+  const [loadingShort, setLoadingShort] = useState(false);
+
+  const generate = async (e: FormEvent) => {
     e.preventDefault();
     if (!CLOUDFLARE_READY) return;
     const cleanEnding = normalizeLinkEnding(ending);
@@ -91,12 +96,6 @@ export default function LinkGenerator() {
     } else {
       setLink(fullUrl);
     }
-  };
-
-      setError("Use at least 5 letters or numbers for the link ending.");
-      return;
-    }
-    setLink(buildCloudflareLink(path, cleanEnding));
   };
 
   const copy = async () => {
@@ -131,8 +130,8 @@ export default function LinkGenerator() {
             ))}
           </select>
         </label>
-        <label className="block">
-                  <div>
+
+        <div>
           <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-site-import-muted-foreground">
             Target Blocker
           </span>
@@ -165,7 +164,9 @@ export default function LinkGenerator() {
             Make it a TinyURL (extra stealth)
           </span>
         </label>
-<span className="mb-1 block text-sm text-site-import-muted-foreground">
+
+        <label className="block">
+          <span className="mb-1 block text-sm text-site-import-muted-foreground">
             Custom link ending
           </span>
           <div className="flex items-center rounded-lg border border-site-import-card bg-site-import-border">
@@ -184,19 +185,22 @@ export default function LinkGenerator() {
             5–30 letters, numbers, or hyphens. Try homework-help or study-room.
           </span>
         </label>
+
         {error && (
           <p role="alert" className="m-0 text-sm text-destructive">
             {error}
           </p>
         )}
+
         <button
           type="submit"
-          disabled={!CLOUDFLARE_READY}
+          disabled={!CLOUDFLARE_READY || loadingShort}
           className="w-full rounded-lg bg-site-import-foreground py-2 font-semibold text-site-import-background cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Create Cloudflare Link
+          {loadingShort ? "Shortening link..." : "Create Cloudflare Link"}
         </button>
       </form>
+
       {link && (
         <div className="mt-6 flex items-center justify-between gap-3 rounded-lg border border-site-import-card bg-site-import-border p-4">
           <a

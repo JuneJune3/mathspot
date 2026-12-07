@@ -32,19 +32,6 @@ const mimeTypes = {
     return false;
   }
 }
-
-  ".mp3": "audio/mpeg",
-  ".mp4": "video/mp4",
-  ".png": "image/png",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".txt": "text/plain; charset=utf-8",
-  ".webp": "image/webp",
-  ".wasm": "application/wasm",
-  ".woff": "font/woff",
-  ".woff2": "font/woff2",
-};
-
 async function serveFile(req, res, rootPath, relativePath, cacheControl) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" }).end();

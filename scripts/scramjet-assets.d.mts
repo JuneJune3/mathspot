@@ -4,4 +4,5 @@ export declare function createScramjetAssetMiddleware(): (
   req: IncomingMessage,
   res: ServerResponse,
   next: (error?: unknown) => void,
-) => void;
+) => const mimeTypes = {
+  
