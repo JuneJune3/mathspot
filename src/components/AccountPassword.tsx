@@ -17,9 +17,10 @@ export default function AccountPassword() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   if (!user) return null;
-  const providers: string[] = Array.isArray(user.app_metadata.providers)
+  const providers = (Array.isArray(user.app_metadata.providers)
     ? user.app_metadata.providers
-    : [user.app_metadata.provider];
+    : [user.app_metadata.provider]
+  ).filter((provider): provider is string => typeof provider === "string");
   if (!providers.includes("google")) return null;
   const hasEmailPassword = providers.includes("email");
 
