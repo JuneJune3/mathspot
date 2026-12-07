@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocker_reports: {
+        Row: {
+          blocker_id: string
+          created_at: string
+          id: string
+          reporter_key: string
+          works: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          blocker_id: string
+          created_at?: string
+          id?: string
+          reporter_key: string
+          works: boolean
+        }
+        Update: {
+          blocker_id?: string
+          created_at?: string
+          id?: string
+          reporter_key?: string
+          works?: boolean
+        }
+        Relationships: []
+      }
       browser_sessions: {
         Row: {
           id: string
@@ -109,12 +134,40 @@ export type Database = {
           },
         ]
       }
+      chat_room_members: {
+        Row: {
+          created_at: string
+          room_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_room_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_rooms: {
         Row: {
           created_at: string
           created_by: string | null
           id: string
           is_public: boolean
+          join_code: string | null
           name: string
         }
         ComputedFields: never
@@ -123,6 +176,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_public?: boolean
+          join_code?: string | null
           name: string
         }
         Update: {
@@ -130,6 +184,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_public?: boolean
+          join_code?: string | null
           name?: string
         }
         Relationships: []
@@ -335,6 +390,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_chat_room: {
+        Args: { _is_public: boolean; _name: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -343,6 +402,7 @@ export type Database = {
         Returns: boolean
       }
       is_approved_game_file: { Args: { _path: string }; Returns: boolean }
+      join_chat_room: { Args: { _join_code: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"
