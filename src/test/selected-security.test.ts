@@ -62,7 +62,7 @@ vi.mock("@supabase/supabase-js", () => ({ createClient: client }));
 
 import { callJoin, callKeepAlive } from "@/lib/calls.functions";
 import { closeSite, openSite } from "@/lib/hyperbrowser.functions";
-import { gameFileLink, getGameFile, submitGame } from "@/lib/games.functions";
+import { gameFileLink, getGameFile, reviewSubmission, submitGame } from "@/lib/games.functions";
 import { movieSearchInput } from "@/lib/movies.functions";
 
 // Invoke the real handler with a verified middleware context; no provider calls.
@@ -103,6 +103,17 @@ describe("selected security boundaries", () => {
   it("member submissions always enter the pending review queue", async () => {
     await invoke(submitGame, { title: "Game", category: "Casual", description: "", kind: "url", gameUrl: "https://example.com" }, "member");
     expect(state.inserts).toHaveBeenCalledWith(expect.objectContaining({ status: "pending", submitted_by: "member" }));
+  });
+  it("the owner admin can approve uploads without a second admin", async () => {
+    await expect(invoke(reviewSubmission, { id: "own-submission", decision: "approved", note: "" }))
+      .resolves.toEqual({ ok: true });
+    expect(state.updates).toHaveBeenCalledWith(expect.objectContaining({ status: "approved", reviewed_by: "owner" }));
+  });
+  it("ordinary members still cannot approve uploads", async () => {
+    state.admin = false;
+    await expect(invoke(reviewSubmission, { id: "submission", decision: "approved", note: "" }, "member"))
+      .rejects.toThrow("Admins only");
+    expect(state.updates).not.toHaveBeenCalled();
   });
   it("members cannot submit another member's file", async () => {
     await expect(invoke(submitGame, { title: "Game", kind: "file", filePath: "other/game.html" }, "member"))
