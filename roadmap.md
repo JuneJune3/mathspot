@@ -1,7 +1,6 @@
 # MathSpot build roadmap
 
 ## In progress
-- [ ] Two selected self-approval findings: awaiting confirmation because another admin would need to approve the owner's uploads
 - [ ] Connect member password vault with encrypted cloud saving, generation, copy controls, and verified owner-only access
 - [ ] GitHub proxy on published site: awaits user's deployed relay address; published proxy assets currently return missing-file errors
 - [ ] Movie catalog needs a replacement private key after exposed-key rotation
@@ -16,6 +15,7 @@
 - [ ] Call rooms with join codes
 
 ## Done
+- [x] Owner chose sole-admin review; self-approval remains intentional, with regression tests protecting admin-only approval
 - [x] Four selected security fixes: game-file ownership, durable closed-session enforcement, private role checks, and isolated uploaded-game execution
 - [x] Cloudflare school links: approved redirect deployed and verified; customizable generator enabled
 - [x] Cloud browser sessions require sign-in; guest search remains on the built-in proxy
