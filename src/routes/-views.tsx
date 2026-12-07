@@ -145,8 +145,7 @@ function Gaming({ go }: Props) {
           Ready to play?
         </h1>
         <p className="text-site-import-muted-foreground text-[0.875rem] leading-relaxed mt-3 mx-auto max-w-md">
-          {GAMES.length} no-download games — pick one and it opens in your browser window. GeForce
-          NOW needs a free NVIDIA account and may have a queue; paid tiers skip it.
+          An whole selection of games
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-2 mb-8">
