@@ -60,7 +60,9 @@ function buildFromZip(buffer: ArrayBuffer): { html: string; urls: string[] } {
   const byPath = new Map<string, string>();
   for (const n of names) {
     if (n === entry) continue;
-    const url = URL.createObjectURL(new Blob([files[n]!], { type: mimeOf(n) }));
+    const bytes = files[n];
+    if (!bytes) continue;
+    const url = URL.createObjectURL(new Blob([bytes], { type: mimeOf(n) }));
     urls.push(url);
     byPath.set(n, url);
     byPath.set(n.replace(/^\.\//, ""), url);
@@ -68,7 +70,9 @@ function buildFromZip(buffer: ArrayBuffer): { html: string; urls: string[] } {
     if (base && !byPath.has(base)) byPath.set(base, url);
   }
 
-  let html = new TextDecoder().decode(files[entry]!);
+  const entryBytes = files[entry];
+  if (!entryBytes) throw new Error("This file has no HTML page to open.");
+  let html = new TextDecoder().decode(entryBytes);
   const resolve = (ref: string): string | null => {
     if (/^(https?:|data:|blob:|#|mailto:|javascript:)/i.test(ref)) return null;
     const clean = (ref.replace(/^\.\//, "").split("#")[0] ?? "").split("?")[0] ?? "";
@@ -166,7 +170,7 @@ export default function PlayableGame({ path, name, className = "", review = fals
         title={name}
         src={direct}
         className={`w-full h-full border-0 bg-black ${className}`}
-        sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"
+        sandbox="allow-scripts allow-forms allow-pointer-lock allow-popups"
         allow="autoplay; fullscreen; gamepad"
         allowFullScreen
       />
@@ -177,7 +181,7 @@ export default function PlayableGame({ path, name, className = "", review = fals
       title={name}
       srcDoc={html}
       className={`w-full h-full border-0 bg-black ${className}`}
-      sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups"
+      sandbox="allow-scripts allow-forms allow-pointer-lock allow-popups"
       allow="autoplay; fullscreen; gamepad"
       allowFullScreen
     />

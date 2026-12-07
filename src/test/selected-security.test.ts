@@ -4,6 +4,7 @@ const state = vi.hoisted(() => ({
   caller: "owner" as string | null,
   admin: true,
   approved: true,
+  fileOwner: "owner",
   sessionOwner: "owner" as string | null,
   roomHost: "owner",
   filters: [] as [string, unknown][],
@@ -47,7 +48,7 @@ function client() {
       limit: () => builder,
       maybeSingle: async () => ({ error: null, data:
         table === "user_roles" ? (state.admin ? { id: "admin" } : null) :
-        table === "game_submissions" ? (state.approved ? { id: "approved" } : null) :
+        table === "game_submissions" ? (state.approved ? { id: "approved", submitted_by: state.fileOwner } : null) :
         table === "browser_sessions" ? { user_id: state.sessionOwner } :
         filters.some(([column, value]) => column === "host_id" && value !== state.roomHost) ? null :
         { id: "room", code: "ABC234", name: "Room", host_id: state.roomHost },
@@ -74,6 +75,7 @@ beforeEach(() => {
   state.caller = "owner";
   state.admin = true;
   state.approved = true;
+  state.fileOwner = "owner";
   state.sessionOwner = "owner";
   state.roomHost = "owner";
   state.filters = [];
@@ -101,6 +103,21 @@ describe("selected security boundaries", () => {
   it("member submissions always enter the pending review queue", async () => {
     await invoke(submitGame, { title: "Game", category: "Casual", description: "", kind: "url", gameUrl: "https://example.com" }, "member");
     expect(state.inserts).toHaveBeenCalledWith(expect.objectContaining({ status: "pending", submitted_by: "member" }));
+  });
+  it("members cannot submit another member's file", async () => {
+    await expect(invoke(submitGame, { title: "Game", kind: "file", filePath: "other/game.html" }, "member"))
+      .rejects.toThrow("belong to your account");
+    expect(state.inserts).not.toHaveBeenCalled();
+  });
+  it("legacy approved entries cannot expose another member's file", async () => {
+    state.fileOwner = "other";
+    await expect(invoke(getGameFile, { path: "owner/game.html" })).rejects.toThrow("not available");
+    expect(state.file).not.toHaveBeenCalled();
+  });
+  it("review downloads reject mismatched file ownership", async () => {
+    state.fileOwner = "other";
+    await expect(invoke(gameFileLink, { path: "owner/game.html" })).rejects.toThrow("not available");
+    expect(state.file).not.toHaveBeenCalled();
   });
   it("joining another host's call never extends its lifetime", async () => {
     await invoke(callJoin, { code: "ABC234" }, "visitor");

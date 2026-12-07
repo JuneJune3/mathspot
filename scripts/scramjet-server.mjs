@@ -1,4 +1,5 @@
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
+import { isScramjetSessionActive } from "./scramjet-session.mjs";
 import {
   activeScramjetConnectionCount,
   trackScramjetConnection,
@@ -48,11 +49,32 @@ export function attachScramjetWebSocket(server, secret) {
       return;
     }
 
-    trackScramjetConnection(session.sessionId, socket);
-    const expiresIn = Math.max(0, session.expiresAt - Date.now());
-    const expiration = setTimeout(() => socket.destroy(), expiresIn);
-    expiration.unref();
-    socket.once("close", () => clearTimeout(expiration));
-    wisp.routeRequest(req, socket, head);
+    const config = {
+      url: process.env.SUPABASE_URL,
+      key: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    };
+    void isScramjetSessionActive(session.sessionId, config).then((active) => {
+      if (!active || socket.destroyed || !verifyScramjetToken(token, secret)) {
+        socket.destroy();
+        return;
+      }
+      trackScramjetConnection(session.sessionId, socket);
+      const expiresIn = Math.max(0, session.expiresAt - Date.now());
+      const expiration = setTimeout(() => socket.destroy(), expiresIn);
+      expiration.unref();
+      // Also stop connections held on a different process when closure deletes
+      // the durable session row. Never rely only on local revocation memory.
+      const presence = setInterval(() => {
+        void isScramjetSessionActive(session.sessionId, config).then((stillActive) => {
+          if (!stillActive) socket.destroy();
+        });
+      }, 15_000);
+      presence.unref();
+      socket.once("close", () => {
+        clearTimeout(expiration);
+        clearInterval(presence);
+      });
+      wisp.routeRequest(req, socket, head);
+    });
   });
 }

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isOwnedGameFilePath } from "./game-file-path";
 
 // ============= Community game submissions =============
 // Members submit a game (a link or an uploaded file). Nothing is public until
@@ -41,6 +42,8 @@ export const submitGame = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (data.kind === "url" && !data.gameUrl) throw new Error("Add a playable link.");
     if (data.kind === "file" && !data.filePath) throw new Error("Upload the game file first.");
+    if (data.filePath && !isOwnedGameFilePath(data.filePath, context.userId))
+      throw new Error("Game files must belong to your account.");
     const category = CATEGORIES.includes(data.category) ? data.category : "Casual";
     const { error } = await context.supabase.from("game_submissions").insert({
       title: data.title,
@@ -114,10 +117,12 @@ export const approvedGames = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data } = await supabaseAdmin
       .from("game_submissions")
-      .select("title,category,game_url,file_path")
+      .select("title,category,game_url,file_path,submitted_by")
       .eq("status", "approved")
       .order("title");
-    return { rows: data ?? [] };
+    return { rows: (data ?? [])
+      .filter((row) => !row.file_path || isOwnedGameFilePath(row.file_path, row.submitted_by))
+      .map(({ submitted_by: _owner, ...row }) => row) };
   });
 
 /** True when the signed-in account can see the review queue. */
@@ -131,6 +136,10 @@ export const gameFileLink = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ path: z.string().trim().max(400) }).parse(d))
   .handler(async ({ data, context }) => {
     if (!(await isAdmin(context))) throw new Error("Admins only.");
+    const { data: submission, error } = await context.supabase.from("game_submissions")
+      .select("submitted_by").eq("file_path", data.path).limit(1).maybeSingle();
+    if (error || !submission || !isOwnedGameFilePath(data.path, submission.submitted_by))
+      throw new Error("That game file is not available.");
     const { readAuthorizedGameFile } = await import("./game-files.server");
     return { url: await readAuthorizedGameFile(data.path) };
   });
@@ -154,8 +163,10 @@ export const getGameFile = createServerFn({ method: "POST" })
       } },
     });
     const { data: approved, error } = await publicClient.from("game_submissions")
-      .select("id").eq("file_path", data.path).eq("status", "approved").limit(1).maybeSingle();
+      .select("id,submitted_by").eq("file_path", data.path).eq("status", "approved").limit(1).maybeSingle();
     if (error || !approved) throw new Error("That game is not currently approved.");
+    if (!isOwnedGameFilePath(data.path, approved.submitted_by))
+      throw new Error("That game file is not available.");
     const { readAuthorizedGameFile } = await import("./game-files.server");
     return { url: await readAuthorizedGameFile(data.path) };
   });
