@@ -15,14 +15,24 @@ const publicRoot = fileURLToPath(new URL("../.output/public/", import.meta.url))
 
 const mimeTypes = {
   ".avif": "image/avif",
-  ".css": "text/css; charset=utf-8",
-  ".gif": "image/gif",
-  ".html": "text/html; charset=utf-8",
-  ".ico": "image/x-icon",
-  ".jpeg": "image/jpeg",
-  ".jpg": "image/jpeg",
-  ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8",
+  function isSameOrigin(req) {
+  if (!req.headers.origin) return false;
+  try {
+    const originHost = new URL(req.headers.origin).host;
+    const requestHost = req.headers["x-forwarded-host"] || req.headers.host;
+    if (!requestHost) return false;
+    
+    // Allow matching host or local dev
+    return (
+      originHost === requestHost ||
+      originHost.endsWith(".lovable.app") ||
+      originHost.includes("localhost")
+    );
+  } catch {
+    return false;
+  }
+}
+
   ".mp3": "audio/mpeg",
   ".mp4": "video/mp4",
   ".png": "image/png",

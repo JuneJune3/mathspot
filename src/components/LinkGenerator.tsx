@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { BLOCKERS } from "@/lib/school-links";
+import { shortenSchoolLink } from "@/lib/links.functions";
 
 const CLOUDFLARE_ORIGIN = "https://mathspot-class.pages.dev";
 // The owner approved provisioning and the public redirect was verified live.
@@ -64,9 +66,7 @@ export default function LinkGenerator() {
   const [ending, setEnding] = useState("homework-help");
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState("");
-
-  const generate = (e: FormEvent) => {
+   const generate = async (e: FormEvent) => {
     e.preventDefault();
     if (!CLOUDFLARE_READY) return;
     const cleanEnding = normalizeLinkEnding(ending);
@@ -74,6 +74,25 @@ export default function LinkGenerator() {
     setLink("");
     setError("");
     if (cleanEnding.length < 5) {
+      setError("Use at least 5 letters or numbers for the link ending.");
+      return;
+    }
+    const fullUrl = buildCloudflareLink(path, cleanEnding);
+    if (useTinyUrl) {
+      try {
+        setLoadingShort(true);
+        const res = await shortenSchoolLink({ data: { url: fullUrl } });
+        setLink(res.url);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to shorten link.");
+      } finally {
+        setLoadingShort(false);
+      }
+    } else {
+      setLink(fullUrl);
+    }
+  };
+
       setError("Use at least 5 letters or numbers for the link ending.");
       return;
     }
@@ -113,7 +132,40 @@ export default function LinkGenerator() {
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-sm text-site-import-muted-foreground">
+                  <div>
+          <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-site-import-muted-foreground">
+            Target Blocker
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-36 overflow-y-auto p-1 border border-site-import-card rounded-lg bg-site-import-border">
+            {BLOCKERS.map(([id, name]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSelectedBlocker(id)}
+                className={`py-1 px-2 rounded text-[11px] font-medium truncate text-left cursor-pointer transition-colors ${
+                  selectedBlocker === id
+                    ? "bg-site-import-foreground text-site-import-background"
+                    : "text-site-import-muted-foreground hover:text-site-import-foreground"
+                }`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="flex items-center gap-2 cursor-pointer pt-1">
+          <input
+            type="checkbox"
+            checked={useTinyUrl}
+            onChange={(e) => setUseTinyUrl(e.target.checked)}
+            className="rounded border-site-import-card"
+          />
+          <span className="text-xs text-site-import-muted-foreground">
+            Make it a TinyURL (extra stealth)
+          </span>
+        </label>
+<span className="mb-1 block text-sm text-site-import-muted-foreground">
             Custom link ending
           </span>
           <div className="flex items-center rounded-lg border border-site-import-card bg-site-import-border">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Upload, X, CheckCircle, FileArchive, Globe, LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { packageGameFolder } from "@/lib/folder-upload";
 
 // Member game submission. Files are uploaded to private storage under the
 // member's own folder; the record then waits in the admin queue.
@@ -48,7 +49,25 @@ export default function UploadGameModal({ isOpen, onClose, onSubmit }: Props) {
     setError("");
     setStep("");
     setDone(false);
+  };   const handleFolderSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setError("");
+    try {
+      setStep("Packaging folder...");
+      const zipped = await packageGameFolder(files);
+      setFile(zipped);
+      if (!title) {
+        const folderName = files[0]?.webkitRelativePath?.split("/")[0] || "My Game";
+        setTitle(folderName);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Folder packaging failed.");
+    } finally {
+      setStep("");
+    }
   };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -178,7 +197,18 @@ export default function UploadGameModal({ isOpen, onClose, onSubmit }: Props) {
                 aria-pressed={kind === "url"}
                 className={`flex-1 py-1.5 text-[12px] font-semibold rounded flex items-center justify-center gap-2 cursor-pointer ${kind === "url" ? "bg-site-import-primary text-site-import-primary-foreground" : "text-site-import-muted-foreground hover:text-site-import-foreground"}`}
               >
-                <Globe className="w-3.5 h-3.5" /> Web link
+                <div className="mt-2 pt-2 border-t border-site-import-card text-center">
+                  <label className="text-[12px] text-site-import-muted-foreground hover:text-site-import-foreground underline cursor-pointer">
+                    Or select an entire game folder
+                    <input
+                      type="file"
+                      className="hidden"
+                      {...({ webkitdirectory: "", directory: "" } as any)}
+                      onChange={handleFolderSelect}
+                    />
+                  </label>
+                </div>
+               <Globe className="w-3.5 h-3.5" /> Web link
               </button>
             </div>
 
