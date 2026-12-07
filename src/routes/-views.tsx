@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePrefs, setPrefs, MAX_ICON_BYTES, MAX_IDLE_MINUTES, type Motion } from "@/lib/prefs";
 import { ProviderKeysSettings } from "@/components/ProviderKeysSettings";
 import { PasswordVault } from "@/components/PasswordVault";
+import AccountPassword from "@/components/AccountPassword";
 import { ScramjetBrowser } from "@/components/ScramjetBrowser";
 import l1 from "@/assets/logo1.asset.json";
 import l2 from "@/assets/logo2.asset.json";
@@ -594,6 +595,7 @@ function Settings() {
         </p>
         <SignInNote />
       </div>
+      <AccountPassword />
       <h2 className={label}>Browsing service</h2>
       <div className={`${card} p-5 mb-8`}>
         <ProviderKeysSettings />

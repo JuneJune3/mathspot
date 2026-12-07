@@ -1,8 +1,14 @@
 # MathSpot build roadmap
 
-## In progress
-- [ ] Connect member password vault with encrypted cloud saving, generation, copy controls, and verified owner-only access
-- [ ] GitHub proxy on published site: awaits user's deployed relay address; published proxy assets currently return missing-file errors
+## In progress — three-credit batch
+- [ ] Publish-safe Scramjet client assets and guest proxy search
+- [ ] School-link blocker picker, random school-like paths, five links/day, optional TinyURL, and published-site destinations
+- [ ] Private chat join codes and owner/member chat deletion controls
+- [ ] Google-account password setup in Settings
+- [ ] Folder game uploads packaged as ZIP with automatic entry-file detection
+
+## Waiting or previously completed
+- [ ] GitHub proxy published relay: awaits user's deployed Wisp relay address; static client assets are covered above
 - [ ] Movie catalog needs a replacement private key after exposed-key rotation
 - [ ] Guest browsing: search works with no account (logins only save things)
 - [ ] Live cloud slots: show used/available per service, gray out full ones
