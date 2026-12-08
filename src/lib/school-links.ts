@@ -2,10 +2,8 @@ export const PUBLISHED_MATHSPOT_ORIGIN = "https://mathspot.lovable.app";
 export const LINK_DAILY_LIMIT = 5;
 export const SCHOOL_LINK_ORIGINS = [
   "https://ap-biology-review.pages.dev",
-  "https://chem-lab-notes.pages.dev",
   "https://english-lit-guide.pages.dev",
   "https://world-history-hub.pages.dev",
-  "https://algebra-practice.pages.dev",
   "https://physics-study-aid.pages.dev",
   "https://geography-atlas.pages.dev",
   "https://spanish-vocab-quiz-di7.pages.dev",
