@@ -1,5 +1,7 @@
-const mimeTypes = {
-  ".avif": "image/avif",
-  ".css": "text/css; charset=utf-8",
-  ".gif": "image/gif",
-  ...
+import type { IncomingMessage, ServerResponse } from "node:http";
+
+export declare function createScramjetAssetMiddleware(): (
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: (error?: unknown) => void,
+) => void;

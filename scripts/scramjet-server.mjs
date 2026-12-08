@@ -31,6 +31,16 @@ function isSameOrigin(req) {
   }
 }
 
+export function attachScramjetWebSocket(server, secret) {
+  server.on("upgrade", (req, socket, head) => {
+    let pathname;
+    let token;
+    try {
+      const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+      pathname = url.pathname;
+      const match = pathname.match(/^\/wisp\/([^/]+)\/$/);
+      token = match ? decodeURIComponent(match[1]) : url.searchParams.get("token");
+    } catch {
       socket.destroy();
       return;
     }
