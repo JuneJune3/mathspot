@@ -137,7 +137,7 @@ export default function LinkGenerator() {
               Custom Path Ending (optional)
             </label>
             <div className="flex items-center rounded-xl border border-neutral-800 bg-[#141417] px-3 py-2">
-              <span className="text-xs text-neutral-500 font-mono pr-1">random-site.pages.dev/</span>
+              <span className="text-xs text-neutral-500 font-mono pr-1">study-site.pages.dev/</span>
               <input
                 type="text"
                 value={customEnding}
