@@ -1,5 +1,8 @@
 # MathSpot build roadmap
 
+## Current repair
+- [ ] Restore pasted syntax in the upload dialog and Scramjet scripts, including the newly reported asset-script startup error; verify preview startup
+
 ## In progress — three-credit batch
 - [ ] Publish-safe Scramjet client assets and guest proxy search
 - [ ] School-link blocker picker, random school-like paths, five links/day, optional TinyURL, and published-site destinations
