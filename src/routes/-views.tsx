@@ -146,7 +146,7 @@ function Gaming({ go }: Props) {
           Ready to play?
         </h1>
         <p className="text-site-import-muted-foreground text-[0.875rem] leading-relaxed mt-3 mx-auto max-w-md">
-          An whole selection of games
+          A huge selection of games
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -272,7 +272,7 @@ function Gaming({ go }: Props) {
         {list.map((g) => (
           <div
             key={g.name}
-            className={`${card} anim-card flex flex-col items-center gap-2 py-4 px-2`}
+            className={`${card} anim-card flex flex-col items-center gap-2 py-4 px-2 transition-all duration-200 hover:border-site-import-muted-foreground/30 hover:shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:-translate-y-0.5`}
           >
             <span className="grid place-items-center h-12 w-12 rounded-[14px] bg-site-import-foreground">
               <img src={icon(g.url)} alt="" className="h-8 w-8 object-contain" loading="lazy" />
@@ -517,7 +517,7 @@ function ChatApp({ userId, username }: { userId: string; username: string }) {
               return (
                 <div
                   key={m.id}
-                  className={`max-w-[80%] rounded-[.9rem] px-3.5 py-2 ${own ? "brand-gradient text-site-import-foreground self-end" : "bg-site-import-background text-site-import-foreground self-start border border-site-import-card"}`}
+                  className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${own ? "brand-gradient text-site-import-foreground self-end" : "bg-site-import-background text-site-import-foreground self-start border border-site-import-card"}`}
                 >
                   <div className="text-[10px] tracking-[0.08em] uppercase opacity-70 mb-0.5">
                     {own ? "You" : m.username}
@@ -710,7 +710,7 @@ function Profile() {
   return (
     <div className="mx-auto max-w-3xl w-full py-14 px-6">
       <div className={`${card} rounded-[1.5rem] p-8 text-center mb-4`}>
-        <span className="grid place-items-center mx-auto h-16 w-16 rounded-[1rem] bg-site-import-primary text-site-import-foreground text-[22px] font-semibold mb-4 brand-gradient">
+        <span className="grid place-items-center mx-auto h-16 w-16 rounded-[1rem] bg-site-import-primary text-site-import-foreground text-[22px] font-semibold mb-4 brand-gradient ring-2 ring-[hsl(258,88%,68%)]/30 ring-offset-2 ring-offset-site-import-background">
           {(username || "G").charAt(0).toUpperCase()}
         </span>
         <h2 className="font-heading text-site-import-foreground text-[20px] font-semibold m-0">

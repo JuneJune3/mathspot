@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type CSSProperties,
   type FormEvent,
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -125,20 +124,6 @@ function Index() {
       setView("browse");
     } catch (err: any) {
       setError(err?.message || "Failed to start cloud browser.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const end = async () => {
-    if (!live || loading) return;
-    setLoading(true);
-    try {
-      await close({ data: { sessionId: live.sessionId, provider: live.provider, ...(live.scramjetToken ? { scramjetToken: live.scramjetToken } : {}) } });
-      setLive(null);
-      setView("home");
-    } catch (err: any) {
-      setError(err?.message || "Failed to close cloud browser.");
     } finally {
       setLoading(false);
     }
@@ -352,12 +337,15 @@ function Index() {
               <div className="absolute top-4 right-5">
                 <SlotBadges />
               </div>
-              <h1 className="m-0 mb-12 text-6xl md:text-8xl font-black tracking-tight text-white [text-shadow:0_0_30px_rgba(255,255,255,0.45)]">
+              <h1 className="m-0 mb-4 text-6xl md:text-8xl font-black tracking-tight bg-gradient-to-r from-white via-white to-[hsl(258,88%,68%)] bg-clip-text text-transparent">
                 mathspot
               </h1>
+              <p className="text-site-import-muted-foreground text-sm mb-10 tracking-wide">
+                Games · Music · Chat · All in one place
+              </p>
               <form
                 onSubmit={start}
-                className="w-full max-w-[850px] flex items-center gap-3 rounded-full border border-site-import-border bg-[#0b0b10] px-6 h-[70px] shadow-[0_0_24px_rgba(255,255,255,0.18)]"
+                className="w-full max-w-[850px] flex items-center gap-3 rounded-full border border-site-import-border bg-[#0b0b10] px-6 h-[70px] shadow-[0_0_24px_rgba(255,255,255,0.18)] transition-shadow duration-300 focus-within:shadow-[0_0_32px_rgba(145,102,245,0.25)] focus-within:border-[hsl(258,88%,68%)]/40"
               >
                 <span className="text-site-import-muted-foreground">{I.search}</span>
                 <input
@@ -388,15 +376,18 @@ function Index() {
                   <button
                     key={l}
                     onClick={fn}
-                    className="flex flex-col items-center gap-2 text-site-import-muted-foreground hover:text-site-import-foreground cursor-pointer"
+                    className="group flex flex-col items-center gap-3 text-site-import-muted-foreground hover:text-site-import-foreground cursor-pointer transition-all duration-200"
                   >
-                    <span className="grid place-items-center h-[74px] w-[74px] rounded-full border border-site-import-border bg-[#0b0b10]">
+                    <span className="grid place-items-center h-[74px] w-[74px] rounded-full border border-site-import-border bg-[#0b0b10] transition-all duration-300 group-hover:border-[hsl(258,88%,68%)]/50 group-hover:shadow-[0_0_20px_rgba(145,102,245,0.15)] group-hover:scale-105">
                       {icon}
                     </span>
                     <span className="text-sm">{l}</span>
                   </button>
                 ))}
               </div>
+              {notice && (
+                <p className="text-site-import-muted-foreground text-sm mt-4">{notice}</p>
+              )}
               <div className="absolute bottom-4 right-5 flex gap-2">
                 <span className="rounded-lg border border-site-import-border px-3 py-1.5 text-sm text-site-import-muted-foreground">
                   ESC · Panic
