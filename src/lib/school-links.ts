@@ -8,7 +8,7 @@ export const SCHOOL_LINK_ORIGINS = [
   "https://algebra-practice.pages.dev",
   "https://physics-study-aid.pages.dev",
   "https://geography-atlas.pages.dev",
-  "https://spanish-vocab-quiz.pages.dev",
+  "https://spanish-vocab-quiz-di7.pages.dev",
   "https://cs-homework-help.pages.dev",
   "https://econ-review-sheet.pages.dev",
   "https://psych-flashcards.pages.dev",
