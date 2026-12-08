@@ -1,6 +1,19 @@
 export const PUBLISHED_MATHSPOT_ORIGIN = "https://mathspot.lovable.app";
 export const LINK_DAILY_LIMIT = 5;
-export const SCHOOL_LINK_ORIGINS = ["https://mathspot-class.pages.dev"] as const;
+export const SCHOOL_LINK_ORIGINS = [
+  "https://ap-biology-review.pages.dev",
+  "https://chem-lab-notes.pages.dev",
+  "https://english-lit-guide.pages.dev",
+  "https://world-history-hub.pages.dev",
+  "https://algebra-practice.pages.dev",
+  "https://physics-study-aid.pages.dev",
+  "https://geography-atlas.pages.dev",
+  "https://spanish-vocab-quiz.pages.dev",
+  "https://cs-homework-help.pages.dev",
+  "https://econ-review-sheet.pages.dev",
+  "https://psych-flashcards.pages.dev",
+  "https://stats-problem-set.pages.dev",
+] as const;
 
 export const BLOCKERS = [
   ["fortiguard", "FortiGuard"], ["lightspeed", "Lightspeed"], ["palo-alto", "Palo Alto"],

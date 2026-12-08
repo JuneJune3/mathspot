@@ -6,7 +6,7 @@ export const shortenSchoolLink = createServerFn({ method: "POST" })
   .inputValidator((input: { url: string }) => z.object({ url: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const target = new URL(data.url);
-    if (target.protocol !== "https:" || !SCHOOL_LINK_ORIGINS.includes(target.origin as typeof SCHOOL_LINK_ORIGINS[number])) {
+    if (target.protocol !== "https:" || !(SCHOOL_LINK_ORIGINS as readonly string[]).includes(target.origin)) {
       throw new Error("Only MathSpot school links can be shortened.");
     }
     const response = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(target.toString())}`, { redirect: "manual" });
