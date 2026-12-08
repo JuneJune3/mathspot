@@ -15,14 +15,22 @@ wisp.options.stream_limit_per_host = 8;
 wisp.options.stream_limit_total = 32;
 wisp.options.dns_servers = ["1.1.1.3", "1.0.0.3"];
 
-const mimeTypes = {
-  ".avif": "image/avif",
-  ".css": "text/css; charset=utf-8",
-  ".gif": "image/gif",
-  ...
+function isSameOrigin(req) {
+  if (!req.headers.origin) return false;
+  try {
+    const originHost = new URL(req.headers.origin).host;
+    const requestHost = req.headers["x-forwarded-host"] || req.headers.host;
+    if (!requestHost) return false;
+    return (
+      originHost === requestHost ||
+      originHost.endsWith(".lovable.app") ||
+      originHost.includes("localhost")
+    );
+  } catch {
+    return false;
+  }
+}
 
-      token = match ? decodeURIComponent(match[1]) : url.searchParams.get("token");
-    } catch {
       socket.destroy();
       return;
     }
