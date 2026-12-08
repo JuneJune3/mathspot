@@ -49,7 +49,9 @@ export default function UploadGameModal({ isOpen, onClose, onSubmit }: Props) {
     setError("");
     setStep("");
     setDone(false);
-  };   const handleFolderSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  };
+
+  const handleFolderSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     setError("");
@@ -197,15 +199,9 @@ export default function UploadGameModal({ isOpen, onClose, onSubmit }: Props) {
                 aria-pressed={kind === "url"}
                 className={`flex-1 py-1.5 text-[12px] font-semibold rounded flex items-center justify-center gap-2 cursor-pointer ${kind === "url" ? "bg-site-import-primary text-site-import-primary-foreground" : "text-site-import-muted-foreground hover:text-site-import-foreground"}`}
               >
- <button
-  type="button"
-  onClick={() => setKind("url")}
-  aria-pressed={kind === "url"}
-  className={`flex-1 py-1.5 text-[12px] font-semibold rounded flex items-center justify-center gap-2 cursor-pointer ${kind === "url" ? "bg-site-import-primary text-site-import-primary-foreground" : "text-site-import-muted-foreground hover:text-site-import-foreground"}`}
->
-  <Globe className="w-3.5 h-3.5" /> Web link
-</button>
-
+                <Globe className="w-3.5 h-3.5" /> Web link
+              </button>
+            </div>
 
             {kind === "file" ? (
               <div>
@@ -216,70 +212,24 @@ export default function UploadGameModal({ isOpen, onClose, onSubmit }: Props) {
                   id="game-file"
                   type="file"
                   accept={ACCEPTED}
-                  required
+                  required={!file}
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                   className="w-full text-[12px] text-site-import-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-[12px] file:font-semibold file:bg-site-import-primary file:text-site-import-primary-foreground hover:file:opacity-90 cursor-pointer"
                 />
                 {file && <p className="text-[11px] text-site-import-muted-foreground mt-1 mb-0">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</p>}
+                <div className="mt-2 pt-2 border-t border-site-import-card text-center">
+                  <label className="text-[12px] text-site-import-muted-foreground hover:text-site-import-foreground underline cursor-pointer">
+                    Or select an entire game folder
+                    <input
+                      type="file"
+                      className="hidden"
+                      {...{ webkitdirectory: "", directory: "" }}
+                      onChange={handleFolderSelect}
+                    />
+                  </label>
+                </div>
               </div>
             ) : (
-              {kind === "file" ? (
-  <div>
-    <label className="block text-[11px] uppercase tracking-wider text-site-import-muted-foreground mb-1" htmlFor="game-file">
-      Game file (.zip or .html, up to 25 MB)
-    </label>
-    <input
-      id="game-file"
-      type="file"
-      accept={ACCEPTED}
-      required={!file}
-      onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      className="w-full text-[12px] text-site-import-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-[12px] file:font-semibold file:bg-site-import-primary file:text-site-import-primary-foreground hover:file:opacity-90 cursor-pointer"
-    />
-    {file && <p className="text-[11px] text-site-import-muted-foreground mt-1 mb-0">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</p>}
-    {kind === "file" ? (
-  <div>
-    <label className="block text-[11px] uppercase tracking-wider text-site-import-muted-foreground mb-1" htmlFor="game-file">
-      Game file (.zip or .html, up to 25 MB)
-    </label>
-    <input
-      id="game-file"
-      type="file"
-      accept={ACCEPTED}
-      required={!file}
-      onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      className="w-full text-[12px] text-site-import-muted-foreground file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-[12px] file:font-semibold file:bg-site-import-primary file:text-site-import-primary-foreground hover:file:opacity-90 cursor-pointer"
-    />
-    {file && <p className="text-[11px] text-site-import-muted-foreground mt-1 mb-0">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</p>}
-    
-    <div className="mt-2 pt-2 border-t border-site-import-card text-center">
-      <label className="text-[12px] text-site-import-muted-foreground hover:text-site-import-foreground underline cursor-pointer">
-        Or select an entire game folder
-        <input
-          type="file"
-          className="hidden"
-          {...({ webkitdirectory: "", directory: "" } as any)}
-          onChange={handleFolderSelect}
-        />
-      </label>
-    </div>
-  </div>
-) : (
-
-    <div className="mt-2 pt-2 border-t border-site-import-card text-center">
-      <label className="text-[12px] text-site-import-muted-foreground hover:text-site-import-foreground underline cursor-pointer">
-        Or select an entire game folder
-        <input
-          type="file"
-          className="hidden"
-          {...({ webkitdirectory: "", directory: "" } as any)}
-          onChange={handleFolderSelect}
-        />
-      </label>
-    </div>
-  </div>
-) : (
-
               <div>
                 <label className="block text-[11px] uppercase tracking-wider text-site-import-muted-foreground mb-1" htmlFor="game-url">
                   Playable link
