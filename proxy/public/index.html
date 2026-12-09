@@ -8,167 +8,218 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
---bg:hsl(240 12% 4%);--fg:hsl(240 14% 96%);--card:hsl(240 11% 6.5%);
---border:hsl(240 8% 15%);--muted:hsl(240 7% 60%);--ring:hsl(258 88% 68%);
---primary:hsl(0 0% 96%);--sidebar:#050507;
+  --si-bg:oklch(0.14077 0.00439 285.82);
+  --si-fg:oklch(0.965 0.00398 286.32);
+  --si-primary:oklch(0.32 0 0);
+  --si-primary-fg:oklch(0.985 0 0);
+  --si-border:oklch(1 0 0 / 0.06);
+  --si-muted-fg:oklch(0.66451 0.02052 285.83);
+  --si-card:oklch(1 0 0 / 0.1);
+  --sidebar-bg:#050507;
+  --ring:hsl(258 88% 68%);
 }
 html,body{height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--fg);font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--si-bg);color:var(--si-fg);font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(145,102,245,.32)}
 button{cursor:pointer;border:none;background:none;color:inherit;font:inherit}
 input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 
-/* Layout */
-.app{display:flex;height:100vh;overflow:hidden;background:#000}
-.sidebar{width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:8px;border-right:1px solid var(--border);background:var(--sidebar);transition:width .2s}
+/* Layout — exact OG structure */
+.app{display:flex;height:100vh;overflow:hidden;background:#000;color:var(--si-fg)}
+.sidebar{width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;padding:8px;border-right:1px solid var(--si-border);background:var(--sidebar-bg);transition:width .2s}
 .sidebar.collapsed{width:68px}
 .sidebar.collapsed .nav-label{display:none}
-.nav-btn{display:flex;align-items:center;gap:12px;height:44px;border-radius:12px;padding:0 12px;width:100%;font-size:15px;color:var(--muted);transition:background .15s,color .15s}
-.nav-btn:hover,.nav-btn.active{background:var(--border);color:var(--fg)}
-.nav-btn svg{width:18px;height:18px;flex-shrink:0}
+
+/* NavBtn — exact OG: h-11 rounded-xl px-3 text-[15px] */
+.nav-btn{display:flex;align-items:center;gap:12px;height:44px;border-radius:12px;padding:0 12px;width:100%;font-size:15px;color:var(--si-muted-fg);transition:background .15s,color .15s}
+.nav-btn:hover,.nav-btn.active{background:var(--si-border);color:var(--si-fg)}
+.nav-btn svg,.nav-btn .nav-icon{width:18px;height:18px;flex-shrink:0}
 .nav-spacer{flex:1}
 .main{flex:1;min-width:0;overflow-y:auto;position:relative;display:flex;flex-direction:column}
 
-/* Home */
+/* Home — exact OG layout */
 .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.home h1{margin:0 0 16px;font-size:clamp(3rem,8vw,6rem);font-weight:900;letter-spacing:-.02em;background:linear-gradient(to right,#fff,#fff,hsl(258 88% 68%));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.home .tagline{color:var(--muted);font-size:14px;margin-bottom:40px;letter-spacing:.05em}
 
-/* Search bar */
-.search-row{width:100%;max-width:850px;display:flex;align-items:center;gap:12px;border-radius:9999px;border:1px solid var(--border);background:#0b0b10;padding:0 24px;height:70px;box-shadow:0 0 24px rgba(255,255,255,.18);transition:box-shadow .3s,border-color .3s}
+/* Title: text-6xl md:text-8xl font-black tracking-tight gradient */
+.home h1{margin:0 0 16px;font-size:clamp(3.75rem,8vw,6rem);font-weight:900;letter-spacing:-.02em;line-height:1;background:linear-gradient(to right,#fff,#fff,hsl(258,88%,68%));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Tagline: text-sm mb-10 tracking-wide */
+.home .tagline{color:var(--si-muted-fg);font-size:14px;margin-bottom:40px;letter-spacing:.05em}
+
+/* Search bar: max-w-[850px] rounded-full border bg-[#0b0b10] px-6 h-[70px] shadow */
+.search-row{width:100%;max-width:850px;display:flex;align-items:center;gap:12px;border-radius:9999px;border:1px solid var(--si-border);background:#0b0b10;padding:0 24px;height:70px;box-shadow:0 0 24px rgba(255,255,255,.18);transition:box-shadow .3s,border-color .3s}
 .search-row:focus-within{box-shadow:0 0 32px rgba(145,102,245,.25);border-color:rgba(145,102,245,.4)}
-.search-row svg{color:var(--muted);width:18px;height:18px;flex-shrink:0}
-.search-row input{flex:1;background:transparent;border:none;outline:none;font-size:18px;color:var(--fg)}
-.search-row input::placeholder{color:var(--muted)}
-.engine-select{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:13px;color:var(--fg);outline:none;cursor:pointer}
-.engine-select:focus{border-color:var(--ring)}
-.search-row kbd{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:2px 6px}
+.search-row svg{color:var(--si-muted-fg);width:18px;height:18px;flex-shrink:0}
+.search-row input{flex:1;background:transparent;border:none;outline:none;font-size:18px;color:var(--si-fg)}
+.search-row input::placeholder{color:var(--si-muted-fg)}
+.engine-select{background:var(--si-card);border:1px solid var(--si-border);border-radius:8px;padding:4px 8px;font-size:13px;color:var(--si-fg);outline:none;cursor:pointer}
+.engine-select option{background:#1a1a2e;color:var(--si-fg)}
+.search-row kbd{font-size:12px;color:var(--si-muted-fg);border:1px solid var(--si-border);border-radius:4px;padding:2px 6px}
 
-/* Quick buttons */
+/* Quick buttons: gap-10 mt-12, circle h-[74px] w-[74px] rounded-full border bg-[#0b0b10] */
 .quick-btns{display:flex;gap:40px;margin-top:48px}
-.quick-btn{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted);transition:color .2s}
-.quick-btn:hover{color:var(--fg)}
-.quick-btn .circle{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:1px solid var(--border);background:#0b0b10;transition:border-color .3s,box-shadow .3s,transform .3s}
+.quick-btn{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--si-muted-fg);transition:all .2s;cursor:pointer}
+.quick-btn:hover{color:var(--si-fg)}
+.quick-btn .circle{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:1px solid var(--si-border);background:#0b0b10;transition:all .3s}
 .quick-btn:hover .circle{border-color:rgba(145,102,245,.5);box-shadow:0 0 20px rgba(145,102,245,.15);transform:scale(1.05)}
 .quick-btn span:last-child{font-size:14px}
 
-/* Bottom badges */
+/* Bottom badges: absolute bottom-4 right-5 */
 .bottom-badges{position:absolute;bottom:16px;right:20px;display:flex;gap:8px}
-.badge{border-radius:8px;border:1px solid var(--border);padding:6px 12px;font-size:14px;color:var(--muted)}
-.badge:hover{color:var(--fg)}
+.badge{border-radius:8px;border:1px solid var(--si-border);padding:6px 12px;font-size:14px;color:var(--si-muted-fg);cursor:pointer}
+.badge:hover{color:var(--si-fg)}
 
-/* Shared components */
-.pill{font-family:'JetBrains Mono',monospace;display:inline-flex;align-items:center;gap:8px;background:var(--border);border:1px solid var(--card);border-radius:9999px;color:var(--muted);font-size:10px;letter-spacing:.22em;text-transform:uppercase;padding:4px 12px;margin-bottom:20px}
-.section-title{font-family:'Instrument Sans',sans-serif;color:var(--fg);font-weight:600;font-size:clamp(1.5rem,4vw,3rem);letter-spacing:-.03em;line-height:1.1;margin:0}
-.section-sub{color:var(--muted);font-size:.875rem;line-height:1.6;margin-top:12px;max-width:28rem;margin-left:auto;margin-right:auto}
-.card{background:var(--border);border:1px solid var(--border);border-radius:16px}
-.primary-btn{background:var(--primary);color:#000;border-radius:12px;font-weight:600;font-size:14px;padding:10px 20px;cursor:pointer;transition:opacity .15s}
+/* Shared — from OG constants */
+/* pill = font-mono inline-flex items-center gap-2 bg-site-import-border border border-site-import-card rounded-full text-site-import-muted-foreground text-[10px] tracking-[0.22em] uppercase px-3 py-1 mb-5 */
+.pill{font-family:'JetBrains Mono',monospace;display:inline-flex;align-items:center;gap:8px;background:var(--si-border);border:1px solid var(--si-card);border-radius:9999px;color:var(--si-muted-fg);font-size:10px;letter-spacing:.22em;text-transform:uppercase;padding:4px 12px;margin-bottom:20px}
+
+/* section-title = font-heading font-semibold text-[36px] md:text-[48px] tracking-[-0.03em] */
+.section-title{font-family:'Instrument Sans',sans-serif;color:var(--si-fg);font-weight:600;font-size:clamp(2.25rem,5vw,3rem);letter-spacing:-.03em;line-height:1.1;margin:0}
+
+/* section-sub = text-[0.875rem] leading-relaxed mt-3 max-w-md */
+.section-sub{color:var(--si-muted-fg);font-size:.875rem;line-height:1.6;margin-top:12px;max-width:28rem;margin-left:auto;margin-right:auto}
+
+/* card = bg-site-import-border border border-site-import-border rounded-[1rem] */
+.card{background:var(--si-border);border:1px solid var(--si-border);border-radius:1rem}
+
+/* primaryBtn = bg-site-import-primary text-site-import-foreground rounded-[.75rem] font-semibold text-[14px] px-5 py-2.5 */
+.primary-btn{background:var(--si-primary);color:var(--si-fg);border-radius:.75rem;font-weight:600;font-size:14px;padding:10px 20px;cursor:pointer;transition:opacity .15s}
 .primary-btn:hover{opacity:.9}
-.sm-btn{background:var(--primary);color:#000;border-radius:8px;font-weight:600;font-size:12px;padding:6px 14px}
-.sm-btn:hover{opacity:.9}
-.input{width:100%;background:var(--bg);border:1px solid var(--card);border-radius:12px;padding:10px 16px;font-size:14px;color:var(--fg);outline:none}
-.input:focus{border-color:var(--primary)}
-.label{font-family:'Instrument Sans',sans-serif;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
-.error{color:hsl(0 72% 55%);font-size:14px;margin-top:12px}
 
-/* Gaming view */
+/* Small button variant for game cards */
+.sm-btn{background:var(--si-primary);color:var(--si-fg);border-radius:.75rem;font-weight:600;font-size:12px;padding:6px 14px}
+.sm-btn:hover{opacity:.9}
+
+/* label = font-heading text-site-import-muted-foreground text-[13px] font-medium tracking-[0.16em] uppercase mb-3 */
+.label{font-family:'Instrument Sans',sans-serif;color:var(--si-muted-fg);font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;margin-bottom:12px}
+
+/* inputCls = w-full bg-site-import-background border border-site-import-card rounded-[.75rem] px-4 py-2.5 text-[14px] outline-none focus:border-site-import-primary */
+.input{width:100%;background:var(--si-bg);border:1px solid var(--si-card);border-radius:.75rem;padding:10px 16px;font-size:14px;color:var(--si-fg);outline:none}
+.input:focus{border-color:var(--si-primary)}
+
+/* Gaming view — exact OG: mx-auto max-w-5xl py-14 px-6 */
 .gaming-wrap{max-width:64rem;width:100%;margin:0 auto;padding:56px 24px}
 .gaming-wrap .center{text-align:center;margin-bottom:32px}
+
+/* Category pills: flex-wrap justify-center gap-2 mb-8 */
 .cat-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:32px}
-.cat-pill{border-radius:9999px;padding:6px 14px;font-size:12px;cursor:pointer;border:1px solid var(--card);background:var(--border);color:var(--muted);transition:all .15s}
-.cat-pill:hover,.cat-pill.active{background:var(--primary);color:var(--fg);border-color:var(--primary);color:#000}
+/* rounded-full px-3.5 py-1.5 text-[12px] border */
+.cat-pill{border-radius:9999px;padding:6px 14px;font-size:12px;cursor:pointer;border:1px solid var(--si-card);background:var(--si-border);color:var(--si-muted-fg);transition:all .15s}
+/* active: bg-site-import-primary text-site-import-foreground border-site-import-primary */
+.cat-pill:hover,.cat-pill.active{background:var(--si-primary);color:var(--si-fg);border-color:var(--si-primary)}
+
+/* Game grid: grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 */
 .game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:640px){.game-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:768px){.game-grid{grid-template-columns:repeat(5,1fr)}}
+
+/* Game card: card + flex-col items-center gap-2 py-4 px-2 + hover effects */
 .game-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;transition:all .2s}
 .game-card:hover{border-color:rgba(255,255,255,.12);box-shadow:0 4px 20px rgba(0,0,0,.3);transform:translateY(-2px)}
-.game-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--fg)}
+
+/* Favicon icon: grid place-items-center h-12 w-12 rounded-[14px] bg-site-import-foreground */
+.game-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--si-fg)}
 .game-icon img{width:32px;height:32px;object-fit:contain}
-.game-name{color:var(--fg);font-size:12px;font-weight:500;width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
-.game-cat{color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+
+/* Game name: text-[12px] font-medium text-center line-clamp-2 min-h-[2.4em] */
+.game-name{color:var(--si-fg);font-size:12px;font-weight:500;width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
+
+/* Game category: text-[10px] tracking-[0.1em] uppercase */
+.game-cat{color:var(--si-muted-fg);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+
+/* Thumbs */
+.thumb-row{display:flex;gap:4px}
+.thumb-btn{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;color:var(--si-muted-fg);cursor:pointer;transition:all .15s}
+.thumb-btn:hover{background:var(--si-card);color:var(--si-fg)}
+.thumb-btn.active{color:var(--si-primary);background:var(--si-card)}
 
 /* Browse (proxy) view */
 .browse-view{flex:1;display:flex;flex-direction:column}
-.browse-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--sidebar)}
-.browse-bar input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;outline:none}
+.browse-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--si-border);background:var(--sidebar-bg)}
+.browse-bar input{flex:1;background:var(--si-bg);border:1px solid var(--si-border);border-radius:8px;padding:8px 12px;font-size:13px;outline:none}
 .browse-bar input:focus{border-color:var(--ring)}
 .browse-frame{flex:1;border:none;width:100%;height:100%}
 
 /* Music overlay */
 .music-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center}
-.music-panel{background:var(--card);border:1px solid var(--border);border-radius:20px;width:95%;max-width:600px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+.music-panel{background:var(--si-bg);border:1px solid var(--si-border);border-radius:20px;width:95%;max-width:600px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
 .music-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px}
 .music-header h2{font-size:20px;font-weight:700}
 .music-search-row{display:flex;gap:8px;padding:0 24px 16px}
 .music-list{flex:1;overflow-y:auto;padding:0 24px 16px}
-.music-section-title{font-size:13px;color:var(--muted);font-weight:600;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.music-section-title{font-size:13px;color:var(--si-muted-fg);font-weight:600;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.05em}
 .track-row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;cursor:pointer;transition:background .15s}
-.track-row:hover,.track-row.playing{background:var(--border)}
-.track-art{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--border)}
+.track-row:hover,.track-row.playing{background:var(--si-border)}
+.track-art{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--si-border)}
 .track-info{flex:1;min-width:0}
 .track-title{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track-artist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.track-badge{font-size:11px;padding:2px 8px;border-radius:9999px;background:var(--border);color:var(--muted);white-space:nowrap}
-.music-player{border-top:1px solid var(--border);padding:16px 24px;display:flex;flex-direction:column;gap:8px}
+.track-artist{font-size:12px;color:var(--si-muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-badge{font-size:11px;padding:2px 8px;border-radius:9999px;background:var(--si-border);color:var(--si-muted-fg);white-space:nowrap}
+.music-player{border-top:1px solid var(--si-border);padding:16px 24px;display:flex;flex-direction:column;gap:8px}
 .player-controls{display:flex;align-items:center;justify-content:center;gap:16px}
 .player-controls button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
-.player-controls .play-btn{background:var(--fg);color:#000;width:44px;height:44px}
-.seek-bar,.vol-bar{width:100%;height:4px;border-radius:2px;background:var(--border);appearance:none;outline:none;cursor:pointer}
-.seek-bar::-webkit-slider-thumb,.vol-bar::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--fg);cursor:pointer}
-.player-time{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.player-controls .play-btn{background:var(--si-fg);color:#000;width:44px;height:44px}
+.seek-bar,.vol-bar{width:100%;height:4px;border-radius:2px;background:var(--si-border);appearance:none;outline:none;cursor:pointer}
+.seek-bar::-webkit-slider-thumb,.vol-bar::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--si-fg);cursor:pointer}
+.player-time{display:flex;justify-content:space-between;font-size:12px;color:var(--si-muted-fg)}
 .vol-row{display:flex;align-items:center;gap:8px}
 .vol-bar{width:100px}
 
 /* Music pill */
-.music-pill{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:50;box-shadow:0 8px 32px rgba(0,0,0,.5);cursor:pointer}
+.music-pill{position:fixed;bottom:20px;right:20px;background:var(--si-bg);border:1px solid var(--si-border);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:50;box-shadow:0 8px 32px rgba(0,0,0,.5);cursor:pointer}
 .pill-art{width:40px;height:40px;border-radius:8px;object-fit:cover}
 .pill-info{min-width:0}
 .pill-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
-.pill-artist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.pill-artist{font-size:11px;color:var(--si-muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
 .pill-btns{display:flex;gap:4px}
-.pill-btns button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--fg)}
-.pill-btns button:hover{background:var(--border)}
+.pill-btns button{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--si-fg)}
+.pill-btns button:hover{background:var(--si-border)}
 
 /* Link generator */
 .links-panel{max-width:640px;margin:0 auto;padding:56px 24px}
 .link-field{margin-bottom:16px}
-.link-field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--muted)}
-.link-output{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;word-break:break-all;font-size:14px}
+.link-field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--si-muted-fg)}
+.link-output{margin-top:16px;background:var(--si-card);border:1px solid var(--si-border);border-radius:12px;padding:16px;word-break:break-all;font-size:14px}
 .link-output a{color:var(--ring)}
 
 /* Settings modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:90;display:flex;align-items:center;justify-content:center}
-.modal-box{background:var(--card);border:1px solid var(--border);border-radius:20px;width:95%;max-width:480px;max-height:80vh;overflow-y:auto;padding:24px}
+.modal-box{background:var(--si-bg);border:1px solid var(--si-border);border-radius:20px;width:95%;max-width:480px;max-height:80vh;overflow-y:auto;padding:24px}
 .modal-box h2{font-size:20px;font-weight:700;margin-bottom:20px}
 .setting-group{margin-bottom:20px}
-.setting-group label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
-.setting-group select,.setting-group input[type="text"]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;outline:none}
+.setting-group label{display:block;font-size:13px;font-weight:500;color:var(--si-muted-fg);margin-bottom:6px}
+.setting-group select,.setting-group input[type="text"]{width:100%;background:var(--si-bg);border:1px solid var(--si-border);border-radius:10px;padding:10px 14px;font-size:14px;outline:none;color:var(--si-fg)}
 .setting-group select:focus,.setting-group input[type="text"]:focus{border-color:var(--ring)}
+.setting-group select option{background:#1a1a2e}
 
 /* Upload view */
 .upload-panel{max-width:640px;margin:0 auto;padding:56px 24px;text-align:center}
-.upload-zone{border:2px dashed var(--border);border-radius:16px;padding:48px 24px;cursor:pointer;transition:border-color .2s}
+.upload-zone{border:2px dashed var(--si-border);border-radius:16px;padding:48px 24px;cursor:pointer;transition:border-color .2s}
 .upload-zone:hover{border-color:var(--ring)}
-.upload-zone p{color:var(--muted);font-size:14px;margin-top:8px}
-.upload-zone svg{width:48px;height:48px;color:var(--muted);margin:0 auto 8px}
+.upload-zone p{color:var(--si-muted-fg);font-size:14px;margin-top:8px}
+.upload-zone svg{width:48px;height:48px;color:var(--si-muted-fg);margin:0 auto 8px}
 .upload-list{margin-top:24px;text-align:left}
-.upload-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.upload-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--si-border);border-radius:12px;margin-bottom:8px;background:var(--si-card)}
 .upload-item .file-name{flex:1;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.upload-item .file-size{font-size:12px;color:var(--muted)}
+.upload-item .file-size{font-size:12px;color:var(--si-muted-fg)}
+
+/* Chat placeholder */
+.chat-card{border-radius:1.5rem;padding:40px;max-width:24rem;width:100%;text-align:center}
+.chat-icon{display:grid;place-items:center;margin:0 auto 16px;width:48px;height:48px;border-radius:14px;background:var(--si-card);color:var(--ring)}
 
 /* Scrollbar */
 .main::-webkit-scrollbar,.music-list::-webkit-scrollbar{width:6px}
-.main::-webkit-scrollbar-thumb,.music-list::-webkit-scrollbar-thumb{background:rgb(56,56,66);border-radius:999px}
+.main::-webkit-scrollbar-thumb,.music-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:999px}
 
 @media(max-width:768px){
-.sidebar{width:68px}
-.sidebar .nav-label{display:none}
-.quick-btns{gap:24px}
+  .sidebar{width:68px}
+  .sidebar .nav-label{display:none}
+  .quick-btns{gap:24px}
 }
 </style>
 </head>
@@ -176,36 +227,36 @@ a{color:inherit;text-decoration:none}
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <button class="nav-btn active" data-view="home" onclick="go('home')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span class="nav-label">Home</span>
     </button>
     <button class="nav-btn" data-view="chat" onclick="go('chat')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       <span class="nav-label">Chat</span>
     </button>
     <button class="nav-btn" data-view="gaming" onclick="go('gaming')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><line x1="7" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><line x1="7" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="15.01" y2="12"/></svg>
       <span class="nav-label">Games</span>
     </button>
     <button class="nav-btn" onclick="toggleMusic()">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
       <span class="nav-label">Music</span>
     </button>
     <button class="nav-btn" data-view="links" onclick="go('links')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>
       <span class="nav-label">Link Generator</span>
     </button>
     <div class="nav-spacer"></div>
     <button class="nav-btn" data-view="upload" onclick="go('upload')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       <span class="nav-label">Upload</span>
     </button>
     <button class="nav-btn" onclick="openSettings()">
-      <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span class="nav-label">Settings</span>
     </button>
     <button class="nav-btn" onclick="toggleSidebar()">
-      <span style="font-size:18px;line-height:1" id="collapse-icon">&#8249;</span>
+      <span class="nav-icon" style="font-size:18px;line-height:1;display:grid;place-items:center" id="collapse-icon">&#8249;</span>
       <span class="nav-label" id="collapse-label">Collapse</span>
     </button>
   </aside>
@@ -322,15 +373,6 @@ const GAMES=[
 ];
 const CATEGORIES=["All",...[...new Set(GAMES.map(g=>g.cat))]];
 
-const STATIONS=[
-{id:"radio-groovesalad",title:"Lofi Study",artist:"24/7 radio · Groove Salad",art:"https://somafm.com/img3/groovesalad-400.jpg",src:"https://ice1.somafm.com/groovesalad-128-mp3",kind:"radio"},
-{id:"radio-thetrip",title:"Synthwave",artist:"24/7 radio · The Trip",art:"https://somafm.com/img3/thetrip-400.jpg",src:"https://ice1.somafm.com/thetrip-128-mp3",kind:"radio"},
-{id:"radio-lush",title:"Chillhop",artist:"24/7 radio · Lush",art:"https://somafm.com/img3/lush-400.jpg",src:"https://ice1.somafm.com/lush-128-mp3",kind:"radio"},
-{id:"radio-beatblender",title:"Gaming Beats",artist:"24/7 radio · Beat Blender",art:"https://somafm.com/img3/beatblender-400.jpg",src:"https://ice1.somafm.com/beatblender-128-mp3",kind:"radio"},
-{id:"radio-dronezone",title:"Deep Focus",artist:"24/7 radio · Drone Zone",art:"https://somafm.com/img3/dronezone-400.jpg",src:"https://ice1.somafm.com/dronezone-128-mp3",kind:"radio"},
-{id:"radio-indiepop",title:"Indie Pop",artist:"24/7 radio · Indie Pop Rocks",art:"https://somafm.com/img3/indiepop-400.jpg",src:"https://ice1.somafm.com/indiepop-128-mp3",kind:"radio"},
-];
-
 const ENGINES=[
 {name:"Google",url:"https://www.google.com/search?q="},
 {name:"DuckDuckGo",url:"https://duckduckgo.com/?q="},
@@ -373,10 +415,11 @@ const ENDINGS=["class-notes","study-planner","lesson-resources","assignment-port
 // ═══════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════
-let currentView="home",musicOpen=false,gameFilter="All",gameSearch="";
+let currentView="home",musicOpen=false,gameFilter="All";
 let selectedEngine=localStorage.getItem("mathspot_engine")||"Google";
 let audio=null,currentTrack=null,trackQueue=[],isPlaying=false,musicResults=[],musicQuery="";
 let uploadedFiles=[];
+let gameRatings=JSON.parse(localStorage.getItem("mathspot_ratings")||"{}");
 
 // ═══════════════════════════════════════
 // PROXY
@@ -440,6 +483,16 @@ async function searchMusic(q){
 }
 
 // ═══════════════════════════════════════
+// GAME RATINGS
+// ═══════════════════════════════════════
+function rateGame(url,rating){
+  if(gameRatings[url]===rating)delete gameRatings[url];
+  else gameRatings[url]=rating;
+  localStorage.setItem("mathspot_ratings",JSON.stringify(gameRatings));
+  go("gaming");
+}
+
+// ═══════════════════════════════════════
 // STEALTH
 // ═══════════════════════════════════════
 function applyCloak(){
@@ -495,11 +548,10 @@ function render(extra){
 function renderHome(){
   return`
 <div class="home">
-  <div style="position:absolute;top:16px;right:20px"></div>
   <h1>mathspot</h1>
   <p class="tagline">Games · Music · Chat · All in one place</p>
   <form class="search-row" onsubmit="event.preventDefault();navigate(document.getElementById('search-input').value)">
-    <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
     <input id="search-input" type="text" placeholder="Search games, songs, or chats..." autocomplete="off">
     <select class="engine-select" onchange="selectedEngine=this.value;localStorage.setItem('mathspot_engine',this.value)">
       ${ENGINES.map(e=>`<option value="${e.name}"${e.name===selectedEngine?" selected":""}>${e.name}</option>`).join("")}
@@ -530,7 +582,6 @@ function renderHome(){
 function renderGaming(){
   const filtered=GAMES.filter(g=>{
     if(gameFilter!=="All"&&g.cat!==gameFilter)return false;
-    if(gameSearch&&!g.name.toLowerCase().includes(gameSearch.toLowerCase()))return false;
     return true;
   });
   return`
@@ -541,7 +592,7 @@ function renderGaming(){
     <p class="section-sub">A huge selection of games</p>
   </div>
   <div class="cat-row">
-    ${CATEGORIES.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="gameFilter='${c}';go('gaming')">${c}</button>`).join("")}
+    ${CATEGORIES.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="gameFilter='${c.replace(/'/g,"\\'")}';go('gaming')">${c}</button>`).join("")}
   </div>
   <div class="game-grid">
     ${filtered.map(g=>`
@@ -550,6 +601,14 @@ function renderGaming(){
       <span class="game-name">${g.name}</span>
       <span class="game-cat">${g.cat}</span>
       <button class="sm-btn" onclick="navigate('${g.url}')">Play</button>
+      <div class="thumb-row">
+        <button class="thumb-btn${gameRatings[g.url]==='like'?' active':''}" onclick="rateGame('${g.url}','like')" title="Like">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+        </button>
+        <button class="thumb-btn${gameRatings[g.url]==='dislike'?' active':''}" onclick="rateGame('${g.url}','dislike')" title="Dislike">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+        </button>
+      </div>
     </div>`).join("")}
   </div>
 </div>`;
@@ -558,12 +617,12 @@ function renderGaming(){
 function renderChat(){
   return`
 <div style="display:grid;place-items:center;min-height:100%;padding:24px">
-  <div class="card" style="border-radius:24px;padding:40px;max-width:24rem;width:100%;text-align:center">
-    <span style="display:grid;place-items:center;margin:0 auto 16px;width:48px;height:48px;border-radius:14px;background:var(--card);color:var(--ring)">
+  <div class="card chat-card">
+    <span class="chat-icon">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
     </span>
-    <h2 style="font-size:20px;font-weight:600;margin:0 0 8px">Chat</h2>
-    <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 20px">Chat is available on the main MathSpot app. Use the proxy to browse any site.</p>
+    <h2 style="font-family:'Instrument Sans',sans-serif;font-size:20px;font-weight:600;margin:0 0 8px">Sign in to chat</h2>
+    <p style="color:var(--si-muted-fg);font-size:13px;line-height:1.6;margin:0 0 20px">Chat rooms are for signed-in members. Sign in to join public rooms or create private ones.</p>
     <button class="primary-btn" onclick="go('home')">Back home</button>
   </div>
 </div>`;
@@ -577,7 +636,7 @@ function renderBrowse(url){
   <div class="browse-bar">
     <input id="browse-url" type="text" value="${url.replace(/"/g,'&quot;')}" placeholder="Enter URL..." onkeydown="if(event.key==='Enter')navigate(this.value)">
     <button class="sm-btn" onclick="navigate(document.getElementById('browse-url').value)">Go</button>
-    <button onclick="go('home')" style="color:var(--muted);font-size:16px">✕</button>
+    <button onclick="go('home')" style="color:var(--si-muted-fg);font-size:16px">✕</button>
   </div>
   ${proxied?`<iframe class="browse-frame" src="${proxied}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen></iframe>`:""}
 </div>`;
@@ -625,13 +684,13 @@ function renderUpload(){
     <h2 class="section-title">File Upload</h2>
     <p class="section-sub">Upload files to access them through the proxy</p>
   </div>
-  <div class="upload-zone" onclick="document.getElementById('file-input').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.style.borderColor='var(--ring)'" ondragleave="this.style.borderColor='var(--border)'">
+  <div class="upload-zone" onclick="document.getElementById('file-input').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.style.borderColor='var(--ring)'" ondragleave="this.style.borderColor='var(--si-border)'">
     <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
     <p>Click or drag files here to upload</p>
     <input type="file" id="file-input" multiple style="display:none" onchange="handleFiles(this.files)">
   </div>
   <div class="upload-list" id="upload-list">
-    ${uploadedFiles.map((f,i)=>`<div class="upload-item"><span class="file-name">${f.name}</span><span class="file-size">${formatSize(f.size)}</span><button onclick="removeFile(${i})" style="color:var(--muted);cursor:pointer">✕</button></div>`).join("")}
+    ${uploadedFiles.map((f,i)=>`<div class="upload-item"><span class="file-name">${f.name}</span><span class="file-size">${formatSize(f.size)}</span><button onclick="removeFile(${i})" style="color:var(--si-muted-fg);cursor:pointer">✕</button></div>`).join("")}
   </div>
 </div>`;
 }
@@ -642,28 +701,27 @@ function removeFile(i){URL.revokeObjectURL(uploadedFiles[i].url);uploadedFiles.s
 function formatSize(b){if(b<1024)return b+" B";if(b<1048576)return(b/1024).toFixed(1)+" KB";return(b/1048576).toFixed(1)+" MB"}
 
 // ═══════════════════════════════════════
-// MUSIC OVERLAY
+// MUSIC OVERLAY (search only, no stations)
 // ═══════════════════════════════════════
 function renderMusicOverlay(){
   let el=document.getElementById("music-overlay");
   if(!el){el=document.createElement("div");el.id="music-overlay";el.className="music-overlay";el.onclick=e=>{if(e.target===el)closeMusicOverlay()};document.body.appendChild(el)}
-  const tracks=musicResults.length?musicResults:STATIONS;
-  const title=musicResults.length?"Search results":"Radio stations";
+  const tracks=musicResults;
   const a=getAudio();
   el.innerHTML=`
 <div class="music-panel">
-  <div class="music-header"><h2>Music</h2><button onclick="closeMusicOverlay()" style="font-size:20px;color:var(--muted)">✕</button></div>
+  <div class="music-header"><h2>Music</h2><button onclick="closeMusicOverlay()" style="font-size:20px;color:var(--si-muted-fg)">✕</button></div>
   <div class="music-search-row">
     <input class="input" id="music-search-input" type="text" placeholder="Search songs..." value="${musicQuery}" onkeydown="if(event.key==='Enter')doMusicSearch()">
     <button class="primary-btn" onclick="doMusicSearch()">Search</button>
   </div>
   <div class="music-list">
-    <div class="music-section-title">${title}</div>
+    ${tracks.length===0?`<p style="text-align:center;color:var(--si-muted-fg);font-size:14px;padding:32px 0">${musicQuery?"No results found":"Search for any song to start listening"}</p>`:""}
     ${tracks.map(t=>`
-    <div class="track-row${currentTrack?.id===t.id?" playing":""}" onclick='playTrack(${JSON.stringify(t).replace(/'/g,"\\'")},[...${musicResults.length?"musicResults":"STATIONS"}])'>
+    <div class="track-row${currentTrack?.id===t.id?" playing":""}" onclick='playTrack(${JSON.stringify(t).replace(/'/g,"\\'")},[...musicResults])'>
       <img class="track-art" src="${t.art}" alt="" onerror="this.style.display='none'">
       <div class="track-info"><div class="track-title">${t.title}</div><div class="track-artist">${t.artist}</div></div>
-      <span class="track-badge">${t.kind==="full"?"Full song":t.kind==="preview"?"30s preview":"Live"}</span>
+      <span class="track-badge">${t.kind==="full"?"Full song":"30s preview"}</span>
     </div>`).join("")}
   </div>
   ${currentTrack?`
@@ -673,9 +731,8 @@ function renderMusicOverlay(){
       <button class="play-btn" onclick="togglePlayback()">${isPlaying?"⏸":"▶"}</button>
       <button onclick="nextTrack()">⏭</button>
     </div>
-    ${currentTrack.kind!=="radio"?`
     <input type="range" class="seek-bar" min="0" max="${a.duration||0}" value="${a.currentTime||0}" oninput="getAudio().currentTime=this.value">
-    <div class="player-time"><span>${fmt(a.currentTime)}</span><span>${fmt(a.duration)}</span></div>`:""}
+    <div class="player-time"><span>${fmt(a.currentTime)}</span><span>${fmt(a.duration)}</span></div>
     <div class="vol-row"><span style="font-size:14px">🔊</span><input type="range" class="vol-bar" min="0" max="1" step="0.01" value="${a.volume}" oninput="getAudio().volume=this.value"></div>
   </div>`:""}
 </div>`;
