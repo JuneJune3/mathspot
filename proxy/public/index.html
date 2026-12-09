@@ -6,6 +6,7 @@
 <title>MathSpot</title>
 <meta name="description" content="The place where all math lives is mathspot">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -422,6 +423,28 @@ const SCHOOL_ORIGINS=[
 const ENDINGS=["class-notes","study-planner","lesson-resources","assignment-portal","course-materials","homework-folder"];
 
 // ═══════════════════════════════════════
+// SUPABASE AUTH
+// ═══════════════════════════════════════
+const SB_URL="https://vwwzudjptkryfleepvim.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3d3p1ZGpwdGtyeWZsZWVwdmltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4Mzk0MjMsImV4cCI6MjEwOTQxNTQyM30.Y9oSffTgK4TZ49MhSnNWOQlGKUiRHqkLbf0RT4pRJVY";
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let sbUser=null;
+sb.auth.getSession().then(({data})=>{sbUser=data.session?.user||null;render()});
+sb.auth.onAuthStateChange((_,session)=>{sbUser=session?.user||null;render()});
+
+async function sbSignIn(email,pass){
+  const{error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error)return error.message;
+  return null;
+}
+async function sbSignUp(email,pass){
+  const{error}=await sb.auth.signUp({email,password:pass});
+  if(error)return error.message;
+  return null;
+}
+async function sbSignOut(){await sb.auth.signOut();sbUser=null;go("home")}
+
+// ═══════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════
 let currentView="home",musicOpen=false,gameFilter="All";
@@ -638,17 +661,45 @@ function renderChat(){
 }
 
 function renderAccount(){
-  return`
+  if(sbUser){
+    return`
 <div style="display:grid;place-items:center;min-height:100%;padding:24px">
   <div class="card chat-card">
     <span class="chat-icon">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </span>
     <h2 style="font-family:'Instrument Sans',sans-serif;font-size:20px;font-weight:600;margin:0 0 8px">Account</h2>
-    <p style="color:var(--si-muted-fg);font-size:13px;line-height:1.6;margin:0 0 20px">Sign in to access your account, pins, bookmarks, and history.</p>
-    <button class="primary-btn" onclick="go('home')">Back home</button>
+    <p style="color:var(--si-muted-fg);font-size:13px;line-height:1.6;margin:0 0 12px">Signed in as</p>
+    <p style="font-size:14px;font-weight:600;margin:0 0 20px;word-break:break-all">${sbUser.email||"User"}</p>
+    <button class="primary-btn" onclick="sbSignOut()">Sign out</button>
   </div>
 </div>`;
+  }
+  return`
+<div style="display:grid;place-items:center;min-height:100%;padding:24px">
+  <div class="card chat-card" style="max-width:22rem">
+    <span class="chat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </span>
+    <h2 style="font-family:'Instrument Sans',sans-serif;font-size:20px;font-weight:600;margin:0 0 8px">Sign In</h2>
+    <p style="color:var(--si-muted-fg);font-size:13px;line-height:1.6;margin:0 0 20px">Sign in to access your account, pins, bookmarks, and history.</p>
+    <div id="auth-error" style="display:none;color:#f87171;font-size:12px;margin-bottom:12px;text-align:left"></div>
+    <input id="auth-email" class="input" type="email" placeholder="Email" style="width:100%;margin-bottom:10px">
+    <input id="auth-pass" class="input" type="password" placeholder="Password" style="width:100%;margin-bottom:16px" onkeydown="if(event.key==='Enter')doAuth('signin')">
+    <button class="primary-btn" style="width:100%;margin-bottom:8px" onclick="doAuth('signin')">Sign In</button>
+    <button class="primary-btn" style="width:100%;background:var(--si-card);color:var(--si-fg)" onclick="doAuth('signup')">Create Account</button>
+  </div>
+</div>`;
+}
+
+async function doAuth(mode){
+  const email=document.getElementById("auth-email")?.value||"";
+  const pass=document.getElementById("auth-pass")?.value||"";
+  const errEl=document.getElementById("auth-error");
+  if(!email||!pass){if(errEl){errEl.textContent="Enter email and password";errEl.style.display="block"}return}
+  const err=mode==="signup"?await sbSignUp(email,pass):await sbSignIn(email,pass);
+  if(err&&errEl){errEl.textContent=err;errEl.style.display="block"}
+  else if(!err&&mode==="signup"&&errEl){errEl.style.display="block";errEl.style.color="#4ade80";errEl.textContent="Check your email to confirm your account!"}
 }
 
 function renderBrowse(url){
