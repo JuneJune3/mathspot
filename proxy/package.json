@@ -1,0 +1,12 @@
+{
+  "name": "mathspot-proxy",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.6",
+    "@mercuryworkshop/epoxy-transport": "^2.1.19",
+    "@mercuryworkshop/bare-mux": "^2.0.6"
+  }
+}
