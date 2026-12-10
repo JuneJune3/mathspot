@@ -71,13 +71,14 @@ a{color:inherit;text-decoration:none}
 .desk-icon:hover{background:rgba(255,255,255,0.08)}
 .desk-icon:active{background:rgba(255,255,255,0.12)}
 .desk-icon .icon-img{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:22px;background:var(--card);border:1px solid rgba(255,255,255,0.06)}
-.desk-icon .icon-img img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.desk-icon .icon-img img{width:32px;height:32px;object-fit:contain;border-radius:6px}
 .desk-icon .icon-label{font-size:10px;text-align:center;line-height:1.2;color:rgba(255,255,255,0.8);text-shadow:0 1px 4px rgba(0,0,0,.8);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ═══ TASKBAR / DOCK ═══ */
 .taskbar{position:absolute;bottom:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:center;z-index:1000;padding:0 12px}
 .dock{display:flex;align-items:center;gap:4px;height:46px;padding:4px 12px;background:rgba(20,20,30,0.75);backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(255,255,255,0.08);border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.4)}
-.dock-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:all .15s;font-size:18px;position:relative}
+.dock-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:all .15s;font-size:18px;position:relative;overflow:hidden}
+.dock-icon img,.start-item .si-icon img{width:24px;height:24px;border-radius:5px;object-fit:contain}
 .dock-icon:hover{background:rgba(255,255,255,0.1);transform:scale(1.15) translateY(-2px)}
 .dock-icon.active::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--fg)}
 .dock-sep{width:1px;height:24px;background:rgba(255,255,255,0.1);margin:0 4px}
@@ -277,13 +278,13 @@ a{color:inherit;text-decoration:none}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".3"/></svg>
       </div>
       <div class="dock-sep"></div>
-      <div class="dock-icon" onclick="openBrowser()" title="Browser">🌐</div>
-      <div class="dock-icon" onclick="openGames()" title="Games">🎮</div>
-      <div class="dock-icon" onclick="openMusic()" title="Music">🎵</div>
-      <div class="dock-icon" onclick="openAnime()" title="Anime">📺</div>
-      <div class="dock-icon" onclick="openAIChat()" title="AI Chat">🤖</div>
-      <div class="dock-icon" onclick="openUpload()" title="Files">📁</div>
-      <div class="dock-icon" onclick="openSettings()" title="Settings">⚙️</div>
+      <div class="dock-icon" onclick="openBrowser()" title="Browser"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
+      <div class="dock-icon" onclick="openGames()" title="Games"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
+      <div class="dock-icon" onclick="openMusic()" title="Spotify"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
+      <div class="dock-icon" onclick="openAnime()" title="Anime"><img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com" alt="Anime"></div>
+      <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
+      <div class="dock-icon" onclick="openUpload()" title="Files"><img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com" alt="Files"></div>
+      <div class="dock-icon" onclick="openSettings()" title="Settings"><img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com" alt="Settings"></div>
       <div class="dock-sep"></div>
       <div class="dock-tray">
         <span id="music-mini-container"></span>
@@ -670,16 +671,16 @@ function toggleStart(){
     el.innerHTML=`
       <div class="start-header"><h2>MathSpot</h2><p>${sbUser?"Signed in as "+sbUser.email:"Not signed in"}</p></div>
       <div class="start-grid">
-        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon">🌐</div><div class="si-label">Browser</div></div>
-        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon">🎮</div><div class="si-label">Games</div></div>
-        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon">🎵</div><div class="si-label">Music</div></div>
-        <div class="start-item" onclick="toggleStart();openAnime()"><div class="si-icon">📺</div><div class="si-label">Anime</div></div>
-        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon">🤖</div><div class="si-label">AI Chat</div></div>
-        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon">🔗</div><div class="si-label">Link Gen</div></div>
-        <div class="start-item" onclick="toggleStart();openUpload()"><div class="si-icon">📁</div><div class="si-label">Files</div></div>
-        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon">👤</div><div class="si-label">Account</div></div>
-        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon">⚙️</div><div class="si-label">Settings</div></div>
-        <div class="start-item" onclick="toggleStart();showAddShortcut()"><div class="si-icon">➕</div><div class="si-label">Add Shortcut</div></div>
+        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
+        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
+        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
+        <div class="start-item" onclick="toggleStart();openAnime()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com"></div><div class="si-label">Anime</div></div>
+        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
+        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=linktr.ee"></div><div class="si-label">Link Gen</div></div>
+        <div class="start-item" onclick="toggleStart();openUpload()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com"></div><div class="si-label">Files</div></div>
+        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=accounts.google.com"></div><div class="si-label">Account</div></div>
+        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com"></div><div class="si-label">Settings</div></div>
+        <div class="start-item" onclick="toggleStart();showAddShortcut()"><div class="si-icon" style="font-size:20px">➕</div><div class="si-label">Add Shortcut</div></div>
       </div>`;
   } else {
     el.className="start-menu";
@@ -703,13 +704,13 @@ function showCtxMenu(e){
   ctx.style.top=e.clientY+"px";
   ctx.innerHTML=`
     <div class="ctx-item" onclick="hideCtx();showAddShortcut()">➕ Add Website Shortcut</div>
-    <div class="ctx-item" onclick="hideCtx();openBrowser()">🌐 Open Browser</div>
-    <div class="ctx-item" onclick="hideCtx();openSettings()">⚙️ Settings</div>
+    <div class="ctx-item" onclick="hideCtx();openBrowser()"><img src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
+    <div class="ctx-item" onclick="hideCtx();openSettings()"><img src="https://www.google.com/s2/favicons?sz=32&domain=settings.google.com" style="width:16px;height:16px;border-radius:3px"> Settings</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="hideCtx();openMusic()">🎵 Music</div>
-    <div class="ctx-item" onclick="hideCtx();openGames()">🎮 Games</div>
-    <div class="ctx-item" onclick="hideCtx();openAnime()">📺 Anime</div>
-    <div class="ctx-item" onclick="hideCtx();openAIChat()">🤖 AI Chat</div>`;
+    <div class="ctx-item" onclick="hideCtx();openMusic()"><img src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
+    <div class="ctx-item" onclick="hideCtx();openGames()"><img src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
+    <div class="ctx-item" onclick="hideCtx();openAnime()"><img src="https://www.google.com/s2/favicons?sz=32&domain=crunchyroll.com" style="width:16px;height:16px;border-radius:3px"> Anime</div>
+    <div class="ctx-item" onclick="hideCtx();openAIChat()"><img src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
 }
 function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 
@@ -717,15 +718,15 @@ function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 // DESKTOP ICONS
 // ═══════════════════════════════════════
 const DEFAULT_ICONS=[
-  {name:"Browser",icon:"🌐",action:"openBrowser()"},
-  {name:"Games",icon:"🎮",action:"openGames()"},
-  {name:"Music",icon:"🎵",action:"openMusic()"},
-  {name:"Anime",icon:"📺",action:"openAnime()"},
-  {name:"AI Chat",icon:"🤖",action:"openAIChat()"},
-  {name:"Files",icon:"📁",action:"openUpload()"},
-  {name:"Settings",icon:"⚙️",action:"openSettings()"},
-  {name:"Account",icon:"👤",action:"openAccount()"},
-  {name:"Links",icon:"🔗",action:"openLinks()"},
+  {name:"Browser",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
+  {name:"Games",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
+  {name:"Spotify",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
+  {name:"Anime",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com">',action:"openAnime()"},
+  {name:"ChatGPT",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
+  {name:"Files",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com">',action:"openUpload()"},
+  {name:"Settings",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com">',action:"openSettings()"},
+  {name:"Account",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=accounts.google.com">',action:"openAccount()"},
+  {name:"Links",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=linktr.ee">',action:"openLinks()"},
 ];
 
 function renderDesktopIcons(){
@@ -920,9 +921,7 @@ function reRenderGames(){renderGamesWindow()}
 // MUSIC (Spotify-like sidebar layout)
 // ═══════════════════════════════════════
 function openMusic(){
-  const existing=Object.values(windows).find(w=>w.app==="music");
-  if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
-  renderMusicWindow();
+  openBrowser("open.spotify.com");
 }
 function renderMusicWindow(){
   const a=getAudio();
@@ -1030,9 +1029,7 @@ function updateMusicMini(){
 // ANIME WINDOW
 // ═══════════════════════════════════════
 function openAnime(){
-  const existing=Object.values(windows).find(w=>w.app==="anime");
-  if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
-  renderAnimeWindow();
+  openBrowser("aniwatch.to");
 }
 function renderAnimeWindow(){
   const tabs=["Anime","Movies","Popular","New"];
@@ -1066,9 +1063,7 @@ function searchAnime(q){
 // AI CHAT WINDOW
 // ═══════════════════════════════════════
 function openAIChat(){
-  const existing=Object.values(windows).find(w=>w.app==="ai-chat");
-  if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
-  renderAIChatWindow();
+  openBrowser("chatgpt.com");
 }
 function renderAIChatWindow(){
   let content;
