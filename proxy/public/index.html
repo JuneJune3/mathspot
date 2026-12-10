@@ -387,7 +387,7 @@ async function initProxy(){
     if(reg.active){}else{await navigator.serviceWorker.ready}
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
-    await conn.setTransport("https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.1/dist/index.mjs",[{wisp:WISP_URL}]);
+    await conn.setTransport("https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.2/dist/index.mjs",[{wisp:WISP_URL}]);
     proxyReady=true;
     pendingLoads.forEach(fn=>fn());
     pendingLoads.length=0;
