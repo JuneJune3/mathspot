@@ -7,6 +7,8 @@
 <meta name="description" content="The place where all math lives is mathspot">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="modulepreload" href="/baremux/index.mjs">
+<link rel="modulepreload" href="/epoxy/index.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -83,10 +85,6 @@ a{color:inherit;text-decoration:none}
 .dock-icon.active::after{content:'';position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--fg)}
 .dock-sep{width:1px;height:24px;background:rgba(255,255,255,0.1);margin:0 4px}
 .dock-tray{display:flex;align-items:center;gap:8px;margin-left:8px;font-size:12px;color:var(--muted)}
-.dock-tray .music-mini{display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:6px;cursor:pointer;transition:background .15s}
-.dock-tray .music-mini:hover{background:rgba(255,255,255,0.08)}
-.dock-tray .music-mini img{width:20px;height:20px;border-radius:3px}
-.dock-tray .music-mini .mm-title{font-size:10px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
 
 /* ═══ WINDOWS ═══ */
 .window{position:absolute;background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--glass-border);border-radius:var(--win-radius);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);min-width:400px;min-height:300px;z-index:100;transition:box-shadow .15s}
@@ -144,72 +142,6 @@ a{color:inherit;text-decoration:none}
 .ctx-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;font-size:13px;cursor:pointer;transition:background .12s}
 .ctx-item:hover{background:var(--card-hover)}
 .ctx-sep{height:1px;background:var(--border);margin:4px 8px}
-
-/* ═══ MUSIC WINDOW ═══ */
-.music-sidebar{width:200px;padding:16px;border-right:1px solid var(--border);background:rgba(0,0,0,0.25);display:flex;flex-direction:column;gap:4px;flex-shrink:0}
-.music-sidebar-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .15s}
-.music-sidebar-item:hover{color:var(--fg);background:rgba(255,255,255,0.05)}
-.music-sidebar-item.active{color:var(--fg);background:rgba(255,255,255,0.08)}
-.music-sidebar-item svg{width:18px;height:18px;flex-shrink:0}
-.music-sidebar-section{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:16px 12px 6px}
-.music-main{flex:1;overflow-y:auto;padding:20px}
-.music-greeting{font-size:22px;font-weight:700;margin-bottom:20px}
-.music-search-row{display:flex;gap:8px;margin-bottom:16px}
-.music-search-row input{flex:1;height:36px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:13px;outline:none}
-.music-search-row input:focus{border-color:var(--accent)}
-.music-search-row button{height:36px;padding:0 16px;background:var(--accent);color:#fff;border-radius:8px;font-size:13px;font-weight:600}
-.track-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background .12s}
-.track-row:hover{background:var(--card-hover)}
-.track-row.playing{background:var(--accent-soft)}
-.track-art{width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--card)}
-.track-info{flex:1;min-width:0}
-.track-title{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.track-artist{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player-bar{padding:12px 16px;border-top:1px solid var(--border);background:rgba(0,0,0,0.3)}
-.player-track-info{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.player-track-info img{width:36px;height:36px;border-radius:6px}
-.player-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:6px}
-.player-controls button{color:var(--fg);font-size:16px}
-.player-controls .play-btn{width:36px;height:36px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:14px}
-.seek-bar,.vol-bar{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--card);outline:none;cursor:pointer}
-.seek-bar::-webkit-slider-thumb,.vol-bar::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--accent);cursor:pointer}
-.player-time{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:4px 0}
-.vol-row{display:flex;align-items:center;gap:8px;margin-top:4px}
-.spotify-embed{border:none;width:100%;border-radius:12px;background:transparent}
-
-/* ═══ ANIME WINDOW ═══ */
-.anime-tabs{display:flex;gap:16px;padding:0 20px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.2)}
-.anime-tab{padding:12px 0;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all .15s}
-.anime-tab:hover{color:var(--fg)}
-.anime-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.anime-search{margin:16px 20px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:13px;outline:none;width:calc(100% - 40px);color:var(--fg)}
-.anime-search:focus{border-color:var(--accent)}
-.anime-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:12px 20px}
-.anime-card{border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .15s;position:relative;aspect-ratio:3/4;background:var(--card);border:1px solid var(--border)}
-.anime-card:hover{transform:scale(1.03)}
-.anime-card img{width:100%;height:100%;object-fit:cover}
-.anime-card .anime-title{position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,0.85));font-size:11px;font-weight:600;line-height:1.3}
-
-/* ═══ AI CHAT WINDOW ═══ */
-.ai-chat{display:flex;flex-direction:column;height:100%}
-.ai-header{padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.2);display:flex;align-items:center;gap:8px}
-.ai-header .ai-model{font-size:12px;color:var(--muted);background:var(--card);padding:3px 10px;border-radius:6px;border:1px solid var(--border)}
-.ai-welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:20px}
-.ai-welcome h2{font-size:22px;font-weight:700}
-.ai-suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
-.ai-suggest{padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:background .15s;text-align:left}
-.ai-suggest:hover{background:var(--card-hover)}
-.ai-suggest .suggest-title{font-size:13px;font-weight:600;margin-bottom:2px}
-.ai-suggest .suggest-desc{font-size:11px;color:var(--muted)}
-.ai-input-row{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:rgba(0,0,0,0.2)}
-.ai-input{flex:1;height:40px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:0 16px;font-size:13px;color:var(--fg);outline:none}
-.ai-input:focus{border-color:var(--accent)}
-.ai-input::placeholder{color:var(--muted)}
-.ai-send{width:36px;height:36px;border-radius:50%;background:var(--accent);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
-.ai-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.ai-msg{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
-.ai-msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
-.ai-msg.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px}
 
 /* ═══ GAMES WINDOW ═══ */
 .games-toolbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.2);flex-wrap:wrap}
@@ -287,7 +219,6 @@ a{color:inherit;text-decoration:none}
       <div class="dock-icon" onclick="openSettings()" title="Settings"><img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com" alt="Settings"></div>
       <div class="dock-sep"></div>
       <div class="dock-tray">
-        <span id="music-mini-container"></span>
         <span id="tb-clock" style="font-size:12px;color:var(--muted)"></span>
       </div>
     </div>
@@ -421,24 +352,6 @@ const BOOKMARKS=[
 ];
 
 // Anime data
-const ANIME_LIST=[
-{title:"Attack on Titan",img:"https://cdn.myanimelist.net/images/anime/10/47347.jpg",url:"zoro.to/attack-on-titan-112"},
-{title:"Demon Slayer",img:"https://cdn.myanimelist.net/images/anime/1286/99889.jpg",url:"zoro.to/demon-slayer-kimetsu-no-yaiba-47"},
-{title:"Jujutsu Kaisen",img:"https://cdn.myanimelist.net/images/anime/1171/109222.jpg",url:"zoro.to/jujutsu-kaisen-534"},
-{title:"One Piece",img:"https://cdn.myanimelist.net/images/anime/6/73245.jpg",url:"zoro.to/one-piece-100"},
-{title:"Naruto Shippuden",img:"https://cdn.myanimelist.net/images/anime/5/17407.jpg",url:"zoro.to/naruto-shippuden-355"},
-{title:"My Hero Academia",img:"https://cdn.myanimelist.net/images/anime/10/78745.jpg",url:"zoro.to/my-hero-academia-73"},
-{title:"Dragon Ball Super",img:"https://cdn.myanimelist.net/images/anime/7/74606.jpg",url:"zoro.to/dragon-ball-super-702"},
-{title:"Death Note",img:"https://cdn.myanimelist.net/images/anime/9/9453.jpg",url:"zoro.to/death-note-60"},
-{title:"Spy x Family",img:"https://cdn.myanimelist.net/images/anime/1441/122795.jpg",url:"zoro.to/spy-x-family-140"},
-{title:"Chainsaw Man",img:"https://cdn.myanimelist.net/images/anime/1806/126216.jpg",url:"zoro.to/chainsaw-man-17406"},
-{title:"Solo Leveling",img:"https://cdn.myanimelist.net/images/anime/1942/142458.jpg",url:"zoro.to/solo-leveling-18718"},
-{title:"Bleach: TYBW",img:"https://cdn.myanimelist.net/images/anime/1908/135431.jpg",url:"zoro.to/bleach-thousand-year-blood-war-17457"},
-{title:"One Punch Man",img:"https://cdn.myanimelist.net/images/anime/12/76049.jpg",url:"zoro.to/one-punch-man-222"},
-{title:"Vinland Saga",img:"https://cdn.myanimelist.net/images/anime/1500/103005.jpg",url:"zoro.to/vinland-saga-376"},
-{title:"Tokyo Revengers",img:"https://cdn.myanimelist.net/images/anime/1839/122012.jpg",url:"zoro.to/tokyo-revengers-497"},
-];
-
 // ═══════════════════════════════════════
 // SUPABASE AUTH
 // ═══════════════════════════════════════
@@ -454,16 +367,12 @@ function updateAccountIcon(){renderDesktopIcons()}
 // STATE
 // ═══════════════════════════════════════
 let selectedEngine=localStorage.getItem("mathspot_engine")||"Google";
-let audio=null,currentTrack=null,trackQueue=[],isPlaying=false,musicResults=[],musicQuery="";
 let gameFilter="All";
 let windows={};
 let winIdCounter=1;
 let focusedWinId=null;
 let startOpen=false;
 let desktopShortcuts=JSON.parse(localStorage.getItem("mathspot_shortcuts")||"[]");
-let musicTab="audius";
-let animeTab="Anime";
-let aiMessages=[];
 
 // ═══════════════════════════════════════
 // PROXY
@@ -495,31 +404,6 @@ function navigate(input){
   else url=searchUrl(q);
   if(!proxyReady){alert("Proxy loading, try again soon.");return}
   openBrowser(url);
-}
-
-// ═══════════════════════════════════════
-// AUDIO
-// ═══════════════════════════════════════
-function getAudio(){
-  if(!audio){audio=new Audio();audio.volume=.7;audio.addEventListener("ended",()=>nextTrack());audio.addEventListener("error",()=>{isPlaying=false;updateMusicUI()})}
-  return audio;
-}
-function playTrack(track,queue){
-  const a=getAudio();currentTrack=track;if(queue)trackQueue=queue;
-  a.src=track.src;a.play().catch(()=>{});isPlaying=true;updateMusicUI();updateMusicMini();
-}
-function togglePlayback(){
-  const a=getAudio();if(!currentTrack)return;
-  if(a.paused){a.play().catch(()=>{});isPlaying=true}else{a.pause();isPlaying=false}
-  updateMusicUI();updateMusicMini();
-}
-function stepTrack(d){if(!trackQueue.length)return;const i=Math.max(0,trackQueue.findIndex(t=>t.id===currentTrack?.id));playTrack(trackQueue[(i+d+trackQueue.length)%trackQueue.length])}
-function nextTrack(){stepTrack(1)}
-function prevTrack(){stepTrack(-1)}
-function fmt(s){if(!Number.isFinite(s)||s<=0)return"0:00";const m=Math.floor(s/60);return m+":"+String(Math.floor(s%60)).padStart(2,"0")}
-async function searchMusic(q){
-  if(!q.trim())return[];
-  return fetch("https://api.audius.co/v1/tracks/search?query="+encodeURIComponent(q)+"&app_name=mathspot").then(r=>r.ok?r.json():{data:[]}).then(j=>(j.data||[]).filter(t=>t.is_streamable!==false).slice(0,20).map(t=>({id:"au-"+t.id,title:t.title,artist:t.user?.name||"Unknown",art:t.artwork?.["480x480"]||t.artwork?.["150x150"]||"",src:"https://api.audius.co/v1/tracks/"+t.id+"/stream?app_name=mathspot",kind:"full"}))).catch(()=>[]);
 }
 
 // ═══════════════════════════════════════
@@ -738,7 +622,7 @@ function renderDesktopIcons(){
     </div>`).join("");
   html+=desktopShortcuts.map((s,idx)=>`
     <div class="desk-icon" ondblclick="openBrowser('${s.url.replace(/'/g,"\\'")}')" oncontextmenu="event.preventDefault();event.stopPropagation();showShortcutCtx(event,${idx})">
-      <div class="icon-img"><img src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.textContent='🌐'"></div>
+      <div class="icon-img"><img src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.innerHTML='<svg width=\\'24\\' height=\\'24\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
       <div class="icon-label">${s.name}</div>
     </div>`).join("");
   container.innerHTML=html;
@@ -750,9 +634,9 @@ function showShortcutCtx(e,idx){
   ctx.style.left=e.clientX+"px";
   ctx.style.top=e.clientY+"px";
   ctx.innerHTML=`
-    <div class="ctx-item" onclick="hideCtx();openBrowser('${desktopShortcuts[idx].url.replace(/'/g,"\\'")}')">🌐 Open</div>
+    <div class="ctx-item" onclick="hideCtx();openBrowser('${desktopShortcuts[idx].url.replace(/'/g,"\\'")}')"><img src="https://www.google.com/s2/favicons?sz=16&domain=google.com" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"> Open</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="hideCtx();removeShortcut(${idx})" style="color:var(--danger)">🗑 Remove</div>`;
+    <div class="ctx-item" onclick="hideCtx();removeShortcut(${idx})" style="color:var(--danger)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Remove</div>`;
 }
 
 function addShortcut(name,url){
@@ -804,7 +688,7 @@ function openBrowser(url){
       }
       existing.title="Browser — "+(url.length>40?url.slice(0,40)+"...":url);
       const titleEl=document.querySelector("#"+existing.id+" .win-title");
-      if(titleEl)titleEl.innerHTML='🌐 Browser — '+(url.length>30?url.slice(0,30)+"...":url);
+      if(titleEl)titleEl.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(url.length>30?url.slice(0,30)+"...":url);
     }
     if(existing.minimized)restoreWindow(existing.id);
     else focusWindow(existing.id);
@@ -826,7 +710,7 @@ function openBrowser(url){
       </div>
       ${url?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`:renderNewTab()}
     </div>`;
-  return createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:"🌐",app:"browser",width:1000,height:600,content});
+  return createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1000,height:600,content});
 }
 
 function renderNewTab(){
@@ -837,7 +721,7 @@ function renderNewTab(){
       <div class="bookmark-grid-label">Bookmarks</div>
       ${BOOKMARKS.map(b=>`
       <div class="bm-item" onclick="navigate('${b.url}')">
-        <div class="bm-icon"><img src="${b.icon}" onerror="this.parentElement.textContent='🌐'"></div>
+        <div class="bm-icon"><img src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
         <div class="bm-label">${b.name}</div>
       </div>`).join("")}
       <div class="bm-item" onclick="showAddShortcut()">
@@ -867,7 +751,7 @@ function browserNav(val,inputEl){
   }
   const wid=win.id;
   if(windows[wid])windows[wid].title="Browser — "+(url.length>30?url.slice(0,30)+"...":url);
-  win.querySelector(".win-title").innerHTML='🌐 Browser — '+(url.length>30?url.slice(0,30)+"...":url);
+  win.querySelector(".win-title").innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(url.length>30?url.slice(0,30)+"...":url);
 }
 function browserBack(){const w=Object.values(windows).find(w=>w.app==="browser");if(!w)return;const f=document.querySelector("#"+w.id+" .browser-frame");if(f)try{f.contentWindow.history.back()}catch(e){}}
 function browserReload(btn){const f=btn.closest(".window").querySelector(".browser-frame");if(f)f.src=f.src}
@@ -912,223 +796,17 @@ function renderGamesWindow(){
     existing.content=content;
     document.getElementById(existing.id+"-body").innerHTML=content;
   } else {
-    createWindow({title:"Games",icon:"🎮",app:"games",width:900,height:580,content});
+    createWindow({title:"Games",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:900,height:580,content});
   }
 }
 function reRenderGames(){renderGamesWindow()}
 
 // ═══════════════════════════════════════
-// MUSIC (Spotify-like sidebar layout)
+// QUICK LAUNCHERS
 // ═══════════════════════════════════════
-function openMusic(){
-  openBrowser("open.spotify.com");
-}
-function renderMusicWindow(){
-  const a=getAudio();
-  const greeting=new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening";
-  const content=`
-    <div style="display:flex;height:100%">
-      <div class="music-sidebar">
-        <div class="music-sidebar-item${musicTab==="audius"?" active":""}" onclick="musicTab='audius';renderMusicWindow()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12a4 4 0 0 0 8 0"/><circle cx="12" cy="10" r="2"/></svg>
-          Music
-        </div>
-        <div class="music-sidebar-item" onclick="musicTab='audius';renderMusicWindow()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-          Home
-        </div>
-        <div class="music-sidebar-item" onclick="musicTab='audius';renderMusicWindow()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          Search
-        </div>
-        <div class="music-sidebar-item" onclick="musicTab='spotify';renderMusicWindow()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20l-6.5-3.5L7 22V7a5 5 0 0 1 5-5"/></svg>
-          Your Library
-        </div>
-        <div class="music-sidebar-section">Playlists</div>
-        <div class="music-sidebar-item" onclick="musicTab='spotify';renderMusicWindow()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-          Today's Top Hits
-        </div>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column">
-        <div class="music-main">
-          <div class="music-greeting">${greeting}</div>
-          ${musicTab==="audius"?renderAudiusTab():renderSpotifyTab()}
-        </div>
-        ${currentTrack?`
-        <div class="player-bar">
-          <div class="player-track-info">
-            <img src="${currentTrack.art}" alt="" onerror="this.style.display='none'">
-            <div><div class="track-title">${currentTrack.title}</div><div class="track-artist">${currentTrack.artist}</div></div>
-          </div>
-          <div class="player-controls">
-            <button onclick="prevTrack()">⏮</button>
-            <button class="play-btn" onclick="togglePlayback()">${isPlaying?"⏸":"▶"}</button>
-            <button onclick="nextTrack()">⏭</button>
-          </div>
-          <input type="range" class="seek-bar" min="0" max="${a.duration||0}" value="${a.currentTime||0}" oninput="getAudio().currentTime=this.value">
-          <div class="player-time"><span>${fmt(a.currentTime)}</span><span>${fmt(a.duration)}</span></div>
-          <div class="vol-row"><span style="font-size:14px">🔊</span><input type="range" class="vol-bar" min="0" max="1" step="0.01" value="${a.volume}" oninput="getAudio().volume=this.value"></div>
-        </div>`:"<div class='player-bar' style='padding:10px 16px'><div style='display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px'><span>Nothing playing</span><span style='color:var(--muted)'>·</span><span>Pick a track to start</span></div></div>"}
-      </div>
-    </div>`;
-  const existing=Object.values(windows).find(w=>w.app==="music");
-  if(existing){
-    existing.content=content;
-    document.getElementById(existing.id+"-body").innerHTML=content;
-  } else {
-    createWindow({title:"Music",icon:"🎵",app:"music",width:700,height:550,content});
-  }
-}
-
-function renderAudiusTab(){
-  return`
-    <div class="music-search-row">
-      <input id="music-search-input" type="text" placeholder="Search songs on Audius..." value="${musicQuery}" onkeydown="if(event.key==='Enter')doMusicSearch()">
-      <button onclick="doMusicSearch()">Search</button>
-    </div>
-    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Search for any song · Full tracks via Audius</p>
-    ${musicResults.length===0?`<p style="text-align:center;color:var(--muted);font-size:14px;padding:32px 0">${musicQuery?"No results":"Search for any song"}</p>`:""}
-    ${musicResults.map(t=>`
-    <div class="track-row${currentTrack?.id===t.id?" playing":""}" onclick='playTrack(${JSON.stringify(t).replace(/'/g,"\\'")},[...musicResults])'>
-      <img class="track-art" src="${t.art}" alt="" onerror="this.style.display='none'">
-      <div class="track-info"><div class="track-title">${t.title}</div><div class="track-artist">${t.artist}</div></div>
-    </div>`).join("")}`;
-}
-
-function renderSpotifyTab(){
-  return`
-    <div style="text-align:center;padding:20px 0">
-      <p style="font-size:14px;margin-bottom:16px">Connect your Spotify account by opening it in the browser</p>
-      <button onclick="navigate('open.spotify.com')" style="background:var(--accent);color:#fff;padding:10px 24px;border-radius:999px;font-size:14px;font-weight:600">Open Spotify Web Player</button>
-      <div style="margin-top:24px">
-        <iframe src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?theme=0" class="spotify-embed" height="380" allow="encrypted-media" loading="lazy"></iframe>
-      </div>
-    </div>`;
-}
-
-async function doMusicSearch(){
-  const input=document.getElementById("music-search-input");musicQuery=input?input.value:"";
-  if(!musicQuery.trim()){musicResults=[];renderMusicWindow();return}
-  musicResults=await searchMusic(musicQuery);renderMusicWindow();
-}
-function updateMusicUI(){const w=Object.values(windows).find(w=>w.app==="music");if(w)renderMusicWindow()}
-function updateMusicMini(){
-  const container=document.getElementById("music-mini-container");
-  if(!currentTrack){container.innerHTML="";return}
-  container.innerHTML=`
-    <div class="music-mini" onclick="openMusic()">
-      <img src="${currentTrack.art}" alt="" onerror="this.style.display='none'">
-      <span class="mm-title">${currentTrack.title}</span>
-      <button onclick="event.stopPropagation();togglePlayback()" style="font-size:11px">${isPlaying?"⏸":"▶"}</button>
-    </div>`;
-}
-
-// ═══════════════════════════════════════
-// ANIME WINDOW
-// ═══════════════════════════════════════
-function openAnime(){
-  openBrowser("aniwatch.to");
-}
-function renderAnimeWindow(){
-  const tabs=["Anime","Movies","Popular","New"];
-  const content=`
-    <div style="display:flex;flex-direction:column;height:100%">
-      <div class="anime-tabs">
-        ${tabs.map(t=>`<div class="anime-tab${animeTab===t?" active":""}" onclick="animeTab='${t}';renderAnimeWindow()">${t}</div>`).join("")}
-      </div>
-      <input class="anime-search" type="text" placeholder="Search anime..." onkeydown="if(event.key==='Enter')searchAnime(this.value)">
-      <div style="flex:1;overflow-y:auto">
-        <div style="padding:4px 20px 8px;font-size:14px;font-weight:700;color:var(--accent)">| Popular Now</div>
-        <div class="anime-grid">
-          ${ANIME_LIST.map(a=>`
-          <div class="anime-card" onclick="navigate('${a.url}')">
-            <img src="${a.img}" alt="${a.title}" onerror="this.style.display='none'">
-            <div class="anime-title">${a.title}</div>
-          </div>`).join("")}
-        </div>
-      </div>
-    </div>`;
-  const existing=Object.values(windows).find(w=>w.app==="anime");
-  if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Anime",icon:"📺",app:"anime",width:800,height:550,content});
-}
-function searchAnime(q){
-  if(!q.trim())return;
-  navigate("zoro.to/search?keyword="+encodeURIComponent(q));
-}
-
-// ═══════════════════════════════════════
-// AI CHAT WINDOW
-// ═══════════════════════════════════════
-function openAIChat(){
-  openBrowser("chatgpt.com");
-}
-function renderAIChatWindow(){
-  let content;
-  if(aiMessages.length===0){
-    content=`
-    <div class="ai-chat">
-      <div class="ai-header">
-        <span style="font-size:14px;font-weight:600">Assistant</span>
-        <span class="ai-model">GPT-4o Mini</span>
-      </div>
-      <div class="ai-welcome">
-        <h2>What can I help with?</h2>
-        <div class="ai-suggestions">
-          <div class="ai-suggest" onclick="sendAIMessage('Explain a concept')"><div class="suggest-title">Explain a concept</div><div class="suggest-desc">like I'm five</div></div>
-          <div class="ai-suggest" onclick="sendAIMessage('Write code')"><div class="suggest-title">Write code</div><div class="suggest-desc">a python script to rename files</div></div>
-          <div class="ai-suggest" onclick="sendAIMessage('Brainstorm')"><div class="suggest-title">Brainstorm</div><div class="suggest-desc">names for a project</div></div>
-          <div class="ai-suggest" onclick="sendAIMessage('Summarize')"><div class="suggest-title">Summarize</div><div class="suggest-desc">the plot of a book</div></div>
-        </div>
-      </div>
-      <div class="ai-input-row">
-        <input class="ai-input" id="ai-input" type="text" placeholder="Message the assistant..." onkeydown="if(event.key==='Enter')sendAIFromInput()">
-        <div class="ai-send" onclick="sendAIFromInput()">
-          <svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </div>
-      </div>
-    </div>`;
-  } else {
-    content=`
-    <div class="ai-chat">
-      <div class="ai-header">
-        <span style="font-size:14px;font-weight:600">Assistant</span>
-        <span class="ai-model">GPT-4o Mini</span>
-      </div>
-      <div class="ai-messages">
-        ${aiMessages.map(m=>`<div class="ai-msg ${m.role}">${m.text}</div>`).join("")}
-      </div>
-      <div class="ai-input-row">
-        <input class="ai-input" id="ai-input" type="text" placeholder="Message the assistant..." onkeydown="if(event.key==='Enter')sendAIFromInput()">
-        <div class="ai-send" onclick="sendAIFromInput()">
-          <svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </div>
-      </div>
-    </div>`;
-  }
-  const existing=Object.values(windows).find(w=>w.app==="ai-chat");
-  if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"AI Chat",icon:"🤖",app:"ai-chat",width:600,height:500,content});
-}
-
-function sendAIFromInput(){
-  const input=document.getElementById("ai-input");
-  if(!input||!input.value.trim())return;
-  sendAIMessage(input.value.trim());
-}
-
-function sendAIMessage(text){
-  aiMessages.push({role:"user",text});
-  renderAIChatWindow();
-  // Open in proxy browser for a real AI chat
-  setTimeout(()=>{
-    aiMessages.push({role:"assistant",text:"Opening ChatGPT in the browser for you..."});
-    renderAIChatWindow();
-    setTimeout(()=>navigate("chatgpt.com"),800);
-  },500);
-}
+function openMusic(){openBrowser("open.spotify.com")}
+function openAnime(){openBrowser("aniwatch.to")}
+function openAIChat(){openBrowser("chatgpt.com")}
 
 // ═══════════════════════════════════════
 // OTHER WINDOWS
@@ -1155,7 +833,7 @@ function openLinks(){
       <button onclick="generateLink()" style="width:100%;height:40px;background:var(--accent);color:#fff;border-radius:8px;font-size:14px;font-weight:600">Generate Link</button>
       <div class="link-output" id="link-output" style="display:none"></div>
     </div>`;
-  createWindow({title:"Link Generator",icon:"🔗",app:"links",width:500,height:400,content});
+  createWindow({title:"Link Generator",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=linktr.ee" style="width:16px;height:16px;border-radius:3px">',app:"links",width:500,height:400,content});
 }
 function generateLink(){
   const page=document.getElementById("link-page").value;
@@ -1188,7 +866,7 @@ function renderUploadWindow(){
     </div>`;
   const existing=Object.values(windows).find(w=>w.app==="upload");
   if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Files",icon:"📁",app:"upload",width:500,height:450,content});
+  else createWindow({title:"Files",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com" style="width:16px;height:16px;border-radius:3px">',app:"upload",width:500,height:450,content});
 }
 function handleFiles(files){for(const f of files)uploadedFiles.push({name:f.name,size:f.size,file:f,url:URL.createObjectURL(f)});renderUploadWindow()}
 function handleDrop(e){e.preventDefault();handleFiles(e.dataTransfer.files)}
@@ -1204,7 +882,7 @@ function renderAccountWindow(){
   if(sbUser){
     content=`
       <div class="auth-form" style="margin-top:60px">
-        <div style="width:64px;height:64px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 16px;font-size:28px">👤</div>
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 16px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
         <h2>Account</h2>
         <p style="margin-bottom:8px">Signed in as</p>
         <p style="font-size:14px;font-weight:600;margin-bottom:24px;word-break:break-all;color:var(--fg)">${sbUser.email}</p>
@@ -1213,7 +891,7 @@ function renderAccountWindow(){
   } else {
     content=`
       <div class="auth-form">
-        <div style="width:64px;height:64px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 16px;font-size:28px">👤</div>
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 16px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
         <h2>Sign In</h2>
         <p>Sign in to access your account, pins, bookmarks, and history.</p>
         <div id="auth-error" class="auth-error"></div>
@@ -1225,7 +903,7 @@ function renderAccountWindow(){
   }
   const existing=Object.values(windows).find(w=>w.app==="account");
   if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Account",icon:"👤",app:"account",width:420,height:480,content});
+  else createWindow({title:"Account",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=accounts.google.com" style="width:16px;height:16px;border-radius:3px">',app:"account",width:420,height:480,content});
 }
 async function doAuth(mode){
   const email=document.getElementById("auth-email")?.value||"";
@@ -1275,21 +953,13 @@ function openSettings(){
         </div>
       </div>
     </div>`;
-  createWindow({title:"Settings",icon:"⚙️",app:"settings",width:500,height:420,content});
+  createWindow({title:"Settings",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com" style="width:16px;height:16px;border-radius:3px">',app:"settings",width:500,height:420,content});
 }
-
-// ═══════════════════════════════════════
-// MUSIC PLAYER UPDATE INTERVAL
-// ═══════════════════════════════════════
-setInterval(()=>{
-  const w=Object.values(windows).find(w=>w.app==="music");
-  if(w&&currentTrack&&!w.minimized)renderMusicWindow();
-},1000);
 
 // ═══════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════
-applyCloak();setupPanicKey();initProxy();renderDesktopIcons();
+initProxy();applyCloak();setupPanicKey();renderDesktopIcons();
 </script>
 </body>
 </html>
