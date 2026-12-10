@@ -394,9 +394,10 @@ async function initProxy(){
   }catch(e){console.error("Proxy init:",e)}
 }
 function waitForProxy(){return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
+const xorEncode=s=>encodeURIComponent(s.toString().split("").map((c,i)=>i%2?String.fromCharCode(c.charCodeAt(0)^2):c).join(""));
 function proxyUrl(url){
   if(!/^https?:\/\//i.test(url))url="https://"+url;
-  return"/service/"+__uv$config.encodeUrl(url);
+  return"/service/"+xorEncode(url);
 }
 function searchUrl(q){
   const eng=ENGINES.find(e=>e.name===selectedEngine)||ENGINES[0];
