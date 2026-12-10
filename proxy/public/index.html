@@ -7,8 +7,7 @@
 <meta name="description" content="The place where all math lives is mathspot">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<link rel="modulepreload" href="/baremux/index.mjs">
-<link rel="modulepreload" href="/epoxy/index.mjs">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -195,6 +194,7 @@ a{color:inherit;text-decoration:none}
 /* link gen */
 .link-output{margin-top:16px;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all}
 .link-output a{color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -379,16 +379,21 @@ let desktopShortcuts=JSON.parse(localStorage.getItem("mathspot_shortcuts")||"[]"
 // ═══════════════════════════════════════
 const WISP_URL=window.__WISP_URL__||"wss://wisp-relay-production-193a5569.up.railway.app/";
 let proxyReady=false;
+let proxyPromise=null;
+const pendingLoads=[];
 async function initProxy(){
   try{
-    await navigator.serviceWorker.register("/uv/sw.js",{scope:"/service/"});
-    await navigator.serviceWorker.ready;
+    const reg=await navigator.serviceWorker.register("/uv/sw.js",{scope:"/service/"});
+    if(reg.active){}else{await navigator.serviceWorker.ready}
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
     await conn.setTransport("/epoxy/index.mjs",[{wisp:WISP_URL}]);
     proxyReady=true;
+    pendingLoads.forEach(fn=>fn());
+    pendingLoads.length=0;
   }catch(e){console.error("Proxy init:",e)}
 }
+function waitForProxy(){return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
 function proxyUrl(url){
   if(!/^https?:\/\//i.test(url))url="https://"+url;
   return"/service/"+__uv$config.encodeUrl(url);
@@ -402,7 +407,6 @@ function navigate(input){
   let url;
   if(/^https?:\/\//i.test(q)||/^[a-z0-9-]+\.[a-z]{2,}/i.test(q))url=q;
   else url=searchUrl(q);
-  if(!proxyReady){alert("Proxy loading, try again soon.");return}
   openBrowser(url);
 }
 
@@ -672,23 +676,38 @@ function showAddShortcut(){
 // ═══════════════════════════════════════
 // APP WINDOWS
 // ═══════════════════════════════════════
+function loadInBrowser(winId,url){
+  const body=document.getElementById(winId+"-body");
+  if(!body)return;
+  const urlBar=body.querySelector(".browser-url");
+  if(urlBar)urlBar.value=url;
+  const src=proxyUrl(url);
+  const frame=body.querySelector(".browser-frame");
+  if(frame){frame.src=src}
+  else{
+    const newtab=body.querySelector(".newtab");
+    const loading=body.querySelector(".proxy-loading");
+    const target=loading||newtab;
+    if(target)target.outerHTML=`<iframe class="browser-frame" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`;
+  }
+  if(windows[winId])windows[winId].title="Browser — "+(url.length>30?url.slice(0,30)+"...":url);
+  const titleEl=document.querySelector("#"+winId+" .win-title");
+  if(titleEl)titleEl.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(url.length>30?url.slice(0,30)+"...":url);
+}
 function openBrowser(url){
   const existing=Object.values(windows).find(w=>w.app==="browser");
   if(existing){
     if(url){
-      const body=document.getElementById(existing.id+"-body");
-      const urlInput=body.querySelector(".browser-url");
-      if(urlInput)urlInput.value=url;
-      const frame=body.querySelector(".browser-frame");
-      if(frame)frame.src=proxyUrl(url);
+      if(proxyReady){loadInBrowser(existing.id,url)}
       else{
-        // Replace new tab with iframe
+        const body=document.getElementById(existing.id+"-body");
+        const urlBar=body.querySelector(".browser-url");
+        if(urlBar)urlBar.value=url;
         const newtab=body.querySelector(".newtab");
-        if(newtab)newtab.outerHTML=`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`;
+        const frame=body.querySelector(".browser-frame");
+        if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
+        waitForProxy().then(()=>loadInBrowser(existing.id,url));
       }
-      existing.title="Browser — "+(url.length>40?url.slice(0,40)+"...":url);
-      const titleEl=document.querySelector("#"+existing.id+" .win-title");
-      if(titleEl)titleEl.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(url.length>30?url.slice(0,30)+"...":url);
     }
     if(existing.minimized)restoreWindow(existing.id);
     else focusWindow(existing.id);
@@ -708,9 +727,11 @@ function openBrowser(url){
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         </button>
       </div>
-      ${url?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`:renderNewTab()}
+      ${url&&proxyReady?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`:url?'<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>':renderNewTab()}
     </div>`;
-  return createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1000,height:600,content});
+  const wid=createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1000,height:600,content});
+  if(url&&!proxyReady)waitForProxy().then(()=>loadInBrowser(wid,url));
+  return wid;
 }
 
 function renderNewTab(){
@@ -737,21 +758,19 @@ function browserNav(val,inputEl){
   let url;
   if(/^https?:\/\//i.test(q)||/^[a-z0-9-]+\.[a-z]{2,}/i.test(q))url=q;
   else url=searchUrl(q);
-  if(!proxyReady){alert("Proxy loading...");return}
   const win=inputEl?inputEl.closest(".window"):document.querySelector(".window[id]");
   if(!win)return;
-  const body=win.querySelector(".win-body");
-  const urlBar=win.querySelector(".browser-url");
-  if(urlBar)urlBar.value=url;
-  const existing=body.querySelector(".browser-frame");
-  if(existing){existing.src=proxyUrl(url)}
-  else{
-    const newtab=body.querySelector(".newtab");
-    if(newtab)newtab.outerHTML=`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`;
-  }
   const wid=win.id;
-  if(windows[wid])windows[wid].title="Browser — "+(url.length>30?url.slice(0,30)+"...":url);
-  win.querySelector(".win-title").innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(url.length>30?url.slice(0,30)+"...":url);
+  if(proxyReady){loadInBrowser(wid,url)}
+  else{
+    const urlBar=win.querySelector(".browser-url");
+    if(urlBar)urlBar.value=url;
+    const body=win.querySelector(".win-body");
+    const frame=body.querySelector(".browser-frame");
+    const newtab=body.querySelector(".newtab");
+    if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
+    waitForProxy().then(()=>loadInBrowser(wid,url));
+  }
 }
 function browserBack(){const w=Object.values(windows).find(w=>w.app==="browser");if(!w)return;const f=document.querySelector("#"+w.id+" .browser-frame");if(f)try{f.contentWindow.history.back()}catch(e){}}
 function browserReload(btn){const f=btn.closest(".window").querySelector(".browser-frame");if(f)f.src=f.src}

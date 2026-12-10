@@ -1,0 +1,3 @@
+importScripts('https://cdn.jsdelivr.net/npm/@nickerserver/ultraviolet@3.2.6/dist/uv.bundle.js');
+importScripts('/uv/uv.config.js');
+importScripts('https://cdn.jsdelivr.net/npm/@nickerserver/ultraviolet@3.2.6/dist/uv.sw.js');
