@@ -387,7 +387,7 @@ async function initProxy(){
     if(reg.active){}else{await navigator.serviceWorker.ready}
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
-    await conn.setTransport("/epoxy/index.mjs",[{wisp:WISP_URL}]);
+    await conn.setTransport("https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.1/dist/index.mjs",[{wisp:WISP_URL}]);
     proxyReady=true;
     pendingLoads.forEach(fn=>fn());
     pendingLoads.length=0;
@@ -458,6 +458,7 @@ function createWindow(opts){
 
 function renderWindow(w){
   let el=document.getElementById(w.id);
+  let isNew=false;
   if(!el){
     el=document.createElement("div");
     el.id=w.id;
@@ -468,7 +469,7 @@ function renderWindow(w){
     el.style.top=w.y+"px";
     el.onmousedown=()=>focusWindow(w.id);
     document.getElementById("desktop").insertBefore(el,document.querySelector(".taskbar"));
-    makeDraggable(el,w);
+    isNew=true;
   }
   el.innerHTML=`
     <div class="win-titlebar" data-win="${w.id}">
@@ -480,6 +481,7 @@ function renderWindow(w){
       </div>
     </div>
     <div class="win-body" id="${w.id}-body">${w.content}</div>`;
+  if(isNew)makeDraggable(el,w);
   if(w.maximized)el.classList.add("maximized");
   if(w.minimized){el.style.display="none"}
 }
