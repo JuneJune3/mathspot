@@ -215,8 +215,8 @@ a{color:inherit;text-decoration:none}
       <div class="dock-icon" onclick="openMusic()" title="Spotify"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
       <div class="dock-icon" onclick="openAnime()" title="Anime"><img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com" alt="Anime"></div>
       <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
-      <div class="dock-icon" onclick="openUpload()" title="Files"><img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com" alt="Files"></div>
-      <div class="dock-icon" onclick="openSettings()" title="Settings"><img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com" alt="Settings"></div>
+      <div class="dock-icon" onclick="openUpload()" title="Files"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="dock-icon" onclick="openSettings()" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="dock-sep"></div>
       <div class="dock-tray">
         <span id="tb-clock" style="font-size:12px;color:var(--muted)"></span>
@@ -560,10 +560,10 @@ function toggleStart(){
         <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
         <div class="start-item" onclick="toggleStart();openAnime()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com"></div><div class="si-label">Anime</div></div>
         <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
-        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=linktr.ee"></div><div class="si-label">Link Gen</div></div>
-        <div class="start-item" onclick="toggleStart();openUpload()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com"></div><div class="si-label">Files</div></div>
-        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=accounts.google.com"></div><div class="si-label">Account</div></div>
-        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com"></div><div class="si-label">Settings</div></div>
+        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
+        <div class="start-item" onclick="toggleStart();openUpload()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div><div class="si-label">Files</div></div>
+        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
+        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
         <div class="start-item" onclick="toggleStart();showAddShortcut()"><div class="si-icon" style="font-size:20px">➕</div><div class="si-label">Add Shortcut</div></div>
       </div>`;
   } else {
@@ -589,7 +589,7 @@ function showCtxMenu(e){
   ctx.innerHTML=`
     <div class="ctx-item" onclick="hideCtx();showAddShortcut()">➕ Add Website Shortcut</div>
     <div class="ctx-item" onclick="hideCtx();openBrowser()"><img src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
-    <div class="ctx-item" onclick="hideCtx();openSettings()"><img src="https://www.google.com/s2/favicons?sz=32&domain=settings.google.com" style="width:16px;height:16px;border-radius:3px"> Settings</div>
+    <div class="ctx-item" onclick="hideCtx();openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</div>
     <div class="ctx-sep"></div>
     <div class="ctx-item" onclick="hideCtx();openMusic()"><img src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
     <div class="ctx-item" onclick="hideCtx();openGames()"><img src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
@@ -607,10 +607,10 @@ const DEFAULT_ICONS=[
   {name:"Spotify",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
   {name:"Anime",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com">',action:"openAnime()"},
   {name:"ChatGPT",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
-  {name:"Files",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com">',action:"openUpload()"},
-  {name:"Settings",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com">',action:"openSettings()"},
-  {name:"Account",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=accounts.google.com">',action:"openAccount()"},
-  {name:"Links",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=linktr.ee">',action:"openLinks()"},
+  {name:"Files",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',action:"openUpload()"},
+  {name:"Settings",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',action:"openSettings()"},
+  {name:"Account",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',action:"openAccount()"},
+  {name:"Links",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',action:"openLinks()"},
 ];
 
 function renderDesktopIcons(){
@@ -833,7 +833,7 @@ function openLinks(){
       <button onclick="generateLink()" style="width:100%;height:40px;background:var(--accent);color:#fff;border-radius:8px;font-size:14px;font-weight:600">Generate Link</button>
       <div class="link-output" id="link-output" style="display:none"></div>
     </div>`;
-  createWindow({title:"Link Generator",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=linktr.ee" style="width:16px;height:16px;border-radius:3px">',app:"links",width:500,height:400,content});
+  createWindow({title:"Link Generator",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',app:"links",width:500,height:400,content});
 }
 function generateLink(){
   const page=document.getElementById("link-page").value;
@@ -866,7 +866,7 @@ function renderUploadWindow(){
     </div>`;
   const existing=Object.values(windows).find(w=>w.app==="upload");
   if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Files",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=drive.google.com" style="width:16px;height:16px;border-radius:3px">',app:"upload",width:500,height:450,content});
+  else createWindow({title:"Files",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',app:"upload",width:500,height:450,content});
 }
 function handleFiles(files){for(const f of files)uploadedFiles.push({name:f.name,size:f.size,file:f,url:URL.createObjectURL(f)});renderUploadWindow()}
 function handleDrop(e){e.preventDefault();handleFiles(e.dataTransfer.files)}
@@ -903,7 +903,7 @@ function renderAccountWindow(){
   }
   const existing=Object.values(windows).find(w=>w.app==="account");
   if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Account",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=accounts.google.com" style="width:16px;height:16px;border-radius:3px">',app:"account",width:420,height:480,content});
+  else createWindow({title:"Account",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',app:"account",width:420,height:480,content});
 }
 async function doAuth(mode){
   const email=document.getElementById("auth-email")?.value||"";
@@ -953,7 +953,7 @@ function openSettings(){
         </div>
       </div>
     </div>`;
-  createWindow({title:"Settings",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=settings.google.com" style="width:16px;height:16px;border-radius:3px">',app:"settings",width:500,height:420,content});
+  createWindow({title:"Settings",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',app:"settings",width:500,height:420,content});
 }
 
 // ═══════════════════════════════════════
