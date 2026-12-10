@@ -1,9 +1,9 @@
-import { EpoxyTransport as _EpoxyTransport } from 'https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.2/dist/index.mjs';
+import EpoxyTransportBase from 'https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.2/dist/index.mjs';
+export { epoxyInfo } from 'https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.2/dist/index.mjs';
 
-class EpoxyTransport extends _EpoxyTransport {
+class EpoxyTransport extends EpoxyTransportBase {
   async request(remote, method, body, headers, signal) {
-    // bare-mux passes headers as a plain object, but epoxy expects an iterable
-    // (like Headers or an array of [key, value] pairs). Convert if needed.
+    // bare-mux passes headers as a plain object, but epoxy expects an iterable.
     if (headers && typeof headers === 'object' && typeof headers[Symbol.iterator] !== 'function') {
       headers = Object.entries(headers);
     }
@@ -11,4 +11,4 @@ class EpoxyTransport extends _EpoxyTransport {
   }
 }
 
-export { EpoxyTransport };
+export default EpoxyTransport;
