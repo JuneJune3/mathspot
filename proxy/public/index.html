@@ -352,6 +352,7 @@ const ENGINES=[
 
 const CLOAKING_PRESETS=[
 {id:"default",name:"MathSpot (Default)",title:"MathSpot",icon:""},
+{id:"aboutblank",name:"about:blank Cloak",title:"",icon:""},
 {id:"google_classroom",name:"Google Classroom",title:"Classes",icon:"https://ssl.gstatic.com/classroom/favicon.png"},
 {id:"clever",name:"Clever",title:"Clever | Portal",icon:"https://assets.clever.com/assets/p-clever-favicon.ico"},
 {id:"canvas",name:"Canvas",title:"Dashboard",icon:"https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico"},
@@ -397,7 +398,7 @@ function updateAccountIcon(){renderDesktopIcons()}
 // ═══════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════
-let selectedEngine=localStorage.getItem("mathspot_engine")||"Google";
+let selectedEngine=localStorage.getItem("mathspot_engine")||"Bing";
 let gameFilter="All";
 let windows={};
 let winIdCounter=1;
@@ -461,8 +462,25 @@ function navigate(input){
 // STEALTH
 // ═══════════════════════════════════════
 function applyCloak(){
-  const id=localStorage.getItem("mathspot_cloak_preset")||"default";if(id==="default")return;
-  const p=CLOAKING_PRESETS.find(x=>x.id===id);if(!p)return;
+  const id=localStorage.getItem("mathspot_cloak_preset")||"default";
+  const p=CLOAKING_PRESETS.find(x=>x.id===id);
+  if(!p||id==="default"){document.title="MathSpot";return}
+  if(id==="aboutblank"){
+    // about:blank cloaking — open site in an about:blank popup
+    if(window.top===window&&!sessionStorage.getItem("mathspot_cloaked")){
+      sessionStorage.setItem("mathspot_cloaked","1");
+      const w=window.open("about:blank","_blank");
+      if(w){
+        const doc=w.document;
+        doc.open();
+        doc.write('<!DOCTYPE html><html><head><title>'+p.title+'</title>'+(p.icon?'<link rel="icon" href="'+p.icon+'">':'')+'<style>*{margin:0;padding:0}body,html{height:100%;overflow:hidden}iframe{width:100%;height:100%;border:none}</style></head><body><iframe src="'+location.href+'"></iframe></body></html>');
+        doc.close();
+        window.location.replace(localStorage.getItem("mathspot_panic_url")||"https://classroom.google.com");
+        return;
+      }
+    }
+    return;
+  }
   document.title=p.title;
   let link=document.querySelector("link[rel~='icon']");
   if(!link){link=document.createElement("link");link.rel="icon";document.head.appendChild(link)}
@@ -470,10 +488,21 @@ function applyCloak(){
 }
 function setupPanicKey(){
   document.addEventListener("keydown",e=>{
+    if(e.target.classList.contains("panic-key-input"))return;
     const key=localStorage.getItem("mathspot_panic_key")||"Escape";
     if(e.key!==key)return;if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA")return;
     e.preventDefault();window.location.replace(localStorage.getItem("mathspot_panic_url")||"https://classroom.google.com");
   });
+}
+function bindPanicKeyInput(input){
+  input.addEventListener("keydown",e=>{
+    e.preventDefault();e.stopPropagation();
+    const display=e.key==="Escape"?"Escape":e.key==" "?"Space":e.key;
+    input.value=display;
+    localStorage.setItem("mathspot_panic_key",e.key);
+  });
+  input.addEventListener("focus",()=>{input.value="Press any key..."});
+  input.addEventListener("blur",()=>{input.value=localStorage.getItem("mathspot_panic_key")||"Escape"});
 }
 
 // ═══════════════════════════════════════
@@ -1032,21 +1061,29 @@ function openSettings(){
         </div>
       </div>
       <div class="setting-section">
-        <h3>Stealth</h3>
-        <div class="setting-row"><label>Tab Cloaking</label>
+        <h3>Tab Cloaking</h3>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Disguise this tab to look like a school site. about:blank cloak opens in a new window.</p>
+        <div class="setting-row"><label>Cloak Preset</label>
           <select onchange="localStorage.setItem('mathspot_cloak_preset',this.value);applyCloak()">
             ${CLOAKING_PRESETS.map(p=>`<option value="${p.id}"${p.id===cloak?" selected":""}>${p.name}</option>`).join("")}
           </select>
         </div>
+      </div>
+      <div class="setting-section">
+        <h3>Panic Button</h3>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Press a key to instantly redirect to a safe page.</p>
         <div class="setting-row"><label>Panic Key</label>
-          <input type="text" value="${panicKey}" onchange="localStorage.setItem('mathspot_panic_key',this.value)">
+          <input type="text" class="panic-key-input" id="panic-key-cfg" value="${panicKey}" readonly style="cursor:pointer;text-align:center;caret-color:transparent">
         </div>
         <div class="setting-row"><label>Panic URL</label>
-          <input type="text" value="${panicUrl}" onchange="localStorage.setItem('mathspot_panic_url',this.value)">
+          <input type="text" value="${panicUrl}" onchange="localStorage.setItem('mathspot_panic_url',this.value)" placeholder="https://classroom.google.com">
         </div>
       </div>
     </div>`;
-  createWindow({title:"Settings",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',app:"settings",width:500,height:420,content});
+  const wid=createWindow({title:"Settings",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',app:"settings",width:500,height:480,content});
+  // Bind the panic key input after the window renders
+  const pkInput=document.getElementById("panic-key-cfg");
+  if(pkInput)bindPanicKeyInput(pkInput);
 }
 
 // ═══════════════════════════════════════
