@@ -414,43 +414,30 @@ let proxyPromise=null;
 const pendingLoads=[];
 async function initProxy(){
   try{
-    // Unregister any stale or scramjet SWs
+    if(!("serviceWorker" in navigator)){console.error("Proxy: SW not supported");return}
+    // Clean stale SWs
     const existing=await navigator.serviceWorker.getRegistrations();
     for(const r of existing){
-      if(r.scope.includes("/scramjet/")){
-        await r.unregister().catch(()=>{});
-      }
-      if(r.scope.includes("/service/")&&r.active){
-        await r.update().catch(()=>{});
-      }
+      if(r.scope.includes("/scramjet/"))await r.unregister().catch(()=>{});
     }
+    // Register UV service worker
     const reg=await navigator.serviceWorker.register("/uv/sw.js",{scope:"/service/",updateViaCache:"none"});
-    if(reg.installing){
-      await new Promise(resolve=>{
-        reg.installing.addEventListener("statechange",function(){
-          if(this.state==="activated")resolve();
-        });
-      });
-    } else if(reg.waiting){
-      await new Promise(resolve=>{
-        reg.waiting.addEventListener("statechange",function(){
-          if(this.state==="activated")resolve();
-        });
-      });
+    const sw=reg.installing||reg.waiting||reg.active;
+    if(sw&&sw.state!=="activated"){
+      await new Promise(r=>{sw.addEventListener("statechange",function(){if(this.state==="activated")r()});setTimeout(r,5000)});
     }
     if(!navigator.serviceWorker.controller){
-      await new Promise(resolve=>{
-        navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true});
-        setTimeout(resolve,3000);
-      });
+      await new Promise(r=>{navigator.serviceWorker.addEventListener("controllerchange",r,{once:true});setTimeout(r,3000)});
     }
+    // Set up Epoxy transport via BareMux
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
     await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp:WISP_URL}]);
     proxyReady=true;
+    console.log("Proxy ready (UV + Epoxy transport)");
     pendingLoads.forEach(fn=>fn());
     pendingLoads.length=0;
-  }catch(e){console.error("Proxy init:",e)}
+  }catch(e){console.error("Proxy init failed:",e)}
 }
 function waitForProxy(){return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
 const xorEncode=s=>encodeURIComponent(s.toString().split("").map((c,i)=>i%2?String.fromCharCode(c.charCodeAt(0)^2):c).join(""));

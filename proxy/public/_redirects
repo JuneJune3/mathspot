@@ -1,0 +1,3 @@
+# Do NOT serve index.html as SPA fallback for /service/* paths
+# Those are handled by the UV service worker
+/service/* /404.html 404
