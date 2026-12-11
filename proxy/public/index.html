@@ -7,7 +7,6 @@
 <meta name="description" content="The place where all math lives is mathspot">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist/scramjet.bundle.js"></script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -385,20 +384,20 @@ let desktopShortcuts=JSON.parse(localStorage.getItem("mathspot_shortcuts")||"[]"
 const WISP_URL=window.__WISP_URL__||"wss://wisp-relay-production-193a5569.up.railway.app/";
 let proxyReady=false;
 let proxyPromise=null;
-let scramjetCtrl=null;
 const pendingLoads=[];
-const SCRAMJET_CDN="https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@1.1.0/dist";
 async function initProxy(){
   try{
-    // Unregister old UV service workers
+    // Unregister any stale or scramjet SWs
     const existing=await navigator.serviceWorker.getRegistrations();
     for(const r of existing){
-      if(r.scope.includes("/service/")){
+      if(r.scope.includes("/scramjet/")){
         await r.unregister().catch(()=>{});
       }
+      if(r.scope.includes("/service/")&&r.active){
+        await r.update().catch(()=>{});
+      }
     }
-    // Register Scramjet SW
-    const reg=await navigator.serviceWorker.register("/scramjet/sw.js",{scope:"/scramjet/",updateViaCache:"none"});
+    const reg=await navigator.serviceWorker.register("/uv/sw.js",{scope:"/service/",updateViaCache:"none"});
     if(reg.installing){
       await new Promise(resolve=>{
         reg.installing.addEventListener("statechange",function(){
@@ -418,40 +417,19 @@ async function initProxy(){
         setTimeout(resolve,3000);
       });
     }
-    // Set up BareMux transport (same as before)
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
     await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp:WISP_URL}]);
-    // Initialize Scramjet controller
-    const{ScramjetController}=$scramjetLoadController();
-    scramjetCtrl=new ScramjetController({
-      prefix:"/scramjet/",
-      files:{
-        wasm:SCRAMJET_CDN+"/scramjet.wasm.wasm",
-        all:SCRAMJET_CDN+"/scramjet.all.js",
-        sync:SCRAMJET_CDN+"/scramjet.sync.js",
-      },
-      flags:{
-        rewriterLogs:false,
-        captureErrors:true,
-        strictRewrites:true,
-      },
-      codec:{
-        encode:url=>btoa(url),
-        decode:url=>atob(url),
-      }
-    });
-    await scramjetCtrl.init();
     proxyReady=true;
     pendingLoads.forEach(fn=>fn());
     pendingLoads.length=0;
   }catch(e){console.error("Proxy init:",e)}
 }
 function waitForProxy(){return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
+const xorEncode=s=>encodeURIComponent(s.toString().split("").map((c,i)=>i%2?String.fromCharCode(c.charCodeAt(0)^2):c).join(""));
 function proxyUrl(url){
   if(!/^https?:\/\//i.test(url))url="https://"+url;
-  if(scramjetCtrl)return scramjetCtrl.encodeUrl(url);
-  return"/scramjet/"+btoa(url);
+  return"/service/"+xorEncode(url);
 }
 function searchUrl(q){
   const eng=ENGINES.find(e=>e.name===selectedEngine)||ENGINES[0];
@@ -784,7 +762,7 @@ function openBrowser(url){
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         </button>
       </div>
-      ${url&&proxyReady?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`:url?'<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Loading proxy engine...</div></div>':renderNewTab()}
+      ${url&&proxyReady?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`:url?'<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>':renderNewTab()}
     </div>`;
   const wid=createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1000,height:600,content});
   if(url&&!proxyReady)waitForProxy().then(()=>loadInBrowser(wid,url));
