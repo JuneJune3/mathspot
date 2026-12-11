@@ -26,8 +26,8 @@
   --success:#22c55e;
   --glass:rgba(18,18,28,0.72);
   --glass-border:rgba(255,255,255,0.09);
-  --radius:16px;
-  --win-radius:16px;
+  --radius:12px;
+  --win-radius:8px;
 }
 html,body{height:100%;overflow:hidden;user-select:none}
 body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:'cv02','cv03','cv04','cv11'}
@@ -65,38 +65,46 @@ a{color:inherit;text-decoration:none}
 
 /* ═══ DESKTOP ICONS (left column) ═══ */
 .desktop-icons{position:absolute;top:20px;left:16px;bottom:72px;display:flex;flex-direction:column;gap:2px;z-index:2;padding:4px}
-.desk-icon{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:8px 4px;border-radius:12px;cursor:pointer;transition:all .2s ease}
-.desk-icon:hover{background:rgba(255,255,255,0.06);backdrop-filter:blur(8px)}
-.desk-icon:active{background:rgba(255,255,255,0.1);transform:scale(0.96)}
-.desk-icon .icon-img{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.05);transition:transform .2s}
-.desk-icon:hover .icon-img{transform:scale(1.05)}
+.desk-icon{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:8px 4px;border-radius:6px;cursor:pointer;transition:all .15s ease}
+.desk-icon:hover{background:rgba(255,255,255,0.06)}
+.desk-icon:active{background:rgba(255,255,255,0.1);transform:scale(0.97)}
+.desk-icon .icon-img{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;overflow:hidden;font-size:20px;transition:transform .15s}
+.desk-icon:hover .icon-img{transform:scale(1.04)}
 .desk-icon .icon-img img{width:28px;height:28px;object-fit:contain;border-radius:6px}
 .desk-icon .icon-label{font-size:10px;text-align:center;line-height:1.2;color:rgba(255,255,255,0.75);text-shadow:0 1px 6px rgba(0,0,0,.9);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
 
 /* ═══ TASKBAR / DOCK (Win12 floating) ═══ */
-.taskbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);height:54px;display:flex;align-items:center;justify-content:center;z-index:1000}
-.dock{display:flex;align-items:center;gap:3px;height:50px;padding:5px 16px;background:rgba(20,20,32,0.65);backdrop-filter:blur(40px) saturate(1.6);border:1px solid rgba(255,255,255,0.08);border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,0.04) inset}
-.dock-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;cursor:pointer;transition:all .2s cubic-bezier(.2,.8,.2,1);font-size:18px;position:relative;overflow:hidden}
-.dock-icon img,.start-item .si-icon img{width:22px;height:22px;border-radius:5px;object-fit:contain}
-.dock-icon:hover{background:rgba(255,255,255,0.09);transform:scale(1.12) translateY(-3px)}
-.dock-icon:active{transform:scale(0.95)}
-.dock-icon.active::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--accent)}
-.dock-sep{width:1px;height:22px;background:rgba(255,255,255,0.08);margin:0 6px}
-.dock-tray{display:flex;align-items:center;gap:8px;margin-left:8px;font-size:11px;color:var(--muted);font-weight:500}
+.taskbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);height:52px;display:flex;align-items:center;justify-content:center;z-index:1000}
+.dock{display:flex;align-items:center;gap:2px;height:48px;padding:4px 12px;background:rgba(20,20,32,0.72);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,0.03) inset}
+.dock-icon{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;cursor:pointer;transition:all .15s cubic-bezier(.2,.8,.2,1);font-size:18px;position:relative;overflow:hidden}
+.dock-icon img,.start-item .si-icon img{width:22px;height:22px;border-radius:4px;object-fit:contain}
+.dock-icon:hover{background:rgba(255,255,255,0.08)}
+.dock-icon:active{transform:scale(0.94)}
+.dock-icon.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:var(--accent)}
+.dock-sep{width:1px;height:20px;background:rgba(255,255,255,0.06);margin:0 4px}
+.dock-tray{display:flex;align-items:center;gap:4px;margin-left:4px;font-size:11px;color:var(--muted);font-weight:400;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}
+.dock-tray:hover{background:rgba(255,255,255,0.06)}
+.tray-icons{display:flex;align-items:center;gap:6px;margin-right:8px;color:rgba(255,255,255,0.45)}
+.tray-icons svg{width:14px;height:14px}
+.tray-date{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:11px;color:rgba(255,255,255,0.55)}
 
 /* ═══ WINDOWS (Win12 mica style) ═══ */
 .window{position:absolute;background:rgba(22,22,34,0.78);backdrop-filter:blur(40px) saturate(1.5);border:1px solid rgba(255,255,255,0.07);border-radius:var(--win-radius);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,0.04) inset;min-width:400px;min-height:300px;z-index:100;transition:box-shadow .2s,border-color .2s}
 .window.focused{box-shadow:0 16px 56px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.06) inset;border-color:rgba(255,255,255,0.1);z-index:200}
 .window.maximized{top:0!important;left:0!important;width:100vw!important;height:calc(100vh - 68px)!important;border-radius:0;border:none}
-.win-titlebar{height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;cursor:grab;flex-shrink:0;background:rgba(0,0,0,0.15);border-bottom:1px solid rgba(255,255,255,0.05)}
+.win-titlebar{height:36px;display:flex;align-items:center;gap:8px;padding:0 14px;cursor:grab;flex-shrink:0;background:rgba(0,0,0,0.12);border-bottom:1px solid rgba(255,255,255,0.04)}
 .win-titlebar:active{cursor:grabbing}
-.win-title{font-size:12px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,0.7);letter-spacing:0.2px}
-.win-controls{display:flex;gap:7px}
-.win-ctrl{width:13px;height:13px;border-radius:50%;border:none;cursor:pointer;transition:all .2s;opacity:.6}
-.win-ctrl:hover{opacity:1;transform:scale(1.15)}
-.win-ctrl.minimize{background:#facc15}
-.win-ctrl.maximize{background:#4ade80}
-.win-ctrl.close{background:#f87171}
+.win-title{font-size:12px;font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,0.6);letter-spacing:0.1px}
+.win-controls{display:flex;gap:0;margin-right:-14px}
+.win-ctrl{width:46px;height:32px;border-radius:0;border:none;cursor:pointer;transition:all .15s;display:grid;place-items:center;background:transparent;color:rgba(255,255,255,0.65)}
+.win-ctrl:hover{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.9)}
+.win-ctrl.minimize::before{content:'';display:block;width:10px;height:1px;background:currentColor}
+.win-ctrl.maximize::before{content:'';display:block;width:10px;height:10px;border:1px solid currentColor;border-radius:1px}
+.win-ctrl.close{border-radius:0 var(--win-radius) 0 0}
+.win-ctrl.close:hover{background:#c42b1c;color:#fff}
+.win-ctrl.close::before,.win-ctrl.close::after{content:'';position:absolute;width:12px;height:1px;background:currentColor}
+.win-ctrl.close::before{transform:rotate(45deg)}
+.win-ctrl.close::after{transform:rotate(-45deg)}
 .win-body{flex:1;overflow:auto;position:relative}
 
 /* ═══ BROWSER WINDOW ═══ */
@@ -125,22 +133,34 @@ a{color:inherit;text-decoration:none}
 .bm-item .bm-label{font-size:10px;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72px;font-weight:400}
 
 /* ═══ START MENU (Win12 centered) ═══ */
-.start-menu{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);width:400px;max-height:480px;background:rgba(22,22,34,0.82);backdrop-filter:blur(40px) saturate(1.5);border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;z-index:2000;box-shadow:0 16px 56px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,0.04) inset;display:none}
-.start-menu.open{display:flex;flex-direction:column}
-.start-header{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.05)}
-.start-header h2{font-size:17px;font-weight:600;margin-bottom:3px;letter-spacing:-0.3px}
-.start-header p{font-size:11px;color:var(--muted);font-weight:400}
-.start-grid{padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;overflow-y:auto;flex:1}
-.start-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;border-radius:14px;cursor:pointer;transition:all .2s ease;text-align:center}
+.start-menu{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);width:420px;max-height:520px;background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;z-index:2000;box-shadow:0 16px 56px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.03) inset;display:none}
+.start-menu.open{display:flex;flex-direction:column;animation:startSlideUp .2s cubic-bezier(.16,1,.3,1)}
+@keyframes startSlideUp{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.start-search{padding:16px 20px 12px}
+.start-search input{width:100%;height:36px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0 14px 0 36px;font-size:12.5px;color:var(--fg);outline:none;transition:border-color .2s}
+.start-search input:focus{border-color:var(--accent);background:rgba(255,255,255,0.07)}
+.start-search-icon{position:absolute;left:32px;top:26px;color:rgba(255,255,255,0.3);pointer-events:none}
+.start-section-label{padding:0 20px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:0.3px;margin-bottom:4px}
+.start-grid{padding:4px 12px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;overflow-y:auto;flex:1}
+.start-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:8px;cursor:pointer;transition:all .15s ease;text-align:center}
 .start-item:hover{background:rgba(255,255,255,0.06)}
 .start-item:active{transform:scale(0.96)}
-.start-item .si-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.05)}
-.start-item .si-label{font-size:11px;font-weight:450;line-height:1.3;color:rgba(255,255,255,0.8)}
+.start-item .si-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,0.03)}
+.start-item .si-label{font-size:10.5px;font-weight:450;line-height:1.3;color:rgba(255,255,255,0.75)}
+.start-recommended{padding:0 12px 12px}
+.start-recommended-label{padding:4px 8px 8px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:0.3px;border-top:1px solid rgba(255,255,255,0.05);padding-top:12px;margin-top:4px}
+.rec-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;cursor:pointer;transition:background .15s}
+.rec-item:hover{background:rgba(255,255,255,0.06)}
+.rec-item .rec-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,0.04);font-size:14px}
+.rec-item .rec-info{flex:1}
+.rec-item .rec-name{font-size:12px;font-weight:450;color:rgba(255,255,255,0.8)}
+.rec-item .rec-desc{font-size:10px;color:rgba(255,255,255,0.35)}
 
 /* ═══ CONTEXT MENU ═══ */
-.ctx-menu{position:absolute;min-width:200px;background:rgba(24,24,38,0.85);backdrop-filter:blur(40px) saturate(1.5);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:5px;z-index:3000;box-shadow:0 12px 40px rgba(0,0,0,.45);display:none}
-.ctx-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:all .15s}
-.ctx-item:hover{background:rgba(255,255,255,0.07)}
+.ctx-menu{position:absolute;min-width:200px;background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:4px;z-index:3000;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;animation:ctxFadeIn .12s ease}
+@keyframes ctxFadeIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+.ctx-item{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:4px;font-size:12.5px;cursor:pointer;transition:all .1s}
+.ctx-item:hover{background:rgba(255,255,255,0.06)}
 .ctx-sep{height:1px;background:rgba(255,255,255,0.05);margin:4px 8px}
 
 /* ═══ GAMES WINDOW ═══ */
@@ -180,7 +200,7 @@ a{color:inherit;text-decoration:none}
 
 /* ═══ ADD SHORTCUT DIALOG ═══ */
 .dialog-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:4000;backdrop-filter:blur(4px)}
-.dialog{background:var(--glass);backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;width:380px;box-shadow:0 16px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,0.04)}
+.dialog{background:rgba(28,28,40,0.9);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;width:380px;box-shadow:0 16px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,0.03)}
 .dialog h3{font-size:15px;font-weight:500;margin-bottom:18px}
 .dialog input{width:100%;height:40px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:0 14px;font-size:13px;margin-bottom:10px;outline:none;color:var(--fg);transition:border-color .2s}
 .dialog input:focus{border-color:var(--accent)}
@@ -222,8 +242,15 @@ a{color:inherit;text-decoration:none}
       <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
       <div class="dock-icon" onclick="openSettings()" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="dock-sep"></div>
-      <div class="dock-tray">
-        <span id="tb-clock" style="font-size:12px;color:var(--muted)"></span>
+      <div class="dock-tray" id="dock-tray">
+        <div class="tray-icons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="6" width="18" height="12" rx="2"/><line x1="23" y1="13" x2="23" y2="11"/></svg>
+        </div>
+        <div class="tray-date">
+          <span id="tb-clock" style="font-weight:500"></span>
+          <span id="tb-date" style="font-size:10px"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -473,6 +500,8 @@ function updateClock(){
   document.getElementById("clock-time").textContent=h12+":"+String(m).padStart(2,"0")+" "+ampm;
   document.getElementById("clock-date").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
   document.getElementById("tb-clock").textContent=h12+":"+String(m).padStart(2,"0")+" "+ampm;
+  const tbDate=document.getElementById("tb-date");
+  if(tbDate)tbDate.textContent=now.toLocaleDateString([],{month:"short",day:"numeric"});
 }
 setInterval(updateClock,10000);updateClock();
 
@@ -592,17 +621,40 @@ function toggleStart(){
   if(startOpen){
     el.className="start-menu open";
     el.innerHTML=`
-      <div class="start-header"><h2>MathSpot</h2><p>${sbUser?"Signed in as "+sbUser.email:"Not signed in"}</p></div>
+      <div class="start-search" style="position:relative">
+        <svg class="start-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search apps, settings, files..." onclick="event.stopPropagation()">
+      </div>
+      <div class="start-section-label">Pinned</div>
       <div class="start-grid">
         <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
         <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
         <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
         <div class="start-item" onclick="toggleStart();openAnime()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=crunchyroll.com"></div><div class="si-label">Anime</div></div>
         <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
-        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
-        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
-        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
-        <div class="start-item" onclick="toggleStart();showAddShortcut()"><div class="si-icon" style="font-size:20px">➕</div><div class="si-label">Add Shortcut</div></div>
+        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
+        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
+        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
+      </div>
+      <div class="start-recommended">
+        <div class="start-recommended-label">Recommended</div>
+        <div class="rec-item" onclick="toggleStart();showAddShortcut()">
+          <div class="rec-icon" style="font-size:16px">➕</div>
+          <div class="rec-info"><div class="rec-name">Add Shortcut</div><div class="rec-desc">Pin a website to desktop</div></div>
+        </div>
+        <div class="rec-item" onclick="toggleStart();openBrowser('google.com')">
+          <div class="rec-icon"><img src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"></div>
+          <div class="rec-info"><div class="rec-name">Google Search</div><div class="rec-desc">Search the web</div></div>
+        </div>
+      </div>
+      <div style="padding:8px 12px;border-top:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'" onclick="toggleStart();openAccount()">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          <span style="font-size:12px;color:rgba(255,255,255,0.7)">${sbUser?sbUser.email.split("@")[0]:"User"}</span>
+        </div>
+        <div style="padding:6px;border-radius:6px;cursor:pointer;transition:background .15s;color:rgba(255,255,255,0.4)" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        </div>
       </div>`;
   } else {
     el.className="start-menu";
