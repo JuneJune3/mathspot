@@ -1,2 +1,5 @@
+/scramjet/sw.js
+  Service-Worker-Allowed: /
+
 /uv/sw.js
   Service-Worker-Allowed: /
