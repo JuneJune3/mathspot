@@ -409,10 +409,40 @@ let desktopShortcuts=JSON.parse(localStorage.getItem("mathspot_shortcuts")||"[]"
 // ═══════════════════════════════════════
 // PROXY
 // ═══════════════════════════════════════
-const WISP_URL=window.__WISP_URL__||"wss://wisp-relay-production-193a5569.up.railway.app/";
+const WISP_SERVERS=[
+  "wss://wisp-relay-production-193a5569.up.railway.app/",
+  "wss://wisp.mercurywork.shop/",
+  "wss://wisp.equinox.io/",
+];
+let activeWisp=localStorage.getItem("mathspot_wisp")||"";
 let proxyReady=false;
 let proxyPromise=null;
 const pendingLoads=[];
+
+function testWisp(url,timeout=4000){
+  return new Promise(resolve=>{
+    try{
+      const ws=new WebSocket(url);
+      const t=setTimeout(()=>{ws.close();resolve(false)},timeout);
+      ws.onopen=()=>{clearTimeout(t);ws.close();resolve(true)};
+      ws.onerror=()=>{clearTimeout(t);resolve(false)};
+    }catch(e){resolve(false)}
+  });
+}
+async function findWorkingWisp(){
+  // Try cached one first
+  if(activeWisp){
+    if(await testWisp(activeWisp))return activeWisp;
+  }
+  // Try all in parallel, pick first success
+  const results=await Promise.allSettled(WISP_SERVERS.map(async u=>{
+    const ok=await testWisp(u);
+    if(ok)return u;throw new Error("blocked");
+  }));
+  for(const r of results){if(r.status==="fulfilled")return r.value}
+  return null;
+}
+
 async function initProxy(){
   try{
     if(!("serviceWorker" in navigator)){console.error("Proxy: SW not supported");return}
@@ -430,10 +460,16 @@ async function initProxy(){
     if(!navigator.serviceWorker.controller){
       await new Promise(r=>{navigator.serviceWorker.addEventListener("controllerchange",r,{once:true});setTimeout(r,3000)});
     }
+    // Find a working wisp relay
+    const wisp=await findWorkingWisp();
+    if(!wisp){console.error("Proxy: all wisp relays blocked");return}
+    activeWisp=wisp;
+    localStorage.setItem("mathspot_wisp",wisp);
+    console.log("Using wisp relay:",wisp);
     // Set up Epoxy transport via BareMux
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
-    await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp:WISP_URL}]);
+    await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp}]);
     proxyReady=true;
     console.log("Proxy ready (UV + Epoxy transport)");
     pendingLoads.forEach(fn=>fn());
@@ -1077,6 +1113,22 @@ function openSettings(){
         </div>
         <div class="setting-row"><label>Panic URL</label>
           <input type="text" value="${panicUrl}" onchange="localStorage.setItem('mathspot_panic_url',this.value)" placeholder="https://classroom.google.com">
+        </div>
+      </div>
+      <div class="setting-section">
+        <h3>Connection</h3>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">If proxy won't connect, try a different relay server.</p>
+        <div class="setting-row"><label>Wisp Relay</label>
+          <select id="wisp-select" onchange="if(this.value==='custom'){document.getElementById('wisp-custom').style.display='block'}else{document.getElementById('wisp-custom').style.display='none';activeWisp=this.value;localStorage.setItem('mathspot_wisp',this.value)}">
+            ${WISP_SERVERS.map(u=>`<option value="${u}"${u===activeWisp?" selected":""}>${u.replace("wss://","").replace(/\/$/,"")}</option>`).join("")}
+            <option value="custom"${!WISP_SERVERS.includes(activeWisp)&&activeWisp?" selected":""}>Custom...</option>
+          </select>
+        </div>
+        <div class="setting-row" id="wisp-custom" style="display:${!WISP_SERVERS.includes(activeWisp)&&activeWisp?"block":"none"}"><label>Custom URL</label>
+          <input type="text" value="${!WISP_SERVERS.includes(activeWisp)?activeWisp:""}" onchange="activeWisp=this.value;localStorage.setItem('mathspot_wisp',this.value)" placeholder="wss://your-relay.example.com/">
+        </div>
+        <div class="setting-row"><label></label>
+          <button onclick="this.textContent='Testing...';findWorkingWisp().then(w=>{if(w){activeWisp=w;localStorage.setItem('mathspot_wisp',w);this.textContent='✓ Connected: '+w.replace('wss://','').replace(/\\/$/,'')}else{this.textContent='✗ All relays blocked'};setTimeout(()=>this.textContent='Test Connection',3000)})" style="background:var(--accent);color:#fff;padding:6px 16px;border-radius:6px;font-size:12px;font-weight:500">Test Connection</button>
         </div>
       </div>
     </div>`;
