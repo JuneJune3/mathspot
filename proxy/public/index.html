@@ -210,6 +210,26 @@ a{color:inherit;text-decoration:none}
 .dialog-btns .dlg-cancel{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06)}
 .dialog-btns .dlg-ok{background:var(--accent);color:#fff}
 
+/* ═══ UPLOAD GAMES ═══ */
+.upload-games-form{max-width:440px;margin:0 auto;padding:24px}
+.upload-games-form h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.upload-games-form p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.upload-games-form label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+.upload-games-form input,.upload-games-form select{width:100%;height:38px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0 14px;font-size:13px;color:var(--fg);outline:none;margin-bottom:12px;transition:border-color .2s}
+.upload-games-form input:focus,.upload-games-form select:focus{border-color:var(--accent)}
+.upload-games-form button.submit-game{width:100%;height:40px;background:var(--accent);color:#fff;border-radius:10px;font-size:14px;font-weight:600;margin-top:4px;transition:all .15s}
+.upload-games-form button.submit-game:hover{opacity:.9}
+.upload-games-form button.submit-game:active{transform:scale(0.98)}
+.user-game-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:10px;margin-bottom:6px}
+.user-game-item .ug-info{display:flex;align-items:center;gap:10px}
+.user-game-item .ug-name{font-size:13px;font-weight:550}
+.user-game-item .ug-cat{font-size:11px;color:var(--muted)}
+.user-game-item .ug-remove{padding:4px 10px;border-radius:6px;font-size:11px;color:var(--danger);background:rgba(239,68,68,0.1);cursor:pointer;transition:background .15s}
+.user-game-item .ug-remove:hover{background:rgba(239,68,68,0.2)}
+.upload-tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.upload-tab{padding:10px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.upload-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
 /* scrollbar */
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:999px}
@@ -413,6 +433,8 @@ const WISP_SERVERS=[
   "wss://wisp-relay-production-193a5569.up.railway.app/",
   "wss://wisp.mercurywork.shop/",
   "wss://wisp.equinox.io/",
+  "wss://wisp.moonlight.lol/",
+  "wss://wisp.nebula.services/",
 ];
 let activeWisp=localStorage.getItem("mathspot_wisp")||"";
 let proxyReady=false;
@@ -443,6 +465,7 @@ async function findWorkingWisp(){
   return null;
 }
 
+let proxyRetries=0;
 async function initProxy(){
   try{
     if(!("serviceWorker" in navigator)){console.error("Proxy: SW not supported");return}
@@ -462,7 +485,11 @@ async function initProxy(){
     }
     // Find a working wisp relay
     const wisp=await findWorkingWisp();
-    if(!wisp){console.error("Proxy: all wisp relays blocked");return}
+    if(!wisp){
+      console.error("Proxy: all wisp relays blocked");
+      if(proxyRetries<2){proxyRetries++;console.log("Retrying proxy init in 3s...");setTimeout(initProxy,3000)}
+      return;
+    }
     activeWisp=wisp;
     localStorage.setItem("mathspot_wisp",wisp);
     console.log("Using wisp relay:",wisp);
@@ -471,10 +498,14 @@ async function initProxy(){
     const conn=new BareMuxConnection("/baremux/worker.js");
     await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp}]);
     proxyReady=true;
+    proxyRetries=0;
     console.log("Proxy ready (UV + Epoxy transport)");
     pendingLoads.forEach(fn=>fn());
     pendingLoads.length=0;
-  }catch(e){console.error("Proxy init failed:",e)}
+  }catch(e){
+    console.error("Proxy init failed:",e);
+    if(proxyRetries<2){proxyRetries++;console.log("Retrying proxy init in 3s...");setTimeout(initProxy,3000)}
+  }
 }
 function waitForProxy(){return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
 const xorEncode=s=>encodeURIComponent(s.toString().split("").map((c,i)=>i%2?String.fromCharCode(c.charCodeAt(0)^2):c).join(""));
@@ -751,6 +782,7 @@ const DEFAULT_ICONS=[
   {name:"ChatGPT",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
   {name:"Settings",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',action:"openSettings()"},
   {name:"Account",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',action:"openAccount()"},
+  {name:"Upload Games",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',action:"openUploadGames()"},
   {name:"Links",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',action:"openLinks()"},
 ];
 
@@ -932,18 +964,21 @@ function openGames(){
   renderGamesWindow();
 }
 function renderGamesWindow(){
-  const filtered=GAMES.filter(g=>gameFilter==="All"||g.cat===gameFilter);
+  const allGames=[...GAMES,...userGames.map(g=>({...g,isUser:true}))];
+  const allCats=["All",...[...new Set(allGames.map(g=>g.cat))]];
+  const filtered=allGames.filter(g=>gameFilter==="All"||g.cat===gameFilter);
   const content=`
     <div style="display:flex;flex-direction:column;height:100%">
       <div class="games-toolbar">
-        ${CATEGORIES.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="gameFilter='${c.replace(/'/g,"\\'")}';reRenderGames()">${c}</button>`).join("")}
+        ${allCats.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="gameFilter='${c.replace(/'/g,"\\'")}';reRenderGames()">${c}</button>`).join("")}
+        <button class="cat-pill" style="margin-left:auto;background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:#f59e0b" onclick="openUploadGames()">+ Add Game</button>
       </div>
       <div style="flex:1;overflow-y:auto">
         <div class="game-grid">
           ${filtered.map(g=>`
-          <div class="game-card" onclick="navigate('${g.url}')">
+          <div class="game-card" onclick="navigate('${g.url}')" ${g.isUser?'style="border-color:rgba(245,158,11,0.15)"':''}>
             <img src="https://www.google.com/s2/favicons?sz=64&domain=${g.url.split('/')[0]}" alt="" onerror="this.style.display='none'">
-            <div class="gname">${g.name}</div>
+            <div class="gname">${g.name}${g.isUser?' <span style="font-size:9px;color:#f59e0b;vertical-align:top">★</span>':''}</div>
             <div class="gcat">${g.cat}</div>
           </div>`).join("")}
         </div>
@@ -1002,33 +1037,83 @@ function generateLink(){
   out.innerHTML=`<a href="${link}" target="_blank">${link}</a>`;
 }
 
-function openUpload(){
-  const existing=Object.values(windows).find(w=>w.app==="upload");
+// ═══════════════════════════════════════
+// UPLOAD GAMES
+// ═══════════════════════════════════════
+let userGames=JSON.parse(localStorage.getItem("mathspot_user_games")||"[]");
+let uploadTab="add";
+const GAME_CATEGORIES=["Action","Racing","Multiplayer","Puzzle","Sports","IO","More"];
+
+function openUploadGames(){
+  const existing=Object.values(windows).find(w=>w.app==="uploadgames");
   if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
-  renderUploadWindow();
+  renderUploadGamesWindow();
 }
-let uploadedFiles=[];
-function renderUploadWindow(){
+function renderUploadGamesWindow(){
   const content=`
-    <div style="padding:24px">
-      <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">File Manager</h2>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:20px">Upload and manage your files</p>
-      <div style="border:2px dashed var(--border);border-radius:var(--radius);padding:40px;text-align:center;cursor:pointer;transition:border-color .15s" onclick="document.getElementById('file-input').click()" ondrop="handleDrop(event)" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondragleave="this.style.borderColor='var(--border)'">
-        <svg width="32" height="32" fill="none" stroke="var(--muted)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <p style="color:var(--muted);font-size:13px;margin-top:8px">Click or drag files here</p>
-        <input type="file" id="file-input" multiple style="display:none" onchange="handleFiles(this.files)">
+    <div class="upload-games-form">
+      <h2>Upload Games</h2>
+      <p>Add your own games by pasting their URL. They'll show up in the Games window.</p>
+      <div class="upload-tabs">
+        <div class="upload-tab${uploadTab==="add"?" active":""}" onclick="uploadTab='add';renderUploadGamesWindow()">Add Game</div>
+        <div class="upload-tab${uploadTab==="my"?" active":""}" onclick="uploadTab='my';renderUploadGamesWindow()">My Games (${userGames.length})</div>
       </div>
-      <div id="upload-list" style="margin-top:16px">
-        ${uploadedFiles.map((f,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">${f.name}</span><span style="font-size:12px;color:var(--muted)">${formatSize(f.size)}</span></div>`).join("")}
-      </div>
+      ${uploadTab==="add"?`
+        <div>
+          <label>GAME NAME</label>
+          <input id="ug-name" type="text" placeholder="e.g. Paper.io 2">
+          <label>GAME URL</label>
+          <input id="ug-url" type="text" placeholder="e.g. paper-io.com or poki.com/en/g/paper-io-2">
+          <label>CATEGORY</label>
+          <select id="ug-cat">
+            ${GAME_CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}
+          </select>
+          <div id="ug-error" style="font-size:12px;color:var(--danger);margin-bottom:8px;display:none"></div>
+          <button class="submit-game" onclick="submitUserGame()">Add to My Games</button>
+        </div>
+      `:`
+        <div>
+          ${userGames.length===0?'<p style="text-align:center;color:var(--muted);padding:30px 0">No games added yet. Switch to "Add Game" to get started!</p>':""}
+          ${userGames.map((g,i)=>`
+            <div class="user-game-item">
+              <div class="ug-info">
+                <img src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
+                <div>
+                  <div class="ug-name">${g.name}</div>
+                  <div class="ug-cat">${g.cat}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span class="ug-remove" onclick="navigate('${g.url.replace(/'/g,"\\'")}')">Play</span>
+                <span class="ug-remove" onclick="removeUserGame(${i})">Remove</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `}
     </div>`;
-  const existing=Object.values(windows).find(w=>w.app==="upload");
+  const existing=Object.values(windows).find(w=>w.app==="uploadgames");
   if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Files",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',app:"upload",width:500,height:450,content});
+  else createWindow({title:"Upload Games",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',app:"uploadgames",width:500,height:520,content});
 }
-function handleFiles(files){for(const f of files)uploadedFiles.push({name:f.name,size:f.size,file:f,url:URL.createObjectURL(f)});renderUploadWindow()}
-function handleDrop(e){e.preventDefault();handleFiles(e.dataTransfer.files)}
-function formatSize(b){if(b<1024)return b+" B";if(b<1048576)return(b/1024).toFixed(1)+" KB";return(b/1048576).toFixed(1)+" MB"}
+function submitUserGame(){
+  const name=document.getElementById("ug-name")?.value?.trim();
+  const urlRaw=document.getElementById("ug-url")?.value?.trim();
+  const cat=document.getElementById("ug-cat")?.value||"More";
+  const errEl=document.getElementById("ug-error");
+  if(!name||!urlRaw){if(errEl){errEl.textContent="Enter a name and URL";errEl.style.display="block"}return}
+  let url=urlRaw.replace(/^https?:\/\//,"");
+  if(userGames.some(g=>g.url===url)){if(errEl){errEl.textContent="This game is already added";errEl.style.display="block"}return}
+  userGames.push({name,url,cat,added:Date.now()});
+  localStorage.setItem("mathspot_user_games",JSON.stringify(userGames));
+  uploadTab="my";
+  renderUploadGamesWindow();
+}
+function removeUserGame(idx){
+  userGames.splice(idx,1);
+  localStorage.setItem("mathspot_user_games",JSON.stringify(userGames));
+  renderUploadGamesWindow();
+}
 
 function openAccount(){
   const existing=Object.values(windows).find(w=>w.app==="account");
@@ -1064,15 +1149,22 @@ function renderAccountWindow(){
   else createWindow({title:"Account",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',app:"account",width:420,height:480,content});
 }
 async function doAuth(mode){
-  const email=document.getElementById("auth-email")?.value||"";
+  const email=document.getElementById("auth-email")?.value?.trim()||"";
   const pass=document.getElementById("auth-pass")?.value||"";
   const errEl=document.getElementById("auth-error");
   if(!email||!pass){if(errEl){errEl.textContent="Enter email and password";errEl.style.display="block";errEl.style.color="var(--danger)"}return}
+  if(pass.length<6&&mode==="signup"){if(errEl){errEl.textContent="Password must be at least 6 characters";errEl.style.display="block";errEl.style.color="var(--danger)"}return}
+  // Disable buttons during auth
+  const btns=document.querySelectorAll(".auth-btn");
+  btns.forEach(b=>{b.disabled=true;b.style.opacity="0.5"});
   let err;
-  if(mode==="signup"){err=await sbSignUp(email,pass)}else{
-    const{error}=await sb.auth.signInWithPassword({email,password:pass});
-    err=error?error.message:null;
-  }
+  try{
+    if(mode==="signup"){err=await sbSignUp(email,pass)}else{
+      const{error}=await sb.auth.signInWithPassword({email,password:pass});
+      err=error?error.message:null;
+    }
+  }catch(e){err="Connection failed. Check your internet."}
+  btns.forEach(b=>{b.disabled=false;b.style.opacity="1"});
   if(err&&errEl){errEl.textContent=err;errEl.style.display="block";errEl.style.color="var(--danger)"}
   else if(!err&&mode==="signup"&&errEl){errEl.style.display="block";errEl.style.color="var(--success)";errEl.textContent="Check your email to confirm!"}
   else if(!err){renderAccountWindow()}
