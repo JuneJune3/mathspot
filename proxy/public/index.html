@@ -216,6 +216,8 @@ a{color:inherit;text-decoration:none}
 .upload-games-form p{font-size:13px;color:var(--muted);margin-bottom:20px}
 .upload-games-form label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
 .upload-games-form input,.upload-games-form select{width:100%;height:38px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0 14px;font-size:13px;color:var(--fg);outline:none;margin-bottom:12px;transition:border-color .2s}
+.upload-games-form input[type=file]{height:auto;padding:9px 12px;cursor:pointer}
+.upload-games-form input[type=file]::file-selector-button{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:5px 12px;margin-right:10px;font-size:12px;font-weight:550;cursor:pointer}
 .upload-games-form input:focus,.upload-games-form select:focus{border-color:var(--accent)}
 .upload-games-form button.submit-game{width:100%;height:40px;background:var(--accent);color:#fff;border-radius:10px;font-size:14px;font-weight:600;margin-top:4px;transition:all .15s}
 .upload-games-form button.submit-game:hover{opacity:.9}
@@ -461,7 +463,15 @@ const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let sbUser=null;
 sb.auth.getSession().then(({data})=>{sbUser=data.session?.user||null;updateAccountIcon()});
-sb.auth.onAuthStateChange((_,session)=>{sbUser=session?.user||null;updateAccountIcon()});
+sb.auth.onAuthStateChange((_,session)=>{sbUser=session?.user||null;updateAccountIcon();
+  communityGames=null;
+  if(Object.values(windows).find(w=>w.app==="games"))loadCommunityGames().then(renderGamesWindow);
+  if(Object.values(windows).find(w=>w.app==="uploadgames")){
+    if(sbUser)loadMyUploads().then(()=>renderUploadGamesWindow());
+    if(isAdmin())loadPendingReview().then(()=>renderUploadGamesWindow());
+    renderUploadGamesWindow();
+  }
+});
 function updateAccountIcon(){renderDesktopIcons()}
 
 // ═══════════════════════════════════════
@@ -1068,7 +1078,8 @@ function openGames(){
   renderGamesWindow();
 }
 function renderGamesWindow(){
-  const allGames=[...GAMES,...userGames.map(g=>({...g,isUser:true}))];
+  if(communityGames===null)loadCommunityGames().then(()=>{if(Object.values(windows).find(w=>w.app==="games"))renderGamesWindow()});
+  const allGames=[...GAMES,...userGames.map(g=>({...g,isUser:true})),...(communityGames||[])];
   const allCats=["All",...[...new Set(allGames.map(g=>g.cat))]];
   const filtered=allGames.filter(g=>gameFilter==="All"||g.cat===gameFilter);
   const content=`
@@ -1079,7 +1090,12 @@ function renderGamesWindow(){
       </div>
       <div style="flex:1;overflow-y:auto">
         <div class="game-grid">
-          ${filtered.map(g=>`
+          ${filtered.map(g=>g.isCommunity?`
+          <div class="game-card" onclick="playCommunityGame('${g.file_path}','${esc(g.name).replace(/'/g,"\\'")}')" style="border-color:rgba(96,165,250,0.25)">
+            <div style="width:44px;height:44px;border-radius:11px;background:rgba(96,165,250,0.12);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="10" r="1"/><circle cx="18" cy="13" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg></div>
+            <div class="gname">${esc(g.name)} <span style="font-size:9px;color:#60a5fa;vertical-align:top">●</span></div>
+            <div class="gcat">${esc(g.cat)}</div>
+          </div>`:`
           <div class="game-card" onclick="navigate('${g.url}')" ${g.isUser?'style="border-color:rgba(245,158,11,0.15)"':''}>
             <img src="https://www.google.com/s2/favicons?sz=64&domain=${g.url.split('/')[0]}" alt="" onerror="this.style.display='none'">
             <div class="gname">${g.name}${g.isUser?' <span style="font-size:9px;color:#f59e0b;vertical-align:top">★</span>':''}</div>
@@ -1253,77 +1269,168 @@ function searchMovies(){
 // UPLOAD GAMES
 // ═══════════════════════════════════════
 let userGames=JSON.parse(localStorage.getItem("mathspot_user_games")||"[]");
-let uploadTab="add";
+let uploadTab="file";
 const GAME_CATEGORIES=["Action","Racing","Multiplayer","Puzzle","Sports","IO","More"];
+const ADMIN_EMAIL="junejuneeditz@gmail.com";
+let myUploads=[];       // this user's own submissions
+let pendingReview=[];   // admin: all pending submissions
+let communityGames=null;// approved games shown in the Games window
+function isAdmin(){return !!(sbUser&&sbUser.email&&sbUser.email.toLowerCase()===ADMIN_EMAIL)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+async function loadCommunityGames(){
+  try{const{data}=await sb.from("game_submissions").select("id,name,category,file_path").eq("status","approved").order("created_at",{ascending:false});
+    communityGames=(data||[]).map(g=>({name:g.name,cat:g.category||"More",file_path:g.file_path,isCommunity:true}));}
+  catch(e){communityGames=[]}
+}
+async function loadMyUploads(){
+  if(!sbUser){myUploads=[];return}
+  const{data}=await sb.from("game_submissions").select("*").eq("submitter",sbUser.id).order("created_at",{ascending:false});
+  myUploads=data||[];
+}
+async function loadPendingReview(){
+  if(!isAdmin()){pendingReview=[];return}
+  const{data}=await sb.from("game_submissions").select("*").eq("status","pending").order("created_at",{ascending:true});
+  pendingReview=data||[];
+}
+async function signedGameUrl(path){
+  try{const{data,error}=await sb.storage.from("game-files").createSignedUrl(path,3600);return error?null:data.signedUrl}catch(e){return null}
+}
+function openGameFile(url,name){
+  const content=`<iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-pointer-lock" allow="fullscreen; autoplay; gamepad" style="width:100%;height:100%;border:none;background:#000"></iframe>`;
+  createWindow({title:esc(name)||"Game",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/></svg>',app:"gamefile-"+Date.now(),width:900,height:600,content});
+}
+async function playCommunityGame(path,name){
+  const url=await signedGameUrl(path);
+  if(!url){alert("Couldn't load this game. It may have been removed.");return}
+  openGameFile(url,name);
+}
 
 function openUploadGames(){
   const existing=Object.values(windows).find(w=>w.app==="uploadgames");
   if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
   renderUploadGamesWindow();
+  if(sbUser){loadMyUploads().then(()=>renderUploadGamesWindow())}
+  if(isAdmin()){loadPendingReview().then(()=>renderUploadGamesWindow())}
 }
+function uMsg(t,ok){const e=document.getElementById("u-msg");if(e){e.textContent=t;e.style.display="block";e.style.color=ok?"var(--success)":"var(--danger)"}}
+
 function renderUploadGamesWindow(){
-  const content=`
-    <div class="upload-games-form">
+  const admin=isAdmin();
+  const tabs=[["file","Submit a File"],["url","Paste a URL"],["mine","My Submissions"]];
+  if(admin)tabs.push(["review",`Review (${pendingReview.length})`]);
+  let body;
+  if(uploadTab==="url"){
+    body=`<label>GAME NAME</label><input id="ug-name" type="text" placeholder="e.g. Paper.io 2">
+      <label>GAME URL</label><input id="ug-url" type="text" placeholder="e.g. paper-io.com or poki.com/en/g/paper-io-2">
+      <label>CATEGORY</label><select id="ug-cat">${GAME_CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}</select>
+      <p style="font-size:11px;color:var(--muted);margin:2px 0 8px">URL games are saved on this device only \u2014 instant, no review.</p>
+      <div id="u-msg" style="font-size:12px;margin-bottom:8px;display:none"></div>
+      <button class="submit-game" onclick="submitUserGame()">Add to My Games</button>
+      <div style="margin-top:16px">${userGames.length?userGames.map((g,i)=>`
+        <div class="user-game-item"><div class="ug-info">
+          <img src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
+          <div><div class="ug-name">${esc(g.name)}</div><div class="ug-cat">${esc(g.cat)}</div></div></div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="ug-remove" onclick="navigate('${g.url.replace(/'/g,"\\'")}')">Play</span>
+            <span class="ug-remove" onclick="removeUserGame(${i})">Remove</span></div></div>`).join(""):'<p style="text-align:center;color:var(--muted);padding:20px 0;font-size:12px">No URL games on this device yet.</p>'}</div>`;
+  } else if(uploadTab==="file"){
+    body=`<p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Upload a single <b>.html</b> game file. It's reviewed by an admin before everyone can see it in the Games window.</p>
+      ${sbUser?`
+        <label>GAME NAME</label><input id="gf-name" type="text" placeholder="e.g. My Cool Platformer">
+        <label>CATEGORY</label><select id="gf-cat">${GAME_CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}</select>
+        <label>GAME FILE (.html, max 5 MB)</label><input id="gf-file" type="file" accept=".html,text/html" style="padding-top:7px">
+        <div id="u-msg" style="font-size:12px;margin-bottom:8px;display:none"></div>
+        <button class="submit-game" id="gf-btn" onclick="submitGameFile()">Submit for Review</button>`
+      :`<div style="text-align:center;padding:24px 0">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Sign in to submit a game for review.</p>
+          <button class="submit-game" style="max-width:200px;margin:0 auto" onclick="openAccount()">Open Account</button>
+        </div>`}`;
+  } else if(uploadTab==="mine"){
+    body=!sbUser?'<p style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px">Sign in to see your submissions.</p>'
+      :(myUploads.length?myUploads.map(s=>{
+        const color=s.status==="approved"?"#4ade80":s.status==="rejected"?"#f87171":"#fbbf24";
+        return `<div class="user-game-item"><div class="ug-info"><div>
+          <div class="ug-name">${esc(s.name)}</div>
+          <div class="ug-cat">${esc(s.category)} \u00b7 <span style="color:${color};text-transform:capitalize">${s.status}</span>${s.status==="rejected"&&s.review_note?' \u2014 '+esc(s.review_note):""}</div>
+        </div></div><div style="display:flex;gap:6px;align-items:center">
+          ${s.status==="pending"?`<span class="ug-remove" onclick="withdrawSubmission('${s.id}','${s.file_path}')">Withdraw</span>`:""}
+        </div></div>`;}).join(""):'<p style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px">You haven\u2019t submitted any game files yet.</p>');
+  } else if(uploadTab==="review"){
+    body=!admin?"":(pendingReview.length?pendingReview.map(s=>`
+      <div class="user-game-item" style="align-items:flex-start"><div class="ug-info"><div>
+        <div class="ug-name">${esc(s.name)}</div>
+        <div class="ug-cat">${esc(s.category)} \u00b7 from ${esc(s.submitter_email||"unknown")}</div>
+      </div></div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+        <span class="ug-remove" style="color:#60a5fa;background:rgba(96,165,250,0.1)" onclick="previewSubmission('${s.file_path}','${esc(s.name).replace(/'/g,"\\'")}')">Preview</span>
+        <span class="ug-remove" style="color:#4ade80;background:rgba(34,197,94,0.1)" onclick="reviewSubmission('${s.id}','approved')">Approve</span>
+        <span class="ug-remove" onclick="reviewSubmission('${s.id}','rejected')">Reject</span>
+      </div></div>`).join(""):'<p style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px">No games waiting for review. \uD83C\uDF89</p>');
+  }
+  const content=`<div class="upload-games-form">
       <h2>Upload Games</h2>
-      <p>Add your own games by pasting their URL. They'll show up in the Games window.</p>
       <div class="upload-tabs">
-        <div class="upload-tab${uploadTab==="add"?" active":""}" onclick="uploadTab='add';renderUploadGamesWindow()">Add Game</div>
-        <div class="upload-tab${uploadTab==="my"?" active":""}" onclick="uploadTab='my';renderUploadGamesWindow()">My Games (${userGames.length})</div>
+        ${tabs.map(([k,t])=>`<div class="upload-tab${uploadTab===k?" active":""}" onclick="uploadTab='${k}';renderUploadGamesWindow()">${t}</div>`).join("")}
       </div>
-      ${uploadTab==="add"?`
-        <div>
-          <label>GAME NAME</label>
-          <input id="ug-name" type="text" placeholder="e.g. Paper.io 2">
-          <label>GAME URL</label>
-          <input id="ug-url" type="text" placeholder="e.g. paper-io.com or poki.com/en/g/paper-io-2">
-          <label>CATEGORY</label>
-          <select id="ug-cat">
-            ${GAME_CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}
-          </select>
-          <div id="ug-error" style="font-size:12px;color:var(--danger);margin-bottom:8px;display:none"></div>
-          <button class="submit-game" onclick="submitUserGame()">Add to My Games</button>
-        </div>
-      `:`
-        <div>
-          ${userGames.length===0?'<p style="text-align:center;color:var(--muted);padding:30px 0">No games added yet. Switch to "Add Game" to get started!</p>':""}
-          ${userGames.map((g,i)=>`
-            <div class="user-game-item">
-              <div class="ug-info">
-                <img src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
-                <div>
-                  <div class="ug-name">${g.name}</div>
-                  <div class="ug-cat">${g.cat}</div>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center">
-                <span class="ug-remove" onclick="navigate('${g.url.replace(/'/g,"\\'")}')">Play</span>
-                <span class="ug-remove" onclick="removeUserGame(${i})">Remove</span>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `}
+      ${body}
     </div>`;
   const existing=Object.values(windows).find(w=>w.app==="uploadgames");
   if(existing){existing.content=content;document.getElementById(existing.id+"-body").innerHTML=content}
-  else createWindow({title:"Upload Games",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',app:"uploadgames",width:500,height:520,content});
+  else createWindow({title:"Upload Games",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',app:"uploadgames",width:540,height:560,content});
 }
 function submitUserGame(){
   const name=document.getElementById("ug-name")?.value?.trim();
   const urlRaw=document.getElementById("ug-url")?.value?.trim();
   const cat=document.getElementById("ug-cat")?.value||"More";
-  const errEl=document.getElementById("ug-error");
-  if(!name||!urlRaw){if(errEl){errEl.textContent="Enter a name and URL";errEl.style.display="block"}return}
+  if(!name||!urlRaw){uMsg("Enter a name and URL");return}
   let url=urlRaw.replace(/^https?:\/\//,"");
-  if(userGames.some(g=>g.url===url)){if(errEl){errEl.textContent="This game is already added";errEl.style.display="block"}return}
+  if(userGames.some(g=>g.url===url)){uMsg("This game is already added");return}
   userGames.push({name,url,cat,added:Date.now()});
   localStorage.setItem("mathspot_user_games",JSON.stringify(userGames));
-  uploadTab="my";
   renderUploadGamesWindow();
 }
 function removeUserGame(idx){
   userGames.splice(idx,1);
   localStorage.setItem("mathspot_user_games",JSON.stringify(userGames));
+  renderUploadGamesWindow();
+}
+async function submitGameFile(){
+  if(!sbUser){uMsg("Sign in first to submit a game.");return}
+  const name=document.getElementById("gf-name")?.value?.trim();
+  const cat=document.getElementById("gf-cat")?.value||"More";
+  const file=document.getElementById("gf-file")?.files?.[0];
+  if(!name){uMsg("Enter a game name");return}
+  if(!file){uMsg("Choose an .html file");return}
+  if(!/\.html?$/i.test(file.name)){uMsg("Only .html game files are allowed");return}
+  if(file.size>5*1024*1024){uMsg("File is too big (max 5 MB)");return}
+  const btn=document.getElementById("gf-btn");if(btn){btn.disabled=true;btn.style.opacity="0.5";btn.textContent="Uploading..."}
+  const path=`${sbUser.id}/${(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}.html`;
+  const up=await sb.storage.from("game-files").upload(path,file,{contentType:"text/html",upsert:false});
+  if(up.error){uMsg("Upload failed: "+up.error.message);if(btn){btn.disabled=false;btn.style.opacity="1";btn.textContent="Submit for Review"}return}
+  const ins=await sb.from("game_submissions").insert({name,category:cat,file_path:path});
+  if(ins.error){uMsg("Couldn't save submission: "+ins.error.message);await sb.storage.from("game-files").remove([path]);if(btn){btn.disabled=false;btn.style.opacity="1";btn.textContent="Submit for Review"}return}
+  await loadMyUploads();
+  uploadTab="mine";
+  renderUploadGamesWindow();
+}
+async function withdrawSubmission(id,path){
+  await sb.from("game_submissions").delete().eq("id",id);
+  if(path)await sb.storage.from("game-files").remove([path]);
+  await loadMyUploads();
+  renderUploadGamesWindow();
+}
+async function previewSubmission(path,name){
+  const url=await signedGameUrl(path);
+  if(!url){alert("Couldn't open this file.");return}
+  openGameFile(url,name);
+}
+async function reviewSubmission(id,decision){
+  const{error}=await sb.from("game_submissions").update({status:decision,reviewed_at:new Date().toISOString()}).eq("id",id);
+  if(error){alert("Review failed: "+error.message);return}
+  await loadPendingReview();
+  communityGames=null; // refresh Games window next open
+  if(Object.values(windows).find(w=>w.app==="games"))loadCommunityGames().then(renderGamesWindow);
   renderUploadGamesWindow();
 }
 
