@@ -519,7 +519,8 @@ async function findWorkingWisp(){
 let proxyRetries=0;
 async function initProxy(){
   try{
-    if(!("serviceWorker" in navigator)){console.error("Proxy: SW not supported");return}
+    proxyError=null;
+    if(!("serviceWorker" in navigator)){console.error("Proxy: SW not supported");showProxyError("sw");return}
     // Clean stale SWs
     const existing=await navigator.serviceWorker.getRegistrations();
     for(const r of existing){
@@ -539,6 +540,7 @@ async function initProxy(){
     if(!wisp){
       console.error("Proxy: all wisp relays blocked");
       if(proxyRetries<2){proxyRetries++;console.log("Retrying proxy init in 3s...");setTimeout(initProxy,3000)}
+      else showProxyError("relay");
       return;
     }
     activeWisp=wisp;
@@ -556,9 +558,30 @@ async function initProxy(){
   }catch(e){
     console.error("Proxy init failed:",e);
     if(proxyRetries<2){proxyRetries++;console.log("Retrying proxy init in 3s...");setTimeout(initProxy,3000)}
+    else showProxyError(/ServiceWorker/i.test(String(e))?"sw":"other");
   }
 }
-function waitForProxy(){return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
+// Shown instead of an endless "Connecting..." when the proxy can't start
+let proxyError=null;
+const PROXY_ERRORS={
+  sw:["This browser blocked the proxy's service worker.","Open mathspot in regular Chrome or Edge (not Incognito, not an in-app browser). Some school-managed browsers also block this."],
+  relay:["Couldn't reach any proxy relay server.","Your network may be blocking them. Try another Wi-Fi/hotspot, or pick a relay in Settings \u2192 Connection."],
+  other:["The proxy failed to start.","Try reloading the page (Ctrl+Shift+R)."],
+};
+function proxyErrorHTML(){
+  const [t,d]=PROXY_ERRORS[proxyError]||PROXY_ERRORS.other;
+  return `<div style="text-align:center;max-width:360px;padding:20px"><div style="font-size:15px;font-weight:600;color:var(--fg);margin-bottom:6px">${t}</div><div style="font-size:12.5px;line-height:1.5;margin-bottom:14px">${d}</div><button onclick="retryProxy()" style="background:var(--accent);color:#fff;padding:7px 18px;border-radius:8px;font-size:12.5px;font-weight:550">Try again</button></div>`;
+}
+function showProxyError(kind){
+  proxyError=kind;
+  document.querySelectorAll(".proxy-loading").forEach(el=>el.innerHTML=proxyErrorHTML());
+}
+function retryProxy(){
+  proxyRetries=0;
+  document.querySelectorAll(".proxy-loading").forEach(el=>el.innerHTML='<div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div>');
+  initProxy();
+}
+function waitForProxy(){if(proxyError)setTimeout(()=>showProxyError(proxyError),0);return proxyReady?Promise.resolve():new Promise(r=>pendingLoads.push(r))}
 const xorEncode=s=>encodeURIComponent(s.toString().split("").map((c,i)=>i%2?String.fromCharCode(c.charCodeAt(0)^2):c).join(""));
 function proxyUrl(url){
   if(!/^https?:\/\//i.test(url))url="https://"+url;
