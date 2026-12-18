@@ -1142,27 +1142,20 @@ const BLOCKERS=[
   {name:"Senso",domain:"senso.cloud",tier:"light"},
   {name:"Qustodio",domain:"qustodio.com",tier:"light"},
 ];
-const SCHOOL_SUBJECTS=["algebra-2","geometry","biology","chemistry","us-history","world-history","english-10","ap-lang","spanish-2","physics","earth-science","civics","statistics","pre-calc","health"];
-const SCHOOL_TYPES=["study-guide","review-sheet","class-notes","homework-help","lesson-plan","vocab-list","practice-quiz","reading-notes","lab-report","worksheet"];
 let blockerLinks=JSON.parse(localStorage.getItem("mathspot_blocker_links")||"{}");
 let linkPage=localStorage.getItem("mathspot_link_page")||"";
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const randStr=n=>{const c="abcdefghijklmnopqrstuvwxyz0123456789";let o="";const b=crypto.getRandomValues(new Uint8Array(n));for(const x of b)o+=c[x%36];return o};
 
-function buildBlockerLink(tier){
-  const origin=pick(SCHOOL_ORIGINS);
-  let path,params=new URLSearchParams();
-  if(tier==="light"){
-    // Looks like a normal class page
-    path=`${pick(SCHOOL_SUBJECTS)}-unit-${1+Math.floor(Math.random()*9)}-${pick(SCHOOL_TYPES)}`;
-    params.set("period",String(1+Math.floor(Math.random()*7)));
-  } else {
-    // Long and random so keyword/pattern blockers have nothing to match
-    path=[randStr(6),randStr(9),randStr(5),randStr(11),randStr(7)].join("-");
-    params.set("v",randStr(16));params.set("sid",randStr(24));params.set("t",Date.now().toString(36)+randStr(4));
-  }
-  if(linkPage)params.set("page",linkPage);
-  return `${origin}/${path}?${params}`;
+// Disguised path on THIS site, so the link opens the real working portal.
+function schoolEnding(){
+  const phrase=pick(ENDINGS);
+  const suffix=Math.floor(Math.random()*46655).toString(36).padStart(3,"0");
+  return `${phrase}-${suffix}`;
+}
+function buildBlockerLink(){
+  const link=new URL("/"+schoolEnding(),location.origin);
+  if(linkPage)link.searchParams.set("page",linkPage);
+  return link.toString();
 }
 async function shortenLink(url){
   try{
@@ -1175,7 +1168,7 @@ function saveBlockerLinks(){localStorage.setItem("mathspot_blocker_links",JSON.s
 
 async function generateBlockerLink(name){
   const b=BLOCKERS.find(x=>x.name===name);if(!b)return;
-  const long=buildBlockerLink(b.tier);
+  const long=buildBlockerLink();
   blockerLinks[name]={long,short:null,pending:b.tier==="hard"};
   renderLinksWindow();
   if(b.tier==="hard"){
@@ -1753,6 +1746,13 @@ function openSettings(){
 // INIT
 // ═══════════════════════════════════════
 initProxy();applyCloak();setupPanicKey();renderDesktopIcons();
+// Generated links can carry ?page= to auto-open an app
+(function(){
+  const p=new URLSearchParams(location.search).get("page");
+  if(!p)return;
+  const go={gaming:openGames,games:openGames,music:openMusic,chat:openAIChat,movies:openMovies};
+  if(go[p])setTimeout(go[p],300);
+})();
 </script>
 </body>
 </html>

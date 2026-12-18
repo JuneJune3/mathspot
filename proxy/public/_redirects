@@ -1,3 +1,5 @@
-# Do NOT serve index.html as SPA fallback for /service/* paths
-# Those are handled by the UV service worker
+# /service/* is handled by the UV service worker at runtime — never SPA-fallback it.
 /service/* /404.html 404
+# Disguised generated links (e.g. /class-notes-a1b) load the portal.
+# Real files (/uv/*, /baremux/*, /epoxy/*, index.html, etc.) still serve directly.
+/* /index.html 200
