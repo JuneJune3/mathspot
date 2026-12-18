@@ -118,7 +118,7 @@ a{color:inherit;text-decoration:none}
 .browser-bookmark-btn:hover{background:rgba(255,255,255,0.06);color:var(--accent)}
 
 /* Browser New Tab (bookmark grid) */
-.newtab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:28px}
+.newtab{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:28px;overflow:auto}
 .newtab h2{font-size:24px;font-weight:300;letter-spacing:-0.5px;color:rgba(255,255,255,0.85)}
 .newtab-search{width:100%;max-width:480px;height:44px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:0 20px;font-size:13px;color:var(--fg);outline:none;text-align:center;transition:all .2s}
 .newtab-search:focus{border-color:var(--accent);background:rgba(255,255,255,0.06)}
@@ -268,6 +268,49 @@ a{color:inherit;text-decoration:none}
 .lg-gen{background:var(--accent);color:#fff}
 .lg-copy{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08)}
 .lg-copy:disabled{opacity:.4;cursor:default}
+/* Link generator wizard */
+.lg-step{padding:22px 20px;animation:lgFade .22s ease}
+@keyframes lgFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lg-intro{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:42px 28px}
+.lg-rocket{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#f97316,#ea580c);display:grid;place-items:center;box-shadow:0 8px 28px rgba(249,115,22,.35)}
+.lg-intro h2{font-size:24px;font-weight:800;background:linear-gradient(90deg,#fb923c,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lg-intro p{font-size:13px;color:var(--muted);max-width:320px;line-height:1.5}
+.lg-cta{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:13px 30px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:14px;font-weight:650;box-shadow:0 8px 24px rgba(249,115,22,.3);transition:all .15s}
+.lg-cta:hover{filter:brightness(1.07)}.lg-cta:active{transform:scale(.97)}
+.lg-step h2{font-size:18px;font-weight:700}
+.lg-step>p{font-size:12px;color:var(--muted)}
+.lg-pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:330px;overflow-y:auto;padding:2px}
+.lg-pick{position:relative;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .15s;text-align:center}
+.lg-pick:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.14)}
+.lg-pick.on{border-color:#f97316;background:rgba(249,115,22,0.12);box-shadow:0 0 0 1px #f97316 inset}
+.lg-pick img{width:26px;height:26px;border-radius:7px}
+.lg-pick-name{font-size:11.5px;font-weight:600;line-height:1.2}
+.lg-pick-tier{font-size:9px;text-transform:uppercase;letter-spacing:.4px;padding:1px 6px;border-radius:999px}
+.lg-pick-tier.hard{background:rgba(239,68,68,0.14);color:#f87171}
+.lg-pick-tier.light{background:rgba(34,197,94,0.14);color:#4ade80}
+.lg-check{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#f97316;display:grid;place-items:center}
+.lg-foot{display:flex;align-items:center;gap:8px;margin-top:14px}
+.lg-back{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);font-size:12.5px;font-weight:550}
+.lg-pagesel{height:38px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0 10px;font-size:12px;color:var(--fg)}
+.lg-find{flex:1;padding:11px;border-radius:10px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:13px;font-weight:650;transition:all .15s}
+.lg-find:disabled{opacity:.4;cursor:default;filter:grayscale(.5)}
+.lg-find:not(:disabled):active{transform:scale(.98)}
+.lg-resultstep{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 24px}
+.lg-reslabel{font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:600}
+.lg-reslink{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:#f97316;word-break:break-all;line-height:1.3}
+.lg-open{width:100%;max-width:340px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(249,115,22,.3);transition:all .15s}
+.lg-open:not(:disabled):hover{filter:brightness(1.07)}.lg-open:not(:disabled):active{transform:scale(.98)}.lg-open:disabled{opacity:.5;cursor:default}
+.lg-copy2{width:100%;max-width:340px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);font-size:12.5px;font-weight:550}
+.lg-copy2:disabled{opacity:.4}
+.lg-fb{display:flex;gap:8px;width:100%;max-width:340px;margin-top:2px}
+.lg-again,.lg-over{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);font-size:12px;font-weight:550}
+.lg-strength{width:100%;max-width:340px;margin-top:8px;padding:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px}
+.lg-strength-top{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;letter-spacing:.4px;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+.lg-bars{display:flex;gap:4px}
+.lg-bars span{flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.08)}
+.lg-bars span.on{background:#4ade80}
+.lg-bars span.on.hard{background:#f87171}
+.lg-strength-note{font-size:10px;color:var(--muted);margin-top:7px}
 
 /* ═══ MOVIES ═══ */
 .mv-wrap{padding:20px 22px}
@@ -373,6 +416,9 @@ const GAMES=[
 {name:"Uno Online",url:"crazygames.com/game/uno-online",cat:"Multiplayer"},
 {name:"Basket Random",url:"crazygames.com/game/basket-random",cat:"Multiplayer"},
 {name:"Soccer Random",url:"crazygames.com/game/soccer-random",cat:"Multiplayer"},
+{name:"Volley Random",url:"crazygames.com/game/volley-random",cat:"Multiplayer"},
+{name:"Volleyball Challenge",url:"crazygames.com/game/volleyball-challenge",cat:"Sports"},
+{name:"Boxing Random",url:"crazygames.com/game/boxing-random",cat:"Multiplayer"},
 {name:"Retro Bowl",url:"poki.com/en/g/retro-bowl",cat:"Sports"},
 {name:"Retro Bowl College",url:"poki.com/en/g/retro-bowl-college",cat:"Sports"},
 {name:"Basketball Stars",url:"poki.com/en/g/basketball-stars",cat:"Sports"},
@@ -777,7 +823,7 @@ function toggleMaximize(id){
   const el=document.getElementById(id);
   el.classList.add("win-resizing");
   el.classList.toggle("maximized",w.maximized);
-  setTimeout(()=>el.classList.remove("win-resizing"),260);
+  setTimeout(()=>{el.classList.remove("win-resizing");el.querySelectorAll(".browser-frame").forEach(applyFrameQuality)},260);
 }
 
 function makeDraggable(el,w){
@@ -973,13 +1019,31 @@ function loadInBrowser(winId,url){
     const newtab=body.querySelector(".newtab");
     const loading=body.querySelector(".proxy-loading");
     const target=loading||newtab;
-    if(target)target.outerHTML=`<iframe class="browser-frame" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`;
+    if(target)target.outerHTML=`<iframe class="browser-frame" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>`;
   }
+  applyFrameQuality(body.querySelector(".browser-frame"));
   const displayUrl=url.replace(/^https?:\/\//,"");
   if(windows[winId])windows[winId].title="Browser — "+(displayUrl.length>30?displayUrl.slice(0,30)+"...":displayUrl);
   const titleEl=document.querySelector("#"+winId+" .win-title");
   if(titleEl)titleEl.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(displayUrl.length>30?displayUrl.slice(0,30)+"...":displayUrl);
 }
+// Game quality / performance: cap the render resolution so weak school devices run smoother.
+function currentQuality(){return localStorage.getItem("mathspot_quality")||"auto"}
+function applyFrameQuality(frame){
+  if(!frame)return;
+  const wrap=frame.closest(".frame-wrap");if(!wrap)return;
+  const q=currentQuality();
+  frame.style.border="none";frame.style.position="absolute";frame.style.top="0";frame.style.left="0";
+  const cw=wrap.clientWidth,ch=wrap.clientHeight;
+  if(q==="auto"||!cw||!ch){frame.style.width="100%";frame.style.height="100%";frame.style.transform="none";frame.style.transformOrigin="";return}
+  const rw=q==="720"?1280:1920, rh=q==="720"?720:1080;
+  const k=Math.min(cw/rw,ch/rh);
+  frame.style.width=rw+"px";frame.style.height=rh+"px";frame.style.transformOrigin="top left";
+  frame.style.transform=`translate(${(cw-rw*k)/2}px, ${(ch-rh*k)/2}px) scale(${k})`;
+}
+function applyQualityAll(){document.querySelectorAll(".browser-frame").forEach(applyFrameQuality)}
+let _qTimer;window.addEventListener("resize",()=>{clearTimeout(_qTimer);_qTimer=setTimeout(applyQualityAll,120)});
+
 function openBrowser(url){
   const existing=Object.values(windows).find(w=>w.app==="browser");
   if(existing){
@@ -991,7 +1055,7 @@ function openBrowser(url){
         if(urlBar)urlBar.value=url;
         const newtab=body.querySelector(".newtab");
         const frame=body.querySelector(".browser-frame");
-        if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
+        if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
         waitForProxy().then(()=>loadInBrowser(existing.id,url));
       }
     }
@@ -1013,9 +1077,12 @@ function openBrowser(url){
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         </button>
       </div>
-      ${url&&proxyReady?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" allowfullscreen style="flex:1"></iframe>`:url?'<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>':renderNewTab()}
+      <div class="frame-wrap" style="flex:1;position:relative;overflow:hidden">
+      ${url&&proxyReady?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>`:url?'<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>':renderNewTab()}
+      </div>
     </div>`;
   const wid=createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1000,height:600,content});
+  if(url&&proxyReady)setTimeout(()=>applyFrameQuality(document.querySelector("#"+wid+" .browser-frame")),0);
   if(url&&!proxyReady)waitForProxy().then(()=>loadInBrowser(wid,url));
   return wid;
 }
@@ -1054,7 +1121,7 @@ function browserNav(val,inputEl){
     const body=win.querySelector(".win-body");
     const frame=body.querySelector(".browser-frame");
     const newtab=body.querySelector(".newtab");
-    if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
+    if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
     waitForProxy().then(()=>loadInBrowser(wid,url));
   }
 }
@@ -1142,8 +1209,10 @@ const BLOCKERS=[
   {name:"Senso",domain:"senso.cloud",tier:"light"},
   {name:"Qustodio",domain:"qustodio.com",tier:"light"},
 ];
-let blockerLinks=JSON.parse(localStorage.getItem("mathspot_blocker_links")||"{}");
 let linkPage=localStorage.getItem("mathspot_link_page")||"";
+let linkStep=0;           // 0 intro, 1 pick blockers, 2 result
+let linkSelected=[];      // selected blocker names (multiple allowed)
+let linkResult=null;      // {link, short, tier, pending, failed}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 // Disguised path on THIS site, so the link opens the real working portal.
@@ -1164,62 +1233,94 @@ async function shortenLink(url){
     return d.short||null;
   }catch(e){return null}
 }
-function saveBlockerLinks(){localStorage.setItem("mathspot_blocker_links",JSON.stringify(blockerLinks))}
-
-async function generateBlockerLink(name){
-  const b=BLOCKERS.find(x=>x.name===name);if(!b)return;
+const LINK_PAGES=[["","Home"],["gaming","Games"],["movies","Movies"],["music","Music"],["chat","Chat"]];
+function toggleBlocker(name){
+  const i=linkSelected.indexOf(name);
+  if(i<0)linkSelected.push(name);else linkSelected.splice(i,1);
+  renderLinksWindow();
+}
+function resultUrl(){return linkResult?(linkResult.short||linkResult.link):""}
+async function findMyLink(){
+  if(!linkSelected.length)return;
+  const anyHard=linkSelected.some(n=>{const b=BLOCKERS.find(x=>x.name===n);return b&&b.tier==="hard"});
   const long=buildBlockerLink();
-  blockerLinks[name]={long,short:null,pending:b.tier==="hard"};
-  renderLinksWindow();
-  if(b.tier==="hard"){
+  linkResult={link:long,short:null,tier:anyHard?"hard":"light",pending:anyHard,failed:false};
+  linkStep=2;renderLinksWindow();
+  if(anyHard){
     const short=await shortenLink(long);
-    if(blockerLinks[name]?.long!==long)return; // regenerated meanwhile
-    blockerLinks[name]={long,short,pending:false,failed:!short};
+    if(!linkResult||linkResult.link!==long)return;
+    linkResult.short=short;linkResult.pending=false;linkResult.failed=!short;
+    renderLinksWindow();
   }
-  saveBlockerLinks();
-  renderLinksWindow();
 }
-function copyBlockerLink(name,btn){
-  const l=blockerLinks[name];if(!l)return;
-  const text=l.short||l.long;
+function openResultLink(){const u=resultUrl();if(u)window.open(u,"_blank","noopener")}
+function copyResult(btn){
+  const u=resultUrl();if(!u)return;
   const done=()=>{const o=btn.textContent;btn.textContent="Copied!";setTimeout(()=>btn.textContent=o,1200)};
-  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>{prompt("Copy this link:",text)});
-  else prompt("Copy this link:",text);
-}
-function blockerCard(b){
-  const l=blockerLinks[b.name];
-  const shown=l?(l.pending?"Shortening with TinyURL...":(l.short||l.long)):"No link yet";
-  const note=l&&l.failed?'<div style="font-size:10px;color:#fbbf24">TinyURL unavailable \u2014 using full link</div>':"";
-  const safe=b.name.replace(/'/g,"\\'");
-  return `<div class="lg-card">
-    <div class="lg-top"><img src="https://www.google.com/s2/favicons?sz=64&domain=${b.domain}" onerror="this.style.visibility='hidden'"><span class="lg-name">${b.name}</span><span class="lg-badge ${b.tier}">${b.tier==="hard"?"HARD":"LIGHT"}</span></div>
-    <div class="lg-link${l?"":" empty"}">${shown}</div>${note}
-    <div class="lg-btns">
-      <button class="lg-gen" onclick="generateBlockerLink('${safe}')">${l?"New link":"Generate"}</button>
-      <button class="lg-copy" ${l&&!l.pending?"":"disabled"} onclick="copyBlockerLink('${safe}',this)">Copy</button>
-    </div>
-  </div>`;
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(u).then(done).catch(()=>prompt("Copy this link:",u));
+  else prompt("Copy this link:",u);
 }
 function renderLinksWindow(){
-  const content=`<div class="lg-wrap">
-    <div class="lg-head">
-      <div><h2>Link Generator</h2><p>Pick your school's blocker. Hard blockers get long random links shortened with TinyURL; light blockers get school-sounding links.</p></div>
-      <select onchange="linkPage=this.value;localStorage.setItem('mathspot_link_page',this.value)">
-        ${[["","Opens: Home"],["gaming","Opens: Games"],["music","Opens: Music"],["chat","Opens: Chat"]].map(([v,t])=>`<option value="${v}"${v===linkPage?" selected":""}>${t}</option>`).join("")}
-      </select>
-    </div>
-    <div class="lg-section"><span class="lg-badge hard">HARD</span> Strict blockers</div>
-    <div class="lg-grid">${BLOCKERS.filter(b=>b.tier==="hard").map(blockerCard).join("")}</div>
-    <div class="lg-section"><span class="lg-badge light">LIGHT</span> Lighter blockers</div>
-    <div class="lg-grid">${BLOCKERS.filter(b=>b.tier==="light").map(blockerCard).join("")}</div>
-  </div>`;
+  let body;
+  if(linkStep===0){
+    body=`<div class="lg-step lg-intro">
+      <div class="lg-rocket"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></div>
+      <h2>Find a Working Link</h2>
+      <p>Tell us which filters your school uses and we'll build a link that slips past them.</p>
+      <button class="lg-cta" onclick="linkStep=1;renderLinksWindow()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Let's Go</button>
+    </div>`;
+  } else if(linkStep===1){
+    body=`<div class="lg-step">
+      <h2 style="text-align:center">What blocks your school sites?</h2>
+      <p style="text-align:center;margin-bottom:14px">Tap <b>every</b> filter your school uses, then press Find My Link.</p>
+      <div class="lg-pickgrid">
+        ${BLOCKERS.map(b=>{const on=linkSelected.includes(b.name);const safe=b.name.replace(/'/g,"\\'");return `
+          <div class="lg-pick${on?" on":""}" onclick="toggleBlocker('${safe}')">
+            ${on?'<span class="lg-check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>':""}
+            <img src="https://www.google.com/s2/favicons?sz=64&domain=${b.domain}" onerror="this.style.visibility='hidden'">
+            <div class="lg-pick-name">${b.name}</div>
+            <div class="lg-pick-tier ${b.tier}">${b.tier==="hard"?"strict":"light"}</div>
+          </div>`}).join("")}
+      </div>
+      <div class="lg-foot">
+        <button class="lg-back" onclick="linkStep=0;renderLinksWindow()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Back</button>
+        <select class="lg-pagesel" onchange="linkPage=this.value;localStorage.setItem('mathspot_link_page',this.value)" title="Where the link opens">
+          ${LINK_PAGES.map(([v,t])=>`<option value="${v}"${v===linkPage?" selected":""}>Opens: ${t}</option>`).join("")}
+        </select>
+        <button class="lg-find" ${linkSelected.length?"":"disabled"} onclick="findMyLink()">Find My Link (${linkSelected.length})</button>
+      </div>
+    </div>`;
+  } else {
+    const r=linkResult||{};
+    const disp=r.pending?"Shortening your link\u2026":(resultUrl()||"").replace(/^https?:\/\//,"");
+    const bars=r.tier==="hard"?5:3;
+    body=`<div class="lg-step lg-resultstep">
+      <div class="lg-reslabel">HERE'S YOUR LINK</div>
+      <div class="lg-reslink">${disp}</div>
+      <span class="lg-badge ${r.tier}">${r.tier==="hard"?"SHORT LINK":"SCHOOL LINK"}</span>
+      ${r.failed?'<div style="font-size:10.5px;color:#fbbf24;margin-top:4px">Shortener was busy \u2014 using the full link.</div>':""}
+      <button class="lg-open" ${r.pending?"disabled":""} onclick="openResultLink()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg> Tap to Open</button>
+      <button class="lg-copy2" ${r.pending?"disabled":""} onclick="copyResult(this)">Copy Link</button>
+      <div class="lg-fb">
+        <button class="lg-again" onclick="findMyLink()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg> Try Another</button>
+        <button class="lg-over" onclick="linkStep=0;linkSelected=[];linkResult=null;renderLinksWindow()">Start Over</button>
+      </div>
+      <div class="lg-strength">
+        <div class="lg-strength-top">FILTER STRENGTH <span style="color:${r.tier==="hard"?"#f87171":"#4ade80"}">${r.tier==="hard"?"Strong":"Standard"}</span></div>
+        <div class="lg-bars">${[1,2,3,4,5].map(i=>`<span class="${i<=bars?(r.tier==="hard"?"on hard":"on"):""}"></span>`).join("")}</div>
+        <div class="lg-strength-note">How strict a filter this link is built to slip past.</div>
+      </div>
+    </div>`;
+  }
+  const content=`<div class="lg-wrap">${body}</div>`;
   const existing=Object.values(windows).find(w=>w.app==="links");
-  if(existing){existing.content=content;const body=document.getElementById(existing.id+"-body");if(body)body.innerHTML=content}
-  else createWindow({title:"Link Generator",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',app:"links",width:760,height:560,content});
+  if(existing){existing.content=content;const b=document.getElementById(existing.id+"-body");if(b)b.innerHTML=content}
+  else createWindow({title:"Link Generator",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',app:"links",width:560,height:600,content});
 }
 function openLinks(){
   const existing=Object.values(windows).find(w=>w.app==="links");
   if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
+  linkStep=0;linkSelected=[];linkResult=null;
   renderLinksWindow();
 }
 
@@ -1697,6 +1798,17 @@ function openSettings(){
         <div class="setting-row"><label>Search Engine</label>
           <select onchange="selectedEngine=this.value;localStorage.setItem('mathspot_engine',this.value)">
             ${ENGINES.map(e=>`<option value="${e.name}"${e.name===selectedEngine?" selected":""}>${e.name}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="setting-section">
+        <h3>Performance</h3>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Caps how many pixels games render. Lower = smoother on slow school devices; higher = sharper. (The game's own frame rate still depends on the device.)</p>
+        <div class="setting-row"><label>Game Quality</label>
+          <select onchange="localStorage.setItem('mathspot_quality',this.value);applyQualityAll()">
+            <option value="auto"${currentQuality()==="auto"?" selected":""}>Auto — sharpest</option>
+            <option value="1080"${currentQuality()==="1080"?" selected":""}>1080p — balanced</option>
+            <option value="720"${currentQuality()==="720"?" selected":""}>720p — smoothest</option>
           </select>
         </div>
       </div>
