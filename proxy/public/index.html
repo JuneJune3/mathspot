@@ -76,10 +76,13 @@ a{color:inherit;text-decoration:none}
 /* ═══ TASKBAR / DOCK (Win12 floating) ═══ */
 .taskbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);height:52px;display:flex;align-items:center;justify-content:center;z-index:1000}
 .dock{display:flex;align-items:center;gap:2px;height:48px;padding:4px 12px;background:rgba(20,20,32,0.72);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,0.03) inset}
-.dock-icon{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;cursor:pointer;transition:all .15s cubic-bezier(.2,.8,.2,1);font-size:18px;position:relative;overflow:hidden}
+.dock-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .15s;transform-origin:50% 100%;font-size:18px;position:relative;will-change:transform}
 .dock-icon img,.start-item .si-icon img{width:22px;height:22px;border-radius:4px;object-fit:contain}
-.dock-icon:hover{background:rgba(255,255,255,0.08)}
-.dock-icon:active{transform:scale(0.94)}
+.dock-icon:hover{transform:scale(1.38) translateY(-7px);background:rgba(255,255,255,0.06)}
+.dock-icon:hover + .dock-icon,.dock-icon:has(+ .dock-icon:hover){transform:scale(1.16) translateY(-3px)}
+.dock-icon.bounce{animation:dockBounce .9s cubic-bezier(.3,.7,.4,1)}
+@keyframes dockBounce{0%,100%{transform:none}25%{transform:translateY(-16px)}50%{transform:translateY(0)}68%{transform:translateY(-6px)}84%{transform:translateY(0)}}
+.dock-icon:active{transform:scale(1.2) translateY(-4px)}
 .dock-icon.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:var(--accent)}
 .dock-sep{width:1px;height:20px;background:rgba(255,255,255,0.06);margin:0 4px}
 .dock-tray{display:flex;align-items:center;gap:4px;margin-left:4px;font-size:11px;color:var(--muted);font-weight:400;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}
@@ -134,8 +137,8 @@ a{color:inherit;text-decoration:none}
 
 /* ═══ START MENU (Win12 centered) ═══ */
 .start-menu{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);width:420px;max-height:520px;background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;z-index:2000;box-shadow:0 16px 56px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.03) inset;display:none}
-.start-menu.open{display:flex;flex-direction:column;animation:startSlideUp .2s cubic-bezier(.16,1,.3,1)}
-@keyframes startSlideUp{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.start-menu.open{display:flex;flex-direction:column;animation:startSlideUp .42s cubic-bezier(.34,1.4,.64,1)}
+@keyframes startSlideUp{from{opacity:0;transform:translateX(-50%) translateY(22px) scale(.94)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
 .start-search{padding:16px 20px 12px}
 .start-search input{width:100%;height:36px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0 14px 0 36px;font-size:12.5px;color:var(--fg);outline:none;transition:border-color .2s}
 .start-search input:focus{border-color:var(--accent);background:rgba(255,255,255,0.07)}
@@ -157,8 +160,8 @@ a{color:inherit;text-decoration:none}
 .rec-item .rec-desc{font-size:10px;color:rgba(255,255,255,0.35)}
 
 /* ═══ CONTEXT MENU ═══ */
-.ctx-menu{position:absolute;min-width:200px;background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:4px;z-index:3000;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;animation:ctxFadeIn .12s ease}
-@keyframes ctxFadeIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+.ctx-menu{position:absolute;min-width:200px;background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:4px;z-index:3000;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;animation:ctxFadeIn .22s cubic-bezier(.34,1.5,.64,1);transform-origin:top left}
+@keyframes ctxFadeIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 .ctx-item{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:4px;font-size:12.5px;cursor:pointer;transition:all .1s}
 .ctx-item:hover{background:rgba(255,255,255,0.06)}
 .ctx-sep{height:1px;background:rgba(255,255,255,0.05);margin:4px 8px}
@@ -232,16 +235,16 @@ a{color:inherit;text-decoration:none}
 .upload-tab{padding:10px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
 .upload-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 
-/* ═══ WINDOW ANIMATIONS (Windows-style) ═══ */
-.window.win-opening{animation:winOpen .24s cubic-bezier(.16,1,.3,1)}
-@keyframes winOpen{from{opacity:0;transform:scale(.9) translateY(16px)}to{opacity:1;transform:none}}
-.window.win-closing{animation:winClose .17s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
-@keyframes winClose{to{opacity:0;transform:scale(.92) translateY(6px)}}
-.window.win-minimizing{animation:winMin .28s cubic-bezier(.4,0,.6,1) forwards;pointer-events:none}
-@keyframes winMin{to{opacity:0;transform:scale(.08)}}
-.window.win-restoring{animation:winRestore .28s cubic-bezier(.16,1,.3,1)}
-@keyframes winRestore{from{opacity:0;transform:scale(.08)}to{opacity:1;transform:none}}
-.window.win-resizing{transition:top .22s cubic-bezier(.16,1,.3,1),left .22s cubic-bezier(.16,1,.3,1),width .22s cubic-bezier(.16,1,.3,1),height .22s cubic-bezier(.16,1,.3,1),border-radius .22s}
+/* ═══ WINDOW ANIMATIONS (macOS-style springs + genie) ═══ */
+.window.win-opening{animation:winOpen .46s cubic-bezier(.34,1.45,.64,1)}
+@keyframes winOpen{0%{opacity:0;transform:scale(.72)}55%{opacity:1}100%{opacity:1;transform:none}}
+.window.win-closing{animation:winClose .22s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+@keyframes winClose{to{opacity:0;transform:scale(.86)}}
+.window.win-minimizing{animation:winMin .52s cubic-bezier(.55,.05,.7,.35) forwards;pointer-events:none}
+@keyframes winMin{0%{opacity:1;transform:none}38%{opacity:1;transform:scale(.62,.9)}100%{opacity:0;transform:scale(.04,.03)}}
+.window.win-restoring{animation:winRestore .5s cubic-bezier(.25,.9,.35,1.08)}
+@keyframes winRestore{0%{opacity:0;transform:scale(.04,.03)}55%{opacity:1;transform:scale(.62,.9)}100%{opacity:1;transform:none}}
+.window.win-resizing{transition:top .38s cubic-bezier(.34,1.25,.64,1),left .38s cubic-bezier(.34,1.25,.64,1),width .38s cubic-bezier(.34,1.25,.64,1),height .38s cubic-bezier(.34,1.25,.64,1),border-radius .3s}
 @media (prefers-reduced-motion:reduce){.window.win-opening,.window.win-closing,.window.win-minimizing,.window.win-restoring{animation-duration:.01s}.window.win-resizing{transition:none}}
 
 /* ═══ LINK GENERATOR GRID ═══ */
@@ -325,6 +328,72 @@ a{color:inherit;text-decoration:none}
 .mv-card .mv-name{font-size:13px;font-weight:600}
 .mv-card .mv-desc{font-size:11px;color:var(--muted);line-height:1.4}
 
+/* ═══ BROWSER TABS ═══ */
+.bwin{display:flex;flex-direction:column;height:100%}
+.tabstrip{display:flex;align-items:flex-end;gap:3px;padding:6px 8px 0;background:rgba(0,0,0,0.2);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tabstrip::-webkit-scrollbar{display:none}
+.btab{display:flex;align-items:center;gap:7px;min-width:96px;max-width:210px;flex:1 1 170px;height:31px;padding:0 6px 0 11px;border-radius:9px 9px 0 0;font-size:11.5px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s;animation:tabIn .32s cubic-bezier(.34,1.56,.64,1);transform-origin:bottom center}
+.btab:hover{background:rgba(255,255,255,0.05);color:var(--fg)}
+.btab.active{background:rgba(255,255,255,0.09);color:var(--fg)}
+.btab img,.btab svg.fav{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+.btab span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btab-x{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;opacity:0;font-size:14px;line-height:1;flex-shrink:0;transition:opacity .15s,background .15s}
+.btab:hover .btab-x,.btab.active .btab-x{opacity:.65}
+.btab-x:hover{background:rgba(255,255,255,0.14);opacity:1}
+.btab-new{width:28px;height:28px;margin:0 0 2px 2px;border-radius:8px;font-size:19px;line-height:1;color:var(--muted);flex-shrink:0;transition:background .15s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.btab-new:hover{background:rgba(255,255,255,0.08);color:var(--fg);transform:rotate(90deg)}
+@keyframes tabIn{from{opacity:0;transform:scale(.8,.6)}to{opacity:1;transform:none}}
+.bframes{flex:1;position:relative;overflow:hidden}
+.frame-wrap{position:absolute;inset:0;overflow:hidden}
+.frame-wrap.hidden{display:none}
+
+/* ═══ MUSIC SIDEBAR ═══ */
+.music-side{position:fixed;top:10px;right:10px;bottom:72px;width:350px;z-index:1500;display:flex;flex-direction:column;background:rgba(22,22,34,0.82);backdrop-filter:blur(40px) saturate(1.6);border:1px solid rgba(255,255,255,0.08);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.34,1.22,.64,1),opacity .3s}
+.music-side.open{transform:none;opacity:1;pointer-events:auto}
+.ms-head{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 14px}
+.ms-art{width:42px;height:42px;border-radius:9px;background:linear-gradient(135deg,#f43f5e,#a855f7);display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+.ms-art img{width:100%;height:100%;object-fit:cover}
+.ms-now{flex:1;min-width:0}
+.ms-now-t{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-now-a{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-iconbtn{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s}
+.ms-iconbtn:hover{background:rgba(255,255,255,0.08);color:var(--fg)}
+.ms-services{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.ms-services::-webkit-scrollbar{display:none}
+.ms-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:11.5px;font-weight:550;white-space:nowrap;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.07);color:var(--muted);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.ms-chip img{width:14px;height:14px;border-radius:3px}
+.ms-chip:hover{color:var(--fg);transform:translateY(-1px)}
+.ms-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ms-frame{flex:1;position:relative;margin:0 10px;border-radius:12px;overflow:hidden;background:#000}
+.ms-controls{display:flex;align-items:center;gap:6px;padding:12px}
+.mc-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--fg);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .15s}
+.mc-btn:hover{background:rgba(255,255,255,0.08)}
+.mc-btn:active{transform:scale(.88)}
+.mc-btn.play{width:44px;height:44px;background:#fff;color:#111}
+.mc-btn.play:hover{background:#fff;transform:scale(1.06)}
+.mc-vol{flex:1;display:flex;align-items:center;gap:6px;color:var(--muted);margin-left:6px}
+.mc-vol input{flex:1;accent-color:var(--accent);height:4px}
+.ms-hint{font-size:10px;color:var(--muted);padding:0 14px 10px;line-height:1.4}
+body.music-open .window.maximized{width:calc(100vw - 370px)!important}
+/* Optional mini control menu above the dock */
+.music-menu{position:absolute;bottom:70px;left:50%;width:300px;margin-left:-150px;z-index:2100;padding:14px;background:rgba(28,28,40,0.9);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.08);border-radius:16px;box-shadow:0 16px 50px rgba(0,0,0,.5);display:none;transform-origin:50% 100%}
+.music-menu.open{display:block;animation:mmIn .38s cubic-bezier(.34,1.5,.64,1)}
+@keyframes mmIn{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+.mm-row{display:flex;align-items:center;gap:10px}
+.mm-ctrls{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 6px}
+.mm-foot{display:flex;gap:6px;margin-top:10px}
+.mm-foot button,.mm-foot select{flex:1;height:32px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);font-size:11.5px;color:var(--fg);padding:0 8px}
+.dock-icon .np-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;display:none}
+.dock-icon.playing .np-dot{display:block}
+.ms-toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:3000;background:rgba(28,28,40,0.95);border:1px solid rgba(255,255,255,0.1);padding:8px 14px;border-radius:10px;font-size:12px;animation:mmIn .3s cubic-bezier(.34,1.5,.64,1)}
+
+/* ═══ PERFORMANCE MODE (720p/1080p/480p) — drop expensive blur so games keep their frame rate ═══ */
+body.perf .window,body.perf .dock,body.perf .start-menu,body.perf .ctx-menu,body.perf .music-side,body.perf .music-menu,body.perf .dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.perf .window{background:rgba(22,22,34,0.98)}
+body.perf .dock,body.perf .music-side,body.perf .music-menu{background:rgba(24,24,36,0.98)}
+body.perf .window,body.perf .window.focused{box-shadow:0 6px 18px rgba(0,0,0,.45)}
+body.perf .desktop::before,body.perf .desktop::after{display:none}
+
 /* scrollbar */
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:999px}
@@ -352,11 +421,12 @@ a{color:inherit;text-decoration:none}
       <div class="dock-sep"></div>
       <div class="dock-icon" onclick="openBrowser()" title="Browser"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
       <div class="dock-icon" onclick="openGames()" title="Games"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
-      <div class="dock-icon" onclick="openMusic()" title="Spotify"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
+      <div class="dock-icon" onclick="toggleMusic()" title="Music sidebar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
       <div class="dock-icon" onclick="openMovies()" title="Movies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
       <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
       <div class="dock-icon" onclick="openSettings()" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="dock-sep"></div>
+      <div class="dock-icon" id="dock-music" onclick="toggleMusicMenu(event)" title="Music controls"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e5e7eb" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 13v7"/><circle cx="15" cy="20" r="2"/></svg><span class="np-dot"></span></div>
       <div class="dock-tray" id="dock-tray">
         <div class="tray-icons">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
@@ -780,7 +850,7 @@ function playAnim(el,cls,done){
   let finished=false;
   const finish=()=>{if(finished)return;finished=true;el.classList.remove(cls);if(done)done()};
   el.addEventListener("animationend",finish,{once:true});
-  setTimeout(finish,400);
+  setTimeout(finish,650);
 }
 // Point the transform origin at the taskbar so minimize/restore shrink toward it
 function originToTaskbar(el){
@@ -790,6 +860,7 @@ function originToTaskbar(el){
 
 function closeWindow(id){
   const el=document.getElementById(id);
+  if(windows[id]&&windows[id].app==="browser"){bTabs=[];bActive=null}
   delete windows[id];
   if(focusedWinId===id)focusedWinId=null;
   updateDock();
@@ -823,7 +894,7 @@ function toggleMaximize(id){
   const el=document.getElementById(id);
   el.classList.add("win-resizing");
   el.classList.toggle("maximized",w.maximized);
-  setTimeout(()=>{el.classList.remove("win-resizing");el.querySelectorAll(".browser-frame").forEach(applyFrameQuality)},260);
+  setTimeout(()=>{el.classList.remove("win-resizing");el.querySelectorAll(".browser-frame").forEach(applyFrameQuality)},400);
 }
 
 function makeDraggable(el,w){
@@ -872,7 +943,7 @@ function toggleStart(){
       <div class="start-grid">
         <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
         <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
-        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
+        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div class="si-label">Music</div></div>
         <div class="start-item" onclick="toggleStart();openMovies()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div class="si-label">Movies</div></div>
         <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
         <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
@@ -924,7 +995,7 @@ function showCtxMenu(e){
     <div class="ctx-item" onclick="hideCtx();openBrowser()"><img src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
     <div class="ctx-item" onclick="hideCtx();openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="hideCtx();openMusic()"><img src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
+    <div class="ctx-item" onclick="hideCtx();openMusic()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Music</div>
     <div class="ctx-item" onclick="hideCtx();openGames()"><img src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
     <div class="ctx-item" onclick="hideCtx();openMovies()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Movies</div>
     <div class="ctx-item" onclick="hideCtx();openAIChat()"><img src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
@@ -937,7 +1008,7 @@ function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 const DEFAULT_ICONS=[
   {name:"Browser",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
   {name:"Games",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
-  {name:"Spotify",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
+  {name:"Music",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',action:"openMusic()"},
   {name:"Movies",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',action:"openMovies()"},
   {name:"ChatGPT",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
   {name:"Settings",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',action:"openSettings()"},
@@ -1006,84 +1077,175 @@ function showAddShortcut(){
 // ═══════════════════════════════════════
 // APP WINDOWS
 // ═══════════════════════════════════════
-function loadInBrowser(winId,url){
-  const body=document.getElementById(winId+"-body");
-  if(!body)return;
-  if(!/^https?:\/\//i.test(url))url="https://"+url;
-  const urlBar=body.querySelector(".browser-url");
-  if(urlBar)urlBar.value=url;
-  const src=proxyUrl(url);
-  const frame=body.querySelector(".browser-frame");
-  if(frame){frame.src=src}
-  else{
-    const newtab=body.querySelector(".newtab");
-    const loading=body.querySelector(".proxy-loading");
-    const target=loading||newtab;
-    if(target)target.outerHTML=`<iframe class="browser-frame" src="${src}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>`;
-  }
-  applyFrameQuality(body.querySelector(".browser-frame"));
-  const displayUrl=url.replace(/^https?:\/\//,"");
-  if(windows[winId])windows[winId].title="Browser — "+(displayUrl.length>30?displayUrl.slice(0,30)+"...":displayUrl);
-  const titleEl=document.querySelector("#"+winId+" .win-title");
-  if(titleEl)titleEl.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+(displayUrl.length>30?displayUrl.slice(0,30)+"...":displayUrl);
+// ═══════════════════════════════════════
+// BROWSER WITH TABS
+// ═══════════════════════════════════════
+let bTabs=[];      // {id,url,title}
+let bActive=null;
+let bTabSeq=0;
+const LOADING_HTML='<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
+const FRAME_ATTRS='sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; encrypted-media" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:none"';
+const GLOBE_SVG='<svg class="fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+function browserWin(){return Object.values(windows).find(w=>w.app==="browser")}
+function tabEl(id){return document.querySelector('.bframes .frame-wrap[data-tab="'+id+'"]')}
+function activeFrame(){const el=tabEl(bActive);return el?el.querySelector(".browser-frame"):null}
+function normUrl(u){return /^https?:\/\//i.test(u)?u:"https://"+u}
+function hostOf(u){try{return new URL(normUrl(u)).hostname.replace(/^www\./,"")}catch(e){return u}}
+
+function renderTabStrip(){
+  const strip=document.querySelector(".tabstrip");if(!strip)return;
+  strip.innerHTML=bTabs.map(t=>{
+    const label=t.title||(t.url?hostOf(t.url):"New Tab");
+    return `<div class="btab${t.id===bActive?" active":""}" onclick="switchTab(${t.id})" onauxclick="if(event.button===1){event.preventDefault();closeTab(${t.id})}" title="${esc(label)}">
+      ${t.url?`<img src="https://www.google.com/s2/favicons?sz=32&domain=${hostOf(t.url)}" onerror="this.style.display='none'">`:GLOBE_SVG}
+      <span>${esc(label)}</span>
+      <button class="btab-x" onclick="event.stopPropagation();closeTab(${t.id})" title="Close tab">&times;</button>
+    </div>`}).join("")+`<button class="btab-new" onclick="newTab()" title="New tab">+</button>`;
 }
-// Game quality / performance: cap the render resolution so weak school devices run smoother.
-function currentQuality(){return localStorage.getItem("mathspot_quality")||"auto"}
+function syncToolbar(){
+  const t=bTabs.find(x=>x.id===bActive);
+  const bar=document.querySelector(".bwin .browser-url");
+  if(bar&&document.activeElement!==bar)bar.value=t&&t.url?t.url:"";
+  const w=browserWin();if(!w)return;
+  const label=t&&t.url?(t.title||hostOf(t.url)):"New Tab";
+  w.title="Browser — "+label;
+  const el=document.querySelector("#"+w.id+" .win-title");
+  if(el)el.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+esc(label.length>40?label.slice(0,40)+"…":label);
+}
+function newTab(url){
+  const w=browserWin();if(!w)return openBrowser(url);
+  const id=++bTabSeq;
+  bTabs.push({id,url:"",title:""});
+  const frames=document.querySelector("#"+w.id+" .bframes");
+  frames.insertAdjacentHTML("beforeend",`<div class="frame-wrap" data-tab="${id}">${renderNewTab()}</div>`);
+  switchTab(id);
+  if(url)loadInTab(id,url);
+  else setTimeout(()=>{const i=tabEl(id)&&tabEl(id).querySelector(".newtab-search");if(i)i.focus()},50);
+  return id;
+}
+function switchTab(id){
+  bActive=id;
+  document.querySelectorAll(".bframes .frame-wrap").forEach(el=>el.classList.toggle("hidden",el.dataset.tab!==String(id)));
+  renderTabStrip();syncToolbar();
+  const f=activeFrame();if(f)applyFrameQuality(f);
+}
+function closeTab(id){
+  const i=bTabs.findIndex(t=>t.id===id);if(i<0)return;
+  bTabs.splice(i,1);
+  const el=tabEl(id);if(el)el.remove();
+  if(!bTabs.length){const w=browserWin();if(w)closeWindow(w.id);return}
+  if(bActive===id)switchTab(bTabs[Math.min(i,bTabs.length-1)].id);else renderTabStrip();
+}
+function loadInTab(id,url){
+  url=normUrl(url);
+  const t=bTabs.find(x=>x.id===id);if(!t)return;
+  t.url=url;t.title=hostOf(url);
+  const wrap=tabEl(id);if(!wrap)return;
+  if(id===bActive){renderTabStrip();syncToolbar()}
+  if(!proxyReady){
+    if(!wrap.querySelector(".browser-frame"))wrap.innerHTML=LOADING_HTML;
+    waitForProxy().then(()=>{const tt=bTabs.find(x=>x.id===id);if(tt&&tt.url===url)loadInTab(id,url)});
+    return;
+  }
+  let f=wrap.querySelector(".browser-frame");
+  if(f){f.src=proxyUrl(url)}
+  else{
+    wrap.innerHTML=`<iframe class="browser-frame" src="${proxyUrl(url)}" ${FRAME_ATTRS}></iframe>`;
+    f=wrap.querySelector(".browser-frame");
+    f.addEventListener("load",()=>{
+      try{
+        const cw=f.contentWindow,doc=f.contentDocument;
+        const real=cw&&cw.__uv$location&&cw.__uv$location.href;
+        if(real&&/^https?:/.test(real))t.url=real;
+        if(doc&&doc.title)t.title=doc.title;
+      }catch(e){}
+      applyFpsCap(f);
+      renderTabStrip();if(t.id===bActive)syncToolbar();
+    });
+  }
+  applyFrameQuality(f);
+}
+
+// ═══ Game quality / performance ═══
+// Caps render resolution (fewer pixels = smoother) and frame rate (720p/480p → 60 fps, 1080p → 30 fps).
+const QUALITY={auto:null,"1080":{w:1920,h:1080,fps:30},"720":{w:1280,h:720,fps:60},"480":{w:854,h:480,fps:60}};
+function currentQuality(){const q=localStorage.getItem("mathspot_quality");return QUALITY.hasOwnProperty(q)?q:"auto"}
+function setQuality(q){localStorage.setItem("mathspot_quality",q);applyPerfMode();applyQualityAll()}
+function applyPerfMode(){document.body.classList.toggle("perf",currentQuality()!=="auto")}
 function applyFrameQuality(frame){
   if(!frame)return;
   const wrap=frame.closest(".frame-wrap");if(!wrap)return;
-  const q=currentQuality();
+  const Q=QUALITY[currentQuality()];
   frame.style.border="none";frame.style.position="absolute";frame.style.top="0";frame.style.left="0";
   const cw=wrap.clientWidth,ch=wrap.clientHeight;
-  if(q==="auto"||!cw||!ch){frame.style.width="100%";frame.style.height="100%";frame.style.transform="none";frame.style.transformOrigin="";return}
-  const rw=q==="720"?1280:1920, rh=q==="720"?720:1080;
-  const k=Math.min(cw/rw,ch/rh);
-  frame.style.width=rw+"px";frame.style.height=rh+"px";frame.style.transformOrigin="top left";
-  frame.style.transform=`translate(${(cw-rw*k)/2}px, ${(ch-rh*k)/2}px) scale(${k})`;
+  if(!Q||!cw||!ch||(cw<=Q.w&&ch<=Q.h)){frame.style.width="100%";frame.style.height="100%";frame.style.transform="none";frame.style.transformOrigin=""}
+  else{
+    const k=Math.min(cw/Q.w,ch/Q.h);
+    frame.style.width=Q.w+"px";frame.style.height=Q.h+"px";frame.style.transformOrigin="top left";
+    frame.style.transform=`translate(${(cw-Q.w*k)/2}px, ${(ch-Q.h*k)/2}px) scale(${k})`;
+  }
+  applyFpsCap(frame);
 }
-function applyQualityAll(){document.querySelectorAll(".browser-frame").forEach(applyFrameQuality)}
-let _qTimer;window.addEventListener("resize",()=>{clearTimeout(_qTimer);_qTimer=setTimeout(applyQualityAll,120)});
-
-function openBrowser(url){
-  const existing=Object.values(windows).find(w=>w.app==="browser");
-  if(existing){
-    if(url){
-      if(proxyReady){loadInBrowser(existing.id,url)}
+// The proxied page is same-origin, so we can pace its requestAnimationFrame (and its child frames').
+function capWindowFps(win,fps,depth){
+  try{
+    if(!win||depth>3)return;
+    if(!win.__msRaf)win.__msRaf=win.requestAnimationFrame.bind(win);
+    if(win.__msCap!==fps){
+      win.__msCap=fps;
+      if(!fps){win.requestAnimationFrame=win.__msRaf}
       else{
-        const body=document.getElementById(existing.id+"-body");
-        const urlBar=body.querySelector(".browser-url");
-        if(urlBar)urlBar.value=url;
-        const newtab=body.querySelector(".newtab");
-        const frame=body.querySelector(".browser-frame");
-        if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
-        waitForProxy().then(()=>loadInBrowser(existing.id,url));
+        const raf=win.__msRaf,step=1000/fps;let last=-1e9,gate=-1;
+        win.requestAnimationFrame=function(cb){
+          return raf(function tick(t){
+            if(t===gate||t-last>=step-1.5){if(t!==gate){last=t;gate=t}cb(t)}
+            else raf(tick);
+          });
+        };
       }
     }
-    if(existing.minimized)restoreWindow(existing.id);
-    else focusWindow(existing.id);
-    return existing.id;
+    for(let i=0;i<win.frames.length;i++)capWindowFps(win.frames[i],fps,depth+1);
+  }catch(e){}
+}
+function applyFpsCap(frame){const Q=QUALITY[currentQuality()];try{capWindowFps(frame.contentWindow,Q?Q.fps:0,0)}catch(e){}}
+function applyQualityAll(){document.querySelectorAll(".browser-frame").forEach(applyFrameQuality)}
+let _qTimer;window.addEventListener("resize",()=>{clearTimeout(_qTimer);_qTimer=setTimeout(applyQualityAll,120)});
+// Games often load in nested frames after the page loads — re-apply the cap every few seconds.
+setInterval(()=>{if(currentQuality()!=="auto")document.querySelectorAll(".browser-frame").forEach(applyFpsCap)},3000);
+
+function openBrowser(url){
+  const w=browserWin();
+  if(w){
+    if(w.minimized)restoreWindow(w.id);else focusWindow(w.id);
+    if(url){
+      const t=bTabs.find(x=>x.id===bActive);
+      if(t&&!t.url)loadInTab(t.id,url);else newTab(url);
+    }
+    return w.id;
   }
   const content=`
-    <div style="display:flex;flex-direction:column;height:100%">
+    <div class="bwin">
+      <div class="tabstrip"></div>
       <div class="browser-toolbar">
-        <button class="browser-nav-btn" onclick="browserBack()">
+        <button class="browser-nav-btn" onclick="browserBack()" title="Back">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
         </button>
-        <button class="browser-nav-btn" onclick="browserReload(this)">
+        <button class="browser-nav-btn" onclick="browserForward()" title="Forward">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button class="browser-nav-btn" onclick="browserReload()" title="Reload">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
-        <input class="browser-url" value="${url||""}" placeholder="Search or paste a URL..." onkeydown="if(event.key==='Enter')browserNav(this.value,this)">
-        <button class="browser-bookmark-btn" onclick="bookmarkCurrent(this)" title="Add to desktop">
+        <input class="browser-url" placeholder="Search or paste a URL..." onkeydown="if(event.key==='Enter')browserNav(this.value)">
+        <button class="browser-bookmark-btn" onclick="bookmarkCurrent()" title="Add to desktop">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         </button>
       </div>
-      <div class="frame-wrap" style="flex:1;position:relative;overflow:hidden">
-      ${url&&proxyReady?`<iframe class="browser-frame" src="${proxyUrl(url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:none"></iframe>`:url?'<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>':renderNewTab()}
-      </div>
+      <div class="bframes"></div>
     </div>`;
-  const wid=createWindow({title:"Browser"+(url?" — "+url.slice(0,30):""),icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1000,height:600,content});
-  if(url&&proxyReady)setTimeout(()=>applyFrameQuality(document.querySelector("#"+wid+" .browser-frame")),0);
-  if(url&&!proxyReady)waitForProxy().then(()=>loadInBrowser(wid,url));
+  bTabs=[];bActive=null;
+  const wid=createWindow({title:"Browser",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1040,height:640,content});
+  newTab(url);
   return wid;
 }
 
@@ -1106,37 +1268,23 @@ function renderNewTab(){
   </div>`;
 }
 
-function browserNav(val,inputEl){
-  const q=val.trim();if(!q)return;
-  let url;
-  if(/^https?:\/\//i.test(q)||/^[a-z0-9-]+\.[a-z]{2,}/i.test(q))url=q;
-  else url=searchUrl(q);
-  const win=inputEl?inputEl.closest(".window"):document.querySelector(".window[id]");
-  if(!win)return;
-  const wid=win.id;
-  if(proxyReady){loadInBrowser(wid,url)}
-  else{
-    const urlBar=win.querySelector(".browser-url");
-    if(urlBar)urlBar.value=url;
-    const body=win.querySelector(".win-body");
-    const frame=body.querySelector(".browser-frame");
-    const newtab=body.querySelector(".newtab");
-    if(!frame&&newtab)newtab.outerHTML='<div class="proxy-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)"><div style="text-align:center"><div class="spinner" style="width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;margin:0 auto 12px"></div>Connecting...</div></div>';
-    waitForProxy().then(()=>loadInBrowser(wid,url));
-  }
+function browserNav(val){
+  const q=(val||"").trim();if(!q)return;
+  const url=(/^https?:\/\//i.test(q)||/^[a-z0-9-]+\.[a-z]{2,}/i.test(q))?q:searchUrl(q);
+  if(!browserWin())return openBrowser(url);
+  if(bActive==null)newTab(url);else loadInTab(bActive,url);
 }
-function browserBack(){const w=Object.values(windows).find(w=>w.app==="browser");if(!w)return;const f=document.querySelector("#"+w.id+" .browser-frame");if(f)try{f.contentWindow.history.back()}catch(e){}}
-function browserReload(btn){const f=btn.closest(".window").querySelector(".browser-frame");if(f)f.src=f.src}
-function bookmarkCurrent(btn){
-  const urlInput=btn.closest(".browser-toolbar").querySelector(".browser-url");
-  const url=urlInput.value;if(!url)return;
-  const hostname=url.replace(/^https?:\/\//,"").split("/")[0]||url;
+function browserBack(){const f=activeFrame();if(f)try{f.contentWindow.history.back()}catch(e){}}
+function browserForward(){const f=activeFrame();if(f)try{f.contentWindow.history.forward()}catch(e){}}
+function browserReload(){const f=activeFrame();if(!f)return;try{f.contentWindow.location.reload()}catch(e){f.src=f.src}}
+function bookmarkCurrent(){
+  const t=bTabs.find(x=>x.id===bActive);
+  const url=t&&t.url;if(!url)return;
   showAddShortcut();
   setTimeout(()=>{
-    const nameInput=document.getElementById("sc-name");
-    const urlInp=document.getElementById("sc-url");
-    if(nameInput)nameInput.value=hostname;
-    if(urlInp)urlInp.value=url;
+    const n=document.getElementById("sc-name"),u=document.getElementById("sc-url");
+    if(n)n.value=t.title&&t.title.length<30?t.title:hostOf(url);
+    if(u)u.value=url;
   },50);
 }
 
@@ -1185,7 +1333,188 @@ function reRenderGames(){renderGamesWindow()}
 // ═══════════════════════════════════════
 // QUICK LAUNCHERS
 // ═══════════════════════════════════════
-function openMusic(){openBrowser("open.spotify.com")}
+function openMusic(){toggleMusic(true)}
+
+// ═══════════════════════════════════════
+// MUSIC SIDEBAR (Spotify / Apple Music / TIDAL / YouTube Music / SoundCloud / Deezer / Amazon)
+// ═══════════════════════════════════════
+const MUSIC_SERVICES=[
+  {id:"spotify",name:"Spotify",url:"open.spotify.com",domain:"spotify.com"},
+  {id:"apple",name:"Apple Music",url:"music.apple.com",domain:"music.apple.com"},
+  {id:"tidal",name:"TIDAL",url:"listen.tidal.com",domain:"tidal.com"},
+  {id:"ytmusic",name:"YouTube Music",url:"music.youtube.com",domain:"music.youtube.com"},
+  {id:"soundcloud",name:"SoundCloud",url:"soundcloud.com",domain:"soundcloud.com"},
+  {id:"deezer",name:"Deezer",url:"www.deezer.com",domain:"deezer.com"},
+  {id:"amazon",name:"Amazon Music",url:"music.amazon.com",domain:"music.amazon.com"},
+];
+// Each service's own buttons (the page is proxied on our origin, so we can press them for you).
+const MUSIC_SEL={
+  spotify:{play:'[data-testid="control-button-playpause"]',next:'[data-testid="control-button-skip-forward"]',prev:'[data-testid="control-button-skip-back"]'},
+  apple:{play:'button[data-testid="play-pause-button"],.playback-play__play,.playback-play__pause',next:'button[data-testid="next-button"],.playback-controls__next',prev:'button[data-testid="previous-button"],.playback-controls__prev'},
+  tidal:{play:'[data-test="play"],[data-test="pause"]',next:'[data-test="next"]',prev:'[data-test="previous"]'},
+  ytmusic:{play:'#play-pause-button',next:'.next-button',prev:'.previous-button'},
+  soundcloud:{play:'.playControl',next:'.skipControl__next',prev:'.skipControl__previous'},
+  deezer:{play:'[data-testid="play_button_play"],[data-testid="play_button_pause"]',next:'[data-testid="next_track_button"]',prev:'[data-testid="previous_track_button"]'},
+  amazon:{play:'music-button[icon-name="play"],music-button[icon-name="pause"]',next:'music-button[icon-name="next"]',prev:'music-button[icon-name="previous"]'},
+};
+let musicService=localStorage.getItem("mathspot_music_service")||"spotify";
+let musicLoadedFor=null;
+let musicPoll=null;
+const ICON_PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+const ICON_PAUSE='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>';
+const ICON_PREV='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5.5v13a1 1 0 0 1-1.54.84L9 13.2a1.4 1.4 0 0 1 0-2.4l9.46-6.14A1 1 0 0 1 20 5.5z"/></svg>';
+const ICON_NEXT='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5.5v13a1 1 0 0 0 1.54.84L15 13.2a1.4 1.4 0 0 0 0-2.4L5.54 4.66A1 1 0 0 0 4 5.5z"/></svg>';
+const ICON_NOTE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+function svcById(id){return MUSIC_SERVICES.find(x=>x.id===id)||MUSIC_SERVICES[0]}
+
+function ensureMusicSide(){
+  if(document.getElementById("music-side"))return;
+  const vol=localStorage.getItem("mathspot_music_vol")||"0.8";
+  document.getElementById("desktop").insertAdjacentHTML("beforeend",`
+    <aside class="music-side" id="music-side">
+      <div class="ms-head">
+        <div class="ms-art" id="ms-art">${ICON_NOTE}</div>
+        <div class="ms-now"><div class="ms-now-t" id="ms-title">Music</div><div class="ms-now-a" id="ms-artist">Pick a service below</div></div>
+        <button class="ms-iconbtn" onclick="reloadMusic()" title="Reload player"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
+        <button class="ms-iconbtn" onclick="toggleMusic(false)" title="Hide (keeps playing)"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div class="ms-services" id="ms-services"></div>
+      <div class="ms-frame"><div class="ms-wrap" id="ms-wrap" style="position:absolute;inset:0"></div></div>
+      <div class="ms-controls">
+        <button class="mc-btn" onclick="musicCmd('prev')" title="Previous">${ICON_PREV}</button>
+        <button class="mc-btn play" id="ms-play" onclick="musicCmd('play')" title="Play / Pause">${ICON_PLAY}</button>
+        <button class="mc-btn" onclick="musicCmd('next')" title="Next">${ICON_NEXT}</button>
+        <div class="mc-vol"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" min="0" max="1" step="0.02" value="${vol}" oninput="setMusicVolume(this.value)"></div>
+      </div>
+      <div class="ms-hint">Sign in to your service inside the panel. Hiding the panel keeps the music playing. If a control doesn't respond, use the player's own buttons.</div>
+    </aside>
+    <div class="music-menu" id="music-menu" onclick="event.stopPropagation()"></div>`);
+  renderMusicServices();
+}
+function renderMusicServices(){
+  const el=document.getElementById("ms-services");if(!el)return;
+  el.innerHTML=MUSIC_SERVICES.map(m=>`<button class="ms-chip${m.id===musicService?" on":""}" onclick="loadMusic('${m.id}')"><img src="https://www.google.com/s2/favicons?sz=32&domain=${m.domain}" onerror="this.style.display='none'">${m.name}</button>`).join("");
+}
+function loadMusic(id){
+  musicService=id;localStorage.setItem("mathspot_music_service",id);
+  renderMusicServices();renderMusicMenu();
+  const wrap=document.getElementById("ms-wrap");if(!wrap)return;
+  const svc=svcById(id);
+  if(!proxyReady){
+    wrap.innerHTML=LOADING_HTML;
+    if(proxyError)showProxyError(proxyError);
+    waitForProxy().then(()=>{if(musicService===id)loadMusic(id)});
+    return;
+  }
+  musicLoadedFor=id;
+  wrap.innerHTML=`<iframe class="music-frame" src="${proxyUrl("https://"+svc.url)}" ${FRAME_ATTRS}></iframe>`;
+  setMusicNow(svc.name,"Loading…",null);
+}
+function reloadMusic(){musicLoadedFor=null;loadMusic(musicService)}
+function toggleMusic(force){
+  ensureMusicSide();
+  const side=document.getElementById("music-side");
+  const open=typeof force==="boolean"?force:!side.classList.contains("open");
+  side.classList.toggle("open",open);
+  document.body.classList.toggle("music-open",open);
+  if(open&&musicLoadedFor!==musicService)loadMusic(musicService);
+  startMusicPoll();
+  renderMusicMenu();
+}
+function musicFrame(){return document.querySelector(".music-frame")}
+function musicWin(){const f=musicFrame();try{return f&&f.contentWindow}catch(e){return null}}
+function musicDoc(){const f=musicFrame();try{return f&&f.contentDocument}catch(e){return null}}
+function findMedia(d){
+  if(!d)return null;
+  const all=[...d.querySelectorAll("audio,video")];
+  return all.find(m=>!m.paused)||all[0]||null;
+}
+function musicCmd(cmd){
+  const d=musicDoc();
+  if(!d){toggleMusic(true);musicToast("Open a music service first");return}
+  const sel=(MUSIC_SEL[musicService]||{})[cmd];
+  let btn=null;try{btn=sel&&d.querySelector(sel)}catch(e){}
+  if(btn){btn.click();setTimeout(updateMusicUI,350);return}
+  const m=findMedia(d);
+  if(m){
+    if(cmd==="play"){m.paused?m.play().catch(()=>{}):m.pause()}
+    else if(cmd==="next")m.currentTime=Math.min(m.duration||m.currentTime+15,m.currentTime+15);
+    else if(cmd==="prev")m.currentTime=Math.max(0,m.currentTime-15);
+    setTimeout(updateMusicUI,200);return;
+  }
+  musicToast("Start a song in the player first");
+}
+function setMusicVolume(v){
+  localStorage.setItem("mathspot_music_vol",v);
+  document.querySelectorAll('.music-side input[type=range],.music-menu input[type=range]').forEach(i=>{if(i.value!==String(v))i.value=v});
+  const d=musicDoc();if(d)d.querySelectorAll("audio,video").forEach(m=>{m.volume=Math.max(0,Math.min(1,+v))});
+}
+function musicToast(t){
+  const el=document.createElement("div");el.className="ms-toast";el.textContent=t;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1800);
+}
+let musicState={playing:false,title:"",artist:"",art:null};
+function setMusicNow(title,artist,art){
+  musicState.title=title;musicState.artist=artist;musicState.art=art;
+  const t=document.getElementById("ms-title"),a=document.getElementById("ms-artist"),ar=document.getElementById("ms-art");
+  if(t)t.textContent=title;if(a)a.textContent=artist;
+  if(ar)ar.innerHTML=art?`<img src="${esc(art)}" onerror="this.parentElement.innerHTML=ICON_NOTE">`:ICON_NOTE;
+}
+function updateMusicUI(){
+  const w=musicWin(),d=musicDoc();
+  let playing=false,title=svcById(musicService).name,artist="",art=null;
+  try{
+    const m=findMedia(d);if(m)playing=!m.paused;
+    const md=w&&w.navigator&&w.navigator.mediaSession&&w.navigator.mediaSession.metadata;
+    if(md&&md.title){title=md.title;artist=md.artist||"";const aw=md.artwork&&md.artwork.length?md.artwork[md.artwork.length-1].src:null;art=aw}
+    else if(d&&d.title){title=d.title.replace(/\s*[-|•]\s*(Spotify|Apple Music|TIDAL|YouTube Music|SoundCloud|Deezer|Amazon Music).*$/i,"")||title}
+    const ps=w&&w.navigator&&w.navigator.mediaSession&&w.navigator.mediaSession.playbackState;
+    if(ps==="playing")playing=true;else if(ps==="paused"&&!m)playing=false;
+  }catch(e){}
+  musicState.playing=playing;
+  if(title!==musicState.title||artist!==musicState.artist||art!==musicState.art)setMusicNow(title,artist||(musicDoc()?"":"Not started"),art);
+  const ic=playing?ICON_PAUSE:ICON_PLAY;
+  document.querySelectorAll("#ms-play,#mm-play").forEach(b=>{if(b.dataset.st!==String(playing)){b.innerHTML=ic;b.dataset.st=String(playing)}});
+  const dockBtn=document.getElementById("dock-music");if(dockBtn)dockBtn.classList.toggle("playing",playing);
+}
+function startMusicPoll(){if(!musicPoll)musicPoll=setInterval(()=>{if(musicFrame())updateMusicUI()},1500)}
+
+// Optional mini control menu above the dock
+function musicMenuEnabled(){return localStorage.getItem("mathspot_music_menu")!=="off"}
+function toggleMusicMenu(ev){
+  if(ev)ev.stopPropagation();
+  ensureMusicSide();
+  const m=document.getElementById("music-menu");
+  const open=!m.classList.contains("open");
+  m.classList.toggle("open",open);
+  if(open){renderMusicMenu();startMusicPoll();updateMusicUI()}
+}
+function renderMusicMenu(){
+  const m=document.getElementById("music-menu");if(!m||!m.classList.contains("open"))return;
+  const side=document.getElementById("music-side");
+  const shown=side&&side.classList.contains("open");
+  const vol=localStorage.getItem("mathspot_music_vol")||"0.8";
+  m.innerHTML=`
+    <div class="mm-row">
+      <div class="ms-art" style="width:44px;height:44px">${musicState.art?`<img src="${esc(musicState.art)}">`:ICON_NOTE}</div>
+      <div class="ms-now"><div class="ms-now-t">${esc(musicState.title||svcById(musicService).name)}</div><div class="ms-now-a">${esc(musicState.artist||svcById(musicService).name)}</div></div>
+    </div>
+    <div class="mm-ctrls">
+      <button class="mc-btn" onclick="musicCmd('prev')">${ICON_PREV}</button>
+      <button class="mc-btn play" id="mm-play" onclick="musicCmd('play')">${musicState.playing?ICON_PAUSE:ICON_PLAY}</button>
+      <button class="mc-btn" onclick="musicCmd('next')">${ICON_NEXT}</button>
+    </div>
+    <div class="mc-vol" style="margin:0"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/></svg><input type="range" min="0" max="1" step="0.02" value="${vol}" oninput="setMusicVolume(this.value)"></div>
+    <div class="mm-foot">
+      <select onchange="toggleMusic(true);loadMusic(this.value)">${MUSIC_SERVICES.map(x=>`<option value="${x.id}"${x.id===musicService?" selected":""}>${x.name}</option>`).join("")}</select>
+      <button onclick="toggleMusic();renderMusicMenu()">${shown?"Hide player":"Show player"}</button>
+    </div>`;
+}
+document.addEventListener("click",e=>{
+  const m=document.getElementById("music-menu");
+  if(m&&m.classList.contains("open")&&!e.target.closest("#music-menu")&&!e.target.closest("#dock-music"))m.classList.remove("open");
+});
+function applyMusicMenuSetting(){const b=document.getElementById("dock-music");if(b)b.style.display=musicMenuEnabled()?"":"none"}
 function openMovies(){openMoviesWindow()}
 function openAIChat(){openBrowser("chatgpt.com")}
 
@@ -1803,14 +2132,30 @@ function openSettings(){
       </div>
       <div class="setting-section">
         <h3>Performance</h3>
-        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Caps how many pixels games render. Lower = smoother on slow school devices; higher = sharper. (The game's own frame rate still depends on the device.)</p>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Caps game resolution and frame rate, and turns off heavy blur effects, so games run steadier on school Chromebooks. 720p and lower target 60 fps; 1080p targets 30 fps.</p>
         <div class="setting-row"><label>Game Quality</label>
-          <select onchange="localStorage.setItem('mathspot_quality',this.value);applyQualityAll()">
-            <option value="auto"${currentQuality()==="auto"?" selected":""}>Auto — sharpest</option>
-            <option value="1080"${currentQuality()==="1080"?" selected":""}>1080p — balanced</option>
-            <option value="720"${currentQuality()==="720"?" selected":""}>720p — smoothest</option>
+          <select onchange="setQuality(this.value)">
+            <option value="auto"${currentQuality()==="auto"?" selected":""}>Auto — full quality</option>
+            <option value="1080"${currentQuality()==="1080"?" selected":""}>1080p · 30 fps</option>
+            <option value="720"${currentQuality()==="720"?" selected":""}>720p · 60 fps</option>
+            <option value="480"${currentQuality()==="480"?" selected":""}>480p · 60 fps (slowest devices)</option>
           </select>
         </div>
+      </div>
+      <div class="setting-section">
+        <h3>Music</h3>
+        <div class="setting-row"><label>Default service</label>
+          <select onchange="musicService=this.value;localStorage.setItem('mathspot_music_service',this.value);if(document.getElementById('music-side')&&document.getElementById('music-side').classList.contains('open'))loadMusic(this.value);else renderMusicServices()">
+            ${MUSIC_SERVICES.map(m=>`<option value="${m.id}"${m.id===musicService?" selected":""}>${m.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="setting-row"><label>Music controls in dock</label>
+          <select onchange="localStorage.setItem('mathspot_music_menu',this.value);applyMusicMenuSetting()">
+            <option value="on"${musicMenuEnabled()?" selected":""}>Show</option>
+            <option value="off"${!musicMenuEnabled()?" selected":""}>Hide</option>
+          </select>
+        </div>
+      </div>
       </div>
       <div class="setting-section">
         <h3>Tab Cloaking</h3>
@@ -1857,7 +2202,18 @@ function openSettings(){
 // ═══════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════
-initProxy();applyCloak();setupPanicKey();renderDesktopIcons();
+// Weak device (most school Chromebooks)? Default to 720p · 60 fps until the user picks something.
+if(!localStorage.getItem("mathspot_quality")){
+  const lowEnd=(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
+  if(lowEnd)localStorage.setItem("mathspot_quality","720");
+}
+initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyPerfMode();applyMusicMenuSetting();
+// macOS-style bounce when launching from the dock
+document.getElementById("dock").addEventListener("click",e=>{
+  const ic=e.target.closest(".dock-icon");if(!ic||ic.id==="dock-music")return;
+  ic.classList.remove("bounce");void ic.offsetWidth;ic.classList.add("bounce");
+  setTimeout(()=>ic.classList.remove("bounce"),950);
+});
 // Generated links can carry ?page= to auto-open an app
 (function(){
   const p=new URLSearchParams(location.search).get("page");
