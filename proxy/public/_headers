@@ -1,2 +1,22 @@
 /uv/sw.js
   Service-Worker-Allowed: /
+  Cache-Control: no-cache
+
+/uv/uv.config.js
+  Cache-Control: no-cache
+
+# Proxy engine files are pinned versions — let browsers keep them for a day and refresh quietly in the background.
+/uv/uv.bundle.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/uv/uv.client.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/uv/uv.handler.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/uv/uv.sw.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/baremux/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/epoxy/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/games/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

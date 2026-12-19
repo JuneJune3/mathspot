@@ -6,11 +6,17 @@
 <title>MathSpot</title>
 <meta name="description" content="The place where all math lives is mathspot">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Start the proxy engine downloads right away, in parallel with the page -->
+<link rel="modulepreload" href="/baremux/index.mjs">
+<link rel="preload" href="/uv/uv.bundle.js" as="script">
+<link rel="preload" href="/uv/uv.client.js" as="script">
+<link rel="preload" href="/uv/uv.handler.js" as="script">
+<link rel="dns-prefetch" href="https://wisp-relay-production-193a5569.up.railway.app">
+<link rel="preconnect" href="https://vwwzudjptkryfleepvim.supabase.co" crossorigin>
+<!-- Accounts library and fonts load in the background so they never hold up the first paint -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="initSupabase()"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -350,11 +356,11 @@ a{color:inherit;text-decoration:none}
 .frame-cover.on{display:flex}
 
 /* ═══ PERFORMANCE MODE (720p/1080p/480p) — drop expensive blur so games keep their frame rate ═══ */
-body.perf .window,body.perf .dock,body.perf .start-menu,body.perf .ctx-menu,body.perf .dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.perf .window{background:rgba(22,22,34,0.98)}
-body.perf .dock{background:rgba(24,24,36,0.98)}
-body.perf .window,body.perf .window.focused{box-shadow:0 6px 18px rgba(0,0,0,.45)}
-body.perf .desktop::before,body.perf .desktop::after{display:none}
+body.perf .window,body.perf .dock,body.perf .start-menu,body.perf .ctx-menu,body.perf .dialog,body.lite .window,body.lite .dock,body.lite .start-menu,body.lite .ctx-menu,body.lite .dialog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.perf .window,body.lite .window{background:rgba(22,22,34,0.98)}
+body.perf .dock,body.lite .dock{background:rgba(24,24,36,0.98)}
+body.perf .window,body.perf .window.focused,body.lite .window,body.lite .window.focused{box-shadow:0 6px 18px rgba(0,0,0,.45)}
+body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,body.lite .desktop::after{display:none}
 
 /* scrollbar */
 ::-webkit-scrollbar{width:5px}
@@ -549,10 +555,16 @@ const BOOKMARKS=[
 // ═══════════════════════════════════════
 const SB_URL="https://vwwzudjptkryfleepvim.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3d3p1ZGpwdGtyeWZsZWVwdmltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4Mzk0MjMsImV4cCI6MjEwOTQxNTQyM30.Y9oSffTgK4TZ49MhSnNWOQlGKUiRHqkLbf0RT4pRJVY";
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let sb=null;
 let sbUser=null;
-sb.auth.getSession().then(({data})=>{sbUser=data.session?.user||null;updateAccountIcon()});
-sb.auth.onAuthStateChange((_,session)=>{sbUser=session?.user||null;updateAccountIcon();
+function initSupabase(){
+  if(sb||!window.supabase)return;
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  communityGames=null;
+  sb.auth.getSession().then(({data})=>{sbUser=data.session?.user||null;updateAccountIcon()});
+  sb.auth.onAuthStateChange(onSbAuthChange);
+}
+function onSbAuthChange(_,session){sbUser=session?.user||null;updateAccountIcon();
   communityGames=null;
   if(Object.values(windows).find(w=>w.app==="games"))loadCommunityGames().then(renderGamesWindow);
   if(Object.values(windows).find(w=>w.app==="uploadgames")){
@@ -560,7 +572,7 @@ sb.auth.onAuthStateChange((_,session)=>{sbUser=session?.user||null;updateAccount
     if(isAdmin())loadPendingReview().then(()=>renderUploadGamesWindow());
     renderUploadGamesWindow();
   }
-});
+}
 function updateAccountIcon(){renderDesktopIcons()}
 
 // ═══════════════════════════════════════
@@ -631,24 +643,23 @@ async function initProxy(){
     if(sw&&sw.state!=="activated"){
       await new Promise(r=>{sw.addEventListener("statechange",function(){if(this.state==="activated")r()});setTimeout(r,5000)});
     }
-    if(!navigator.serviceWorker.controller){
-      await new Promise(r=>{navigator.serviceWorker.addEventListener("controllerchange",r,{once:true});setTimeout(r,3000)});
-    }
-    // Find a working wisp relay
-    const wisp=await findWorkingWisp();
-    if(!wisp){
-      console.error("Proxy: all wisp relays blocked");
-      if(proxyRetries<2){proxyRetries++;console.log("Retrying proxy init in 3s...");setTimeout(initProxy,3000)}
-      else showProxyError("relay");
-      return;
-    }
-    activeWisp=wisp;
-    localStorage.setItem("mathspot_wisp",wisp);
-    console.log("Using wisp relay:",wisp);
-    // Set up Epoxy transport via BareMux
+    // (The page itself is outside the worker's /service/ scope, so there's no "controller" to wait for —
+    //  the old 3-second wait here was pure delay on every visit.)
+    // Connect straight to our own relay; only go hunting for a fallback if it turns out to be unreachable.
+    const custom=activeWisp&&!WISP_SERVERS.includes(activeWisp)?activeWisp:null;
+    const wisp=custom||WISP_SERVERS[0];
     const{BareMuxConnection}=await import("/baremux/index.mjs");
     const conn=new BareMuxConnection("/baremux/worker.js");
     await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp}]);
+    activeWisp=wisp;
+    console.log("Proxy ready (UV + Epoxy) via",wisp);
+    testWisp(wisp,6000).then(async ok=>{
+      if(ok)return;
+      console.warn("Relay unreachable, looking for a fallback...");
+      const alt=await findWorkingWisp();
+      if(alt&&alt!==wisp){activeWisp=alt;await conn.setTransport(location.origin+"/epoxy/index.mjs",[{wisp:alt}]);console.log("Switched relay to",alt)}
+      else if(!alt)showProxyError("relay");
+    });
     proxyReady=true;
     proxyRetries=0;
     console.log("Proxy ready (UV + Epoxy transport)");
@@ -1129,6 +1140,7 @@ function loadInTab(id,url){
     f.addEventListener("load",()=>onTabFrameLoad(t,f));
   }
   showFrameCover(wrap,true);
+  watchFirstPaint(t,f);
   applyFrameQuality(f);
 }
 
@@ -1143,6 +1155,18 @@ function retryTab(t,f,why){
   showFrameCover(f.closest(".frame-wrap"),true);
   setTimeout(()=>{f.src=proxyUrl(t.url)},600*t.retries);
   return true;
+}
+// Drop the loading cover as soon as the proxied page has real content (or after 2.5 s), like a normal browser.
+function watchFirstPaint(t,f){
+  const started=Date.now(),wrap=f.closest(".frame-wrap");
+  clearInterval(f._paintWatch);
+  f._paintWatch=setInterval(()=>{
+    let ready=false;
+    try{const d=f.contentDocument;ready=!!(d&&d.location.pathname.startsWith("/service/")&&d.readyState!=="loading"&&d.body&&d.body.childElementCount)}catch(e){ready=true}
+    if(ready||Date.now()-started>2500){clearInterval(f._paintWatch);
+      let err=false;try{err=isUvErrorPage(f.contentDocument)}catch(e){}
+      if(!err)showFrameCover(wrap,false)}
+  },120);
 }
 function onTabFrameLoad(t,f){
   let doc=null;
@@ -1166,7 +1190,10 @@ function onTabFrameLoad(t,f){
 const QUALITY={auto:null,"1080":{w:1920,h:1080,fps:30},"720":{w:1280,h:720,fps:60},"480":{w:854,h:480,fps:60}};
 function currentQuality(){const q=localStorage.getItem("mathspot_quality");return QUALITY.hasOwnProperty(q)?q:"auto"}
 function setQuality(q){localStorage.setItem("mathspot_quality",q);applyPerfMode();applyQualityAll()}
-function applyPerfMode(){document.body.classList.toggle("perf",currentQuality()!=="auto")}
+function applyPerfMode(){document.body.classList.toggle("perf",currentQuality()!=="auto");applyEffects()}
+function isWeakDevice(){return !!((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))}
+function effectsMode(){return localStorage.getItem("mathspot_effects")||"auto"}
+function applyEffects(){const m=effectsMode();document.body.classList.toggle("lite",m==="lite"||(m==="auto"&&isWeakDevice()))}
 function applyFrameQuality(frame){
   if(!frame)return;
   const wrap=frame.closest(".frame-wrap");if(!wrap)return;
@@ -1709,6 +1736,7 @@ function renderAccountWindow(){
   else createWindow({title:"Account",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',app:"account",width:420,height:480,content});
 }
 async function doAuth(mode){
+  if(!sb){initSupabase();if(!sb){const e=document.getElementById("auth-error");if(e){e.textContent="Still loading accounts — try again in a second.";e.style.display="block";e.style.color="var(--danger)"}return}}
   const email=document.getElementById("auth-email")?.value?.trim()||"";
   const pass=document.getElementById("auth-pass")?.value||"";
   const errEl=document.getElementById("auth-error");
@@ -1954,6 +1982,13 @@ function openSettings(){
             <option value="480"${currentQuality()==="480"?" selected":""}>480p — smoothest (slow devices)</option>
           </select>
         </div>
+        <div class="setting-row"><label>Visual effects</label>
+          <select onchange="localStorage.setItem('mathspot_effects',this.value);applyEffects()">
+            <option value="auto"${effectsMode()==="auto"?" selected":""}>Auto${isWeakDevice()?" (lite on this device)":""}</option>
+            <option value="full"${effectsMode()==="full"?" selected":""}>Full — glass blur</option>
+            <option value="lite"${effectsMode()==="lite"?" selected":""}>Lite — fastest</option>
+          </select>
+        </div>
       </div>
       <div class="setting-section">
         <h3>Tab Cloaking</h3>
@@ -2000,7 +2035,7 @@ function openSettings(){
 // ═══════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════
-initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyPerfMode();
+initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyPerfMode();initSupabase();
 // macOS-style bounce when launching from the dock
 document.getElementById("dock").addEventListener("click",e=>{
   const ic=e.target.closest(".dock-icon");if(!ic)return;
