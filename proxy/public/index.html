@@ -82,14 +82,15 @@ a{color:inherit;text-decoration:none}
 /* ═══ TASKBAR / DOCK (Win12 floating) ═══ */
 .taskbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);height:52px;display:flex;align-items:center;justify-content:center;z-index:1000}
 .dock{display:flex;align-items:center;gap:2px;height:48px;padding:4px 12px;background:rgba(20,20,32,0.72);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,0.03) inset}
-.dock-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .15s;transform-origin:50% 100%;font-size:18px;position:relative;will-change:transform}
+.dock-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;transition:transform .15s ease,background .15s;font-size:18px;position:relative;will-change:transform}
 .dock-icon img,.start-item .si-icon img{width:22px;height:22px;border-radius:4px;object-fit:contain}
-.dock-icon:hover{transform:scale(1.38) translateY(-7px);background:rgba(255,255,255,0.06)}
-.dock-icon:hover + .dock-icon,.dock-icon:has(+ .dock-icon:hover){transform:scale(1.16) translateY(-3px)}
-.dock-icon.bounce{animation:dockBounce .9s cubic-bezier(.3,.7,.4,1)}
-@keyframes dockBounce{0%,100%{transform:none}25%{transform:translateY(-16px)}50%{transform:translateY(0)}68%{transform:translateY(-6px)}84%{transform:translateY(0)}}
-.dock-icon:active{transform:scale(1.2) translateY(-4px)}
-.dock-icon.active::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:16px;height:3px;border-radius:2px;background:var(--accent)}
+.dock-icon:hover{background:rgba(255,255,255,0.08)}
+.dock-icon:active{transform:scale(.9);transition-duration:.08s}
+.dock-icon[data-app].running{background:rgba(255,255,255,0.04)}
+.dock-icon[data-app]::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:0;height:3px;border-radius:2px;background:rgba(255,255,255,0.55);transition:width .22s cubic-bezier(.2,.8,.2,1),background .2s}
+.dock-icon[data-app].running::after{width:6px}
+.dock-icon[data-app].active{background:rgba(255,255,255,0.09)}
+.dock-icon[data-app].active::after{width:16px;background:var(--accent)}
 .dock-sep{width:1px;height:20px;background:rgba(255,255,255,0.06);margin:0 4px}
 .dock-tray{display:flex;align-items:center;gap:4px;margin-left:4px;font-size:11px;color:var(--muted);font-weight:400;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}
 .dock-tray:hover{background:rgba(255,255,255,0.06)}
@@ -98,7 +99,7 @@ a{color:inherit;text-decoration:none}
 .tray-date{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;font-size:11px;color:rgba(255,255,255,0.55)}
 
 /* ═══ WINDOWS (Win12 mica style) ═══ */
-.window{position:absolute;background:rgba(22,22,34,0.78);backdrop-filter:blur(40px) saturate(1.5);border:1px solid rgba(255,255,255,0.07);border-radius:var(--win-radius);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,0.04) inset;min-width:400px;min-height:300px;z-index:100;transition:box-shadow .2s,border-color .2s}
+.window{position:absolute;background:rgba(22,22,34,0.78);backdrop-filter:blur(40px) saturate(1.5);border:1px solid rgba(255,255,255,0.07);border-radius:var(--win-radius);display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,0.04) inset;min-width:320px;min-height:220px;z-index:100;transition:box-shadow .2s,border-color .2s}
 .window.focused{box-shadow:0 16px 56px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.06) inset;border-color:rgba(255,255,255,0.1);z-index:200}
 .window.maximized{top:0!important;left:0!important;width:100vw!important;height:calc(100vh - 68px)!important;border-radius:0;border:none}
 .win-titlebar{height:36px;display:flex;align-items:center;gap:8px;padding:0 14px;cursor:grab;flex-shrink:0;background:rgba(0,0,0,0.12);border-bottom:1px solid rgba(255,255,255,0.04)}
@@ -241,16 +242,42 @@ a{color:inherit;text-decoration:none}
 .upload-tab{padding:10px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
 .upload-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 
-/* ═══ WINDOW ANIMATIONS (macOS-style springs + genie) ═══ */
-.window.win-opening{animation:winOpen .46s cubic-bezier(.34,1.45,.64,1)}
-@keyframes winOpen{0%{opacity:0;transform:scale(.72)}55%{opacity:1}100%{opacity:1;transform:none}}
-.window.win-closing{animation:winClose .22s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
-@keyframes winClose{to{opacity:0;transform:scale(.86)}}
-.window.win-minimizing{animation:winMin .52s cubic-bezier(.55,.05,.7,.35) forwards;pointer-events:none}
-@keyframes winMin{0%{opacity:1;transform:none}38%{opacity:1;transform:scale(.62,.9)}100%{opacity:0;transform:scale(.04,.03)}}
-.window.win-restoring{animation:winRestore .5s cubic-bezier(.25,.9,.35,1.08)}
-@keyframes winRestore{0%{opacity:0;transform:scale(.04,.03)}55%{opacity:1;transform:scale(.62,.9)}100%{opacity:1;transform:none}}
-.window.win-resizing{transition:top .38s cubic-bezier(.34,1.25,.64,1),left .38s cubic-bezier(.34,1.25,.64,1),width .38s cubic-bezier(.34,1.25,.64,1),height .38s cubic-bezier(.34,1.25,.64,1),border-radius .3s}
+/* ═══ WINDOW ANIMATIONS (Windows 11 style) ═══ */
+.window.win-opening{animation:winOpen .2s cubic-bezier(.1,.9,.2,1)}
+@keyframes winOpen{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.window.win-closing{animation:winClose .16s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+@keyframes winClose{to{opacity:0;transform:scale(.94)}}
+.window.win-minimizing{animation:winMin .26s cubic-bezier(.5,0,.75,.2) forwards;pointer-events:none}
+@keyframes winMin{to{opacity:0;transform:scale(.55) translateY(40%)}}
+.window.win-restoring{animation:winRestore .26s cubic-bezier(.1,.9,.2,1)}
+@keyframes winRestore{from{opacity:0;transform:scale(.55) translateY(40%)}to{opacity:1;transform:none}}
+.window.win-resizing{transition:top .22s cubic-bezier(.1,.9,.2,1),left .22s cubic-bezier(.1,.9,.2,1),width .22s cubic-bezier(.1,.9,.2,1),height .22s cubic-bezier(.1,.9,.2,1),border-radius .2s}
+/* Resize handles */
+.rz{position:absolute;z-index:5;touch-action:none}
+.rz-n,.rz-s{left:8px;right:8px;height:6px;cursor:ns-resize}.rz-n{top:-3px}.rz-s{bottom:-3px}
+.rz-e,.rz-w{top:8px;bottom:8px;width:6px;cursor:ew-resize}.rz-e{right:-3px}.rz-w{left:-3px}
+.rz-ne,.rz-nw,.rz-se,.rz-sw{width:14px;height:14px}
+.rz-ne{top:-4px;right:-4px;cursor:nesw-resize}.rz-sw{bottom:-4px;left:-4px;cursor:nesw-resize}
+.rz-nw{top:-4px;left:-4px;cursor:nwse-resize}.rz-se{bottom:-4px;right:-4px;cursor:nwse-resize}
+.window.maximized .rz{display:none}
+.window{overflow:visible}
+.window>.win-titlebar{border-radius:var(--win-radius) var(--win-radius) 0 0}
+.window>.win-body{border-radius:0 0 var(--win-radius) var(--win-radius);overflow:auto}
+.window.maximized>.win-titlebar,.window.maximized>.win-body{border-radius:0}
+body.win-dragging iframe{pointer-events:none}
+body.win-dragging{user-select:none}
+.window.snapped{border-radius:6px}
+/* Snap preview + snap layouts flyout */
+#snap-preview{position:fixed;z-index:150;border-radius:10px;background:rgba(124,106,239,0.16);border:1px solid rgba(124,106,239,0.55);backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:all .18s cubic-bezier(.1,.9,.2,1)}
+#snap-preview.on{opacity:1}
+#snap-flyout{position:fixed;z-index:4000;display:none;gap:10px;padding:10px;background:rgba(32,32,44,0.96);border:1px solid rgba(255,255,255,0.1);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:ctxFadeIn .15s ease}
+#snap-flyout.on{display:flex}
+.snap-lay{display:grid;gap:3px;width:78px;height:52px;padding:3px;border-radius:6px;background:rgba(255,255,255,0.04)}
+.snap-lay.halves{grid-template-columns:1fr 1fr}
+.snap-lay.quarters{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.snap-lay.thirds{grid-template-columns:2fr 1fr}
+.snap-zone{border-radius:3px;background:rgba(255,255,255,0.12);cursor:pointer;transition:background .12s}
+.snap-zone:hover{background:var(--accent)}
 @media (prefers-reduced-motion:reduce){.window.win-opening,.window.win-closing,.window.win-minimizing,.window.win-restoring{animation-duration:.01s}.window.win-resizing{transition:none}}
 
 /* ═══ LINK GENERATOR GRID ═══ */
@@ -387,12 +414,13 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".3"/></svg>
       </div>
       <div class="dock-sep"></div>
-      <div class="dock-icon" onclick="openBrowser()" title="Browser"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
-      <div class="dock-icon" onclick="openGames()" title="Games"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
+      <div class="dock-icon" data-app="browser" onclick="dockApp('browser',()=>openBrowser())" title="Browser"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
+      <div class="dock-icon" data-app="links" onclick="dockApp('links',openLinks)" title="Link Generator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+      <div class="dock-icon" data-app="games" onclick="dockApp('games',openGames)" title="Games"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
       <div class="dock-icon" onclick="openMusic()" title="Spotify"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
-      <div class="dock-icon" onclick="openMovies()" title="Movies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
+      <div class="dock-icon" data-app="movies" onclick="dockApp('movies',openMovies)" title="Movies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
       <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
-      <div class="dock-icon" onclick="openSettings()" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      <div class="dock-icon" data-app="settings" onclick="dockApp('settings',openSettings)" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="dock-sep"></div>
       <div class="dock-tray" id="dock-tray">
         <div class="tray-icons">
@@ -796,7 +824,7 @@ function renderWindow(w){
     el.style.height=w.height+"px";
     el.style.left=w.x+"px";
     el.style.top=w.y+"px";
-    el.onmousedown=()=>focusWindow(w.id);
+    el.addEventListener("pointerdown",()=>{if(focusedWinId!==w.id)focusWindow(w.id)});
     document.getElementById("desktop").insertBefore(el,document.querySelector(".taskbar"));
     isNew=true;
   }
@@ -805,13 +833,15 @@ function renderWindow(w){
       <span class="win-title">${w.icon?'<span style="margin-right:6px">'+w.icon+'</span>':""}${w.title}</span>
       <div class="win-controls">
         <button class="win-ctrl minimize" onclick="event.stopPropagation();minimizeWindow('${w.id}')"></button>
-        <button class="win-ctrl maximize" onclick="event.stopPropagation();toggleMaximize('${w.id}')"></button>
+        <button class="win-ctrl maximize" onclick="event.stopPropagation();hideSnapFlyout();toggleMaximize('${w.id}')" onmouseenter="queueSnapFlyout(this,'${w.id}')" onmouseleave="cancelSnapFlyout()"></button>
         <button class="win-ctrl close" onclick="event.stopPropagation();closeWindow('${w.id}')"></button>
       </div>
     </div>
-    <div class="win-body" id="${w.id}-body">${w.content}</div>`;
+    <div class="win-body" id="${w.id}-body">${w.content}</div>
+    ${["n","s","e","w","ne","nw","se","sw"].map(d=>`<div class="rz rz-${d}" data-d="${d}"></div>`).join("")}`;
   if(isNew){
     makeDraggable(el,w);
+    makeResizable(el,w);
     playAnim(el,"win-opening");
   }
   if(w.maximized)el.classList.add("maximized");
@@ -838,8 +868,10 @@ function playAnim(el,cls,done){
 }
 // Point the transform origin at the taskbar so minimize/restore shrink toward it
 function originToTaskbar(el){
-  const r=el.getBoundingClientRect();
-  el.style.transformOrigin=(window.innerWidth/2-r.left)+"px "+(window.innerHeight-30-r.top)+"px";
+  const r=el.getBoundingClientRect(),w=windows[el.id];
+  const btn=w&&document.querySelector('.dock-icon[data-app="'+w.app+'"]');
+  const b=btn?btn.getBoundingClientRect():{left:window.innerWidth/2-20,width:40,top:window.innerHeight-40};
+  el.style.transformOrigin=(b.left+b.width/2-r.left)+"px "+(b.top-r.top)+"px";
 }
 
 function closeWindow(id){
@@ -859,6 +891,7 @@ function minimizeWindow(id){
   const el=document.getElementById(id);
   originToTaskbar(el);
   playAnim(el,"win-minimizing",()=>{if(w.minimized)el.style.display="none"});
+  if(focusedWinId===id){el.classList.remove("focused");focusedWinId=null}
   updateDock();
 }
 
@@ -876,38 +909,154 @@ function toggleMaximize(id){
   const w=windows[id];if(!w)return;
   w.maximized=!w.maximized;
   const el=document.getElementById(id);
+  if(w.maximized&&w.snapped){w.snapped=false;el.classList.remove("snapped")}
   el.classList.add("win-resizing");
   el.classList.toggle("maximized",w.maximized);
   setTimeout(()=>{el.classList.remove("win-resizing");el.querySelectorAll(".browser-frame").forEach(applyFrameQuality)},400);
 }
 
+function workArea(){return{x:0,y:0,w:window.innerWidth,h:window.innerHeight-68}}
+function zoneRect(z){
+  const A=workArea(),hw=Math.round(A.w/2),hh=Math.round(A.h/2),tw=Math.round(A.w*2/3);
+  return({left:{x:0,y:0,w:hw,h:A.h},right:{x:hw,y:0,w:A.w-hw,h:A.h},
+    tl:{x:0,y:0,w:hw,h:hh},tr:{x:hw,y:0,w:A.w-hw,h:hh},bl:{x:0,y:hh,w:hw,h:A.h-hh},br:{x:hw,y:hh,w:A.w-hw,h:A.h-hh},
+    twothirds:{x:0,y:0,w:tw,h:A.h},third:{x:tw,y:0,w:A.w-tw,h:A.h},max:{x:0,y:0,w:A.w,h:A.h}})[z];
+}
+function zoneAt(x,y){
+  const E=6,A=workArea();
+  if(y<=E)return"max";
+  if(x<=E)return y<A.h*0.22?"tl":y>A.h*0.78?"bl":"left";
+  if(x>=window.innerWidth-E-1)return y<A.h*0.22?"tr":y>A.h*0.78?"br":"right";
+  return null;
+}
+function snapPreview(z){
+  let p=document.getElementById("snap-preview");
+  if(!p){p=document.createElement("div");p.id="snap-preview";document.getElementById("desktop").appendChild(p)}
+  if(!z){p.classList.remove("on");return}
+  const r=zoneRect(z),g=6;
+  Object.assign(p.style,{left:r.x+g+"px",top:r.y+g+"px",width:r.w-2*g+"px",height:r.h-2*g+"px"});
+  p.classList.add("on");
+}
+function setWinRect(w,el,r){
+  el.style.left=r.x+"px";el.style.top=r.y+"px";el.style.width=r.w+"px";el.style.height=r.h+"px";
+  w.x=r.x;w.y=r.y;w.width=r.w;w.height=r.h;
+}
+function snapWindow(id,z){
+  const w=windows[id],el=document.getElementById(id);if(!w||!el)return;
+  if(z==="max"){if(!w.maximized)toggleMaximize(id);return}
+  if(w.maximized){w.maximized=false;el.classList.remove("maximized")}
+  if(!w.snapped)w.prev={w:w.width,h:w.height,x:w.x,y:w.y};
+  el.classList.add("win-resizing");
+  setWinRect(w,el,zoneRect(z));
+  w.snapped=z;el.classList.add("snapped");
+  focusWindow(id);
+  setTimeout(()=>{el.classList.remove("win-resizing");el.querySelectorAll(".browser-frame").forEach(applyFrameQuality)},240);
+}
 function makeDraggable(el,w){
-  let dragging=false,ox,oy;
   const bar=el.querySelector(".win-titlebar");
-  bar.addEventListener("mousedown",e=>{
-    if(e.target.closest(".win-controls"))return;
-    if(w.maximized)return;
-    dragging=true;ox=e.clientX-el.offsetLeft;oy=e.clientY-el.offsetTop;
+  bar.style.touchAction="none";
+  bar.addEventListener("pointerdown",e=>{
+    if(e.button!==0||e.target.closest(".win-controls"))return;
     focusWindow(w.id);
+    const sx=e.clientX,sy=e.clientY;let moved=false,zone=null;
+    let ox=e.clientX-el.offsetLeft,oy=e.clientY-el.offsetTop;
+    bar.setPointerCapture(e.pointerId);
+    const move=ev=>{
+      if(!moved){
+        if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;
+        moved=true;document.body.classList.add("win-dragging");
+        // Dragging a maximized or snapped window pops it back to its old size under the cursor (like Windows)
+        if(w.maximized||w.snapped){
+          const r=el.getBoundingClientRect(),ratio=(ev.clientX-r.left)/r.width;
+          const prev=w.prev||{w:Math.min(900,r.width),h:Math.min(600,r.height)};
+          if(w.maximized){w.maximized=false;el.classList.remove("maximized")}
+          w.snapped=false;el.classList.remove("snapped");
+          el.style.width=prev.w+"px";el.style.height=prev.h+"px";w.width=prev.w;w.height=prev.h;
+          ox=prev.w*ratio;oy=ev.clientY-r.top;
+        }
+      }
+      const nx=Math.round(ev.clientX-ox),ny=Math.round(Math.max(0,Math.min(window.innerHeight-110,ev.clientY-oy)));
+      el.style.left=nx+"px";el.style.top=ny+"px";w.x=nx;w.y=ny;
+      const z=zoneAt(ev.clientX,ev.clientY);
+      if(z!==zone){zone=z;snapPreview(z)}
+    };
+    const up=()=>{
+      bar.removeEventListener("pointermove",move);
+      document.body.classList.remove("win-dragging");
+      snapPreview(null);
+      if(moved&&zone)snapWindow(w.id,zone);
+    };
+    bar.addEventListener("pointermove",move);
+    bar.addEventListener("pointerup",up,{once:true});
+    bar.addEventListener("pointercancel",up,{once:true});
   });
-  document.addEventListener("mousemove",e=>{
-    if(!dragging)return;
-    const nx=e.clientX-ox,ny=e.clientY-oy;
-    el.style.left=nx+"px";el.style.top=ny+"px";
-    w.x=nx;w.y=ny;
-  });
-  document.addEventListener("mouseup",()=>{dragging=false});
   bar.addEventListener("dblclick",e=>{if(!e.target.closest(".win-controls"))toggleMaximize(w.id)});
+}
+function makeResizable(el,w){
+  el.querySelectorAll(".rz").forEach(h=>{
+    h.addEventListener("pointerdown",e=>{
+      if(e.button!==0||w.maximized)return;
+      e.preventDefault();e.stopPropagation();
+      focusWindow(w.id);
+      const d=h.dataset.d,sx=e.clientX,sy=e.clientY,r0={x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight};
+      const MW=320,MH=220;
+      h.setPointerCapture(e.pointerId);
+      document.body.classList.add("win-dragging");
+      if(w.snapped){w.snapped=false;el.classList.remove("snapped")}
+      const move=ev=>{
+        const dx=ev.clientX-sx,dy=ev.clientY-sy;let{x,y,w:W,h:H}=r0;
+        if(d.includes("e"))W=Math.max(MW,r0.w+dx);
+        if(d.includes("s"))H=Math.max(MH,r0.h+dy);
+        if(d.includes("w")){W=Math.max(MW,r0.w-dx);x=r0.x+r0.w-W}
+        if(d.includes("n")){H=Math.max(MH,r0.h-dy);y=Math.max(0,r0.y+r0.h-H);H=r0.y+r0.h-y}
+        setWinRect(w,el,{x,y,w:W,h:H});
+      };
+      const up=()=>{
+        h.removeEventListener("pointermove",move);
+        document.body.classList.remove("win-dragging");
+        el.querySelectorAll(".browser-frame").forEach(applyFrameQuality);
+      };
+      h.addEventListener("pointermove",move);
+      h.addEventListener("pointerup",up,{once:true});
+      h.addEventListener("pointercancel",up,{once:true});
+    });
+  });
+}
+// Windows 11 "snap layouts": hover the maximize button
+let _snapT=null;
+function queueSnapFlyout(btn,id){clearTimeout(_snapT);_snapT=setTimeout(()=>showSnapFlyout(btn,id),450)}
+function cancelSnapFlyout(){clearTimeout(_snapT);_snapT=setTimeout(()=>{const f=document.getElementById("snap-flyout");if(f&&!f.matches(":hover"))hideSnapFlyout()},300)}
+function hideSnapFlyout(){clearTimeout(_snapT);const f=document.getElementById("snap-flyout");if(f)f.classList.remove("on")}
+function showSnapFlyout(btn,id){
+  let f=document.getElementById("snap-flyout");
+  if(!f){f=document.createElement("div");f.id="snap-flyout";document.body.appendChild(f);f.addEventListener("mouseleave",hideSnapFlyout)}
+  const Z=(z)=>`<div class="snap-zone" onclick="hideSnapFlyout();snapWindow('${id}','${z}')"></div>`;
+  f.innerHTML=`<div class="snap-lay halves">${Z("left")}${Z("right")}</div><div class="snap-lay thirds">${Z("twothirds")}${Z("third")}</div><div class="snap-lay quarters">${Z("tl")}${Z("tr")}${Z("bl")}${Z("br")}</div>`;
+  const r=btn.getBoundingClientRect();
+  f.classList.add("on");
+  const fw=f.offsetWidth;
+  f.style.left=Math.max(8,Math.min(window.innerWidth-fw-8,r.left+r.width/2-fw/2))+"px";
+  f.style.top=(r.bottom+6)+"px";
 }
 
 // ═══════════════════════════════════════
 // DOCK
 // ═══════════════════════════════════════
 function updateDock(){
-  // Update active indicators on dock icons
-  const apps=["browser","games","music","movies","ai-chat","upload","settings"];
-  const icons=document.querySelectorAll(".dock-icon");
-  // The dock icons are static, just update active states
+  document.querySelectorAll(".dock-icon[data-app]").forEach(ic=>{
+    const ws=Object.values(windows).filter(x=>x.app===ic.dataset.app);
+    ic.classList.toggle("running",ws.length>0);
+    ic.classList.toggle("active",ws.some(x=>x.id===focusedWinId&&!x.minimized));
+  });
+}
+// Taskbar button: open the app, or bring it forward, or minimize it if it's already in front (Windows behaviour)
+function dockApp(app,opener){
+  const ws=Object.values(windows).filter(x=>x.app===app);
+  if(!ws.length)return opener();
+  const w=ws[ws.length-1];
+  if(w.minimized)return restoreWindow(w.id);
+  if(w.id===focusedWinId)return minimizeWindow(w.id);
+  focusWindow(w.id);
 }
 
 // ═══════════════════════════════════════
@@ -926,11 +1075,11 @@ function toggleStart(){
       <div class="start-section-label">Pinned</div>
       <div class="start-grid">
         <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
+        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
         <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
         <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
         <div class="start-item" onclick="toggleStart();openMovies()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div class="si-label">Movies</div></div>
         <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
-        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
         <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
         <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
       </div>
@@ -991,6 +1140,7 @@ function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 // ═══════════════════════════════════════
 const DEFAULT_ICONS=[
   {name:"Browser",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
+  {name:"Links",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',action:"openLinks()"},
   {name:"Games",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
   {name:"Spotify",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
   {name:"Movies",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',action:"openMovies()"},
@@ -999,7 +1149,6 @@ const DEFAULT_ICONS=[
   {name:"Account",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',action:"openAccount()"},
   {name:"Password Bank",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',action:"openVault()"},
   {name:"Upload Games",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',action:"openUploadGames()"},
-  {name:"Links",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',action:"openLinks()"},
 ];
 
 function renderDesktopIcons(){
@@ -1210,7 +1359,11 @@ function applyFrameQuality(frame){
 }
 function applyFpsCap(){}
 function applyQualityAll(){document.querySelectorAll(".browser-frame").forEach(applyFrameQuality)}
-let _qTimer;window.addEventListener("resize",()=>{clearTimeout(_qTimer);_qTimer=setTimeout(applyQualityAll,120)});
+let _qTimer;window.addEventListener("resize",()=>{clearTimeout(_qTimer);_qTimer=setTimeout(()=>{
+  Object.values(windows).forEach(w=>{const el=document.getElementById(w.id);if(!el)return;
+    if(w.snapped)setWinRect(w,el,zoneRect(w.snapped));
+    else if(!w.maximized&&w.x>window.innerWidth-80){w.x=Math.max(0,window.innerWidth-w.width);el.style.left=w.x+"px"}});
+  applyQualityAll()},120)});
 
 function openBrowser(url){
   const w=browserWin();
@@ -2036,12 +2189,6 @@ function openSettings(){
 // INIT
 // ═══════════════════════════════════════
 initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyPerfMode();initSupabase();
-// macOS-style bounce when launching from the dock
-document.getElementById("dock").addEventListener("click",e=>{
-  const ic=e.target.closest(".dock-icon");if(!ic)return;
-  ic.classList.remove("bounce");void ic.offsetWidth;ic.classList.add("bounce");
-  setTimeout(()=>ic.classList.remove("bounce"),950);
-});
 // Generated links can carry ?page= to auto-open an app
 (function(){
   const p=new URLSearchParams(location.search).get("page");
