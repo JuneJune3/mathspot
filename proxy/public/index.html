@@ -397,6 +397,14 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 .chat-room:hover{background:rgba(255,255,255,0.05);color:var(--fg)}
 .chat-room.on{background:rgba(124,106,239,0.16);color:var(--fg)}
 .chat-room b{font-weight:400;color:var(--muted)}
+.chat-side{overflow-y:auto}
+.chat-side-btns{display:flex;gap:6px;padding:6px 4px 0}
+.chat-side-btns button{flex:1;height:30px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);font-size:12px;color:var(--fg)}
+.chat-side-btns button:hover{background:rgba(255,255,255,0.09)}
+.chat-code{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:1.5px;padding:3px 8px;border-radius:6px;background:rgba(251,191,36,0.12);color:#fbbf24}
+.chat-mini{height:26px;padding:0 10px;border-radius:7px;background:rgba(255,255,255,0.06);font-size:11.5px;font-weight:500;color:var(--fg)}
+.chat-mini.danger{color:#f87171;background:rgba(239,68,68,0.1)}
+.chat-head{flex-wrap:nowrap;min-width:0}
 .chat-me{margin-top:auto;padding:10px 8px 2px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;color:var(--muted);line-height:1.5}
 .chat-me strong{display:block;color:var(--fg);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .chat-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -1908,7 +1916,9 @@ async function reviewSubmission(id,decision){
 // CHAT ROOM (Supabase realtime) — signed-in users, nicknames only, no emails shown
 // ═══════════════════════════════════════
 const CHAT_ROOMS=[["general","General"],["games","Games"],["help","Help"]];
-let chatRoom="general",chatMsgs=[],chatChannel=null,chatNick=null,chatState="loading";
+let chatRoom="general",chatMsgs=[],chatChannel=null,chatNick=null,chatState="loading",chatPriv=[],chatPanel=null;
+const isPublicRoom=r=>CHAT_ROOMS.some(x=>x[0]===r);
+const privRoom=r=>chatPriv.find(x=>x.id===r);
 const CHAT_BLOCK=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|nigg\w*|fag\w*|retard\w*|whore\w*|slut\w*|dick\w*|pussy\w*|asshole\w*)\b/gi;
 function chatClean(t){return String(t).replace(CHAT_BLOCK,m=>m[0]+"•".repeat(Math.max(1,m.length-1)))}
 function openChat(){
@@ -1926,8 +1936,9 @@ async function chatInit(){
   if(error){chatState=/does not exist|schema cache|relation/i.test(error.message)?"setup":"offline";renderChat();return}
   chatNick=data?data.nickname:null;
   chatState=chatNick?"ready":"nick";
+  if(chatNick)await loadPrivateRooms();
   renderChat();
-  if(chatNick)loadChatRoom(chatRoom);
+  if(chatNick)loadChatRoom(isPublicRoom(chatRoom)||privRoom(chatRoom)?chatRoom:"general");
 }
 async function setNickname(){
   const i=document.getElementById("chat-nick");const nick=(i&&i.value||"").trim();
@@ -1937,10 +1948,10 @@ async function setNickname(){
   CHAT_BLOCK.lastIndex=0;
   const{error}=await sb.from("chat_profiles").insert({nickname:nick});
   if(error){if(msg)msg.textContent=/duplicate|unique/i.test(error.message)?"That nickname is taken":chatErrMsg(error);return}
-  chatNick=nick;chatState="ready";renderChat();loadChatRoom(chatRoom);
+  chatNick=nick;chatState="ready";await loadPrivateRooms();renderChat();loadChatRoom(chatRoom);
 }
 async function loadChatRoom(room){
-  chatRoom=room;chatMsgs=[];renderChat();
+  chatRoom=room;chatMsgs=[];chatPanel=null;renderChat();
   const{data,error}=await sb.from("chat_messages").select("id,room,user_id,name,body,created_at").eq("room",room).order("created_at",{ascending:false}).limit(60);
   if(error){chatState="offline";renderChat();return}
   chatMsgs=(data||[]).reverse();
@@ -1960,6 +1971,47 @@ function subscribeChat(){
     })
     .subscribe();
 }
+// ── Private rooms ──
+async function loadPrivateRooms(){
+  const{data}=await sb.from("chat_rooms").select("id,name,code,owner,created_at").order("created_at");
+  chatPriv=data||[];
+}
+function showChatPanel(kind){chatPanel=kind;renderChat()}
+async function createPrivateRoom(){
+  const i=document.getElementById("chat-room-name"),m=document.getElementById("chat-panel-msg");
+  const name=(i&&i.value||"").trim();
+  if(name.length<2||name.length>30){if(m)m.textContent="Room names are 2–30 characters";return}
+  if(CHAT_BLOCK.test(name)){CHAT_BLOCK.lastIndex=0;if(m)m.textContent="Pick a different name";return}
+  CHAT_BLOCK.lastIndex=0;
+  const{data,error}=await sb.rpc("create_chat_room",{p_name:name});
+  if(error){if(m)m.textContent=chatErrMsg(error);return}
+  if(!privRoom(data.id))chatPriv.push(data);
+  loadChatRoom(data.id);
+  setTimeout(()=>chatNotice("Room created — share code "+data.code+" to invite friends",true),400);
+}
+async function joinPrivateRoom(){
+  const i=document.getElementById("chat-room-code"),m=document.getElementById("chat-panel-msg");
+  const code=(i&&i.value||"").trim().toUpperCase();
+  if(!/^[A-Z0-9]{8}$/.test(code)){if(m)m.textContent="Invite codes are 8 letters/numbers";return}
+  const{data,error}=await sb.rpc("join_chat_room",{p_code:code});
+  if(error){if(m)m.textContent=chatErrMsg(error);return}
+  if(!privRoom(data.id))chatPriv.push(data);
+  loadChatRoom(data.id);
+}
+function copyRoomCode(btn){
+  const r=privRoom(chatRoom);if(!r)return;
+  const done=()=>{const o=btn.textContent;btn.textContent="Copied!";setTimeout(()=>btn.textContent=o,1200)};
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(r.code).then(done).catch(()=>prompt("Invite code:",r.code));else prompt("Invite code:",r.code);
+}
+async function leaveOrDeleteRoom(){
+  const r=privRoom(chatRoom);if(!r)return;
+  const owner=sbUser&&r.owner===sbUser.id;
+  if(!confirm(owner?`Delete "${r.name}" and all its messages for everyone? This can't be undone.`:`Leave "${r.name}"? You can rejoin with the invite code.`))return;
+  const{error}=owner?await sb.from("chat_rooms").delete().eq("id",r.id):await sb.from("chat_members").delete().eq("room_id",r.id).eq("user_id",sbUser.id);
+  if(error){chatNotice(chatErrMsg(error));return}
+  chatPriv=chatPriv.filter(x=>x.id!==r.id);
+  loadChatRoom("general");
+}
 function leaveChat(){if(chatChannel&&sb){try{sb.removeChannel(chatChannel)}catch(e){}}chatChannel=null}
 async function sendChat(){
   const i=document.getElementById("chat-text");if(!i)return;
@@ -1974,7 +2026,7 @@ async function deleteChat(id){
   if(error){chatNotice(chatErrMsg(error));return}
   chatMsgs=chatMsgs.filter(m=>m.id!==id);renderChatMessages();
 }
-function chatNotice(t){const h=document.getElementById("chat-head-note");if(h){h.textContent=t;h.style.color="#f87171";setTimeout(()=>{h.textContent="";},3000)}}
+function chatNotice(t,ok){const h=document.getElementById("chat-head-note");if(h){h.textContent=t;h.style.color=ok?"#4ade80":"#f87171";clearTimeout(h._t);h._t=setTimeout(()=>{h.textContent="";},ok?6000:3000)}}
 function chatTime(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
 function renderChatMessages(stick){
   const list=document.getElementById("chat-list");if(!list)return;
@@ -1999,18 +2051,40 @@ function renderChat(){
   if(chatState==="nick"){wrap.innerHTML=center(`<h3>Pick a nickname</h3>This is what others see — your email stays private.
     <input id="chat-nick" maxlength="20" placeholder="e.g. mathwizard" onkeydown="if(event.key==='Enter')setNickname()"><div id="chat-nick-msg" style="color:#f87171;font-size:12px;min-height:16px"></div><button onclick="setNickname()">Join chat</button>`);
     setTimeout(()=>{const i=document.getElementById("chat-nick");if(i)i.focus()},50);return}
-  const roomName=(CHAT_ROOMS.find(r=>r[0]===chatRoom)||[,"General"])[1];
+  const pr=privRoom(chatRoom);
+  const roomName=pr?pr.name:(CHAT_ROOMS.find(r=>r[0]===chatRoom)||[,"General"])[1];
+  const LOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  const admin=isAdmin();
+  let main;
+  if(chatPanel==="new"||chatPanel==="join"){
+    const isNew=chatPanel==="new";
+    main=`<div class="chat-main"><div class="chat-empty">
+      <h3>${isNew?"New private room":"Join a private room"}</h3>
+      ${isNew?"Only people with the invite code can see and join it.":"Ask a friend for the room's 8-character invite code."}
+      <input id="${isNew?"chat-room-name":"chat-room-code"}" maxlength="${isNew?30:8}" placeholder="${isNew?"Room name, e.g. Study Group":"Invite code"}" style="${isNew?"":"text-transform:uppercase;letter-spacing:2px;font-family:'JetBrains Mono',monospace"}" onkeydown="if(event.key==='Enter')${isNew?"createPrivateRoom()":"joinPrivateRoom()"}">
+      <div id="chat-panel-msg" style="color:#f87171;font-size:12px;min-height:16px"></div>
+      <button onclick="${isNew?"createPrivateRoom()":"joinPrivateRoom()"}">${isNew?"Create room":"Join room"}</button>
+      <div style="margin-top:10px"><a href="#" onclick="event.preventDefault();chatPanel=null;renderChat()" style="color:var(--muted);font-size:12px">Cancel</a></div>
+    </div></div>`;
+  } else {
+    main=`<div class="chat-main">
+      <div class="chat-head">${pr?`<span style="color:#fbbf24;display:grid">${LOCK}</span>`:'<span class="chat-live"></span>#'} ${esc(roomName)}
+        ${pr?`<span class="chat-code" title="Invite code">${esc(pr.code)}</span><button class="chat-mini" onclick="copyRoomCode(this)">Copy code</button><button class="chat-mini danger" onclick="leaveOrDeleteRoom()">${sbUser&&pr.owner===sbUser.id?"Delete":"Leave"}</button>`:""}
+        <span id="chat-head-note" style="margin-left:auto;font-size:11.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>
+      <div class="chat-list" id="chat-list"><div class="chat-empty">Loading messages…</div></div>
+      <div class="chat-input"><input id="chat-text" maxlength="500" placeholder="Message ${pr?"":"#"}${esc(roomName.toLowerCase())}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"><button onclick="sendChat()">Send</button></div>
+    </div>`;
+  }
   wrap.innerHTML=`
     <div class="chat-side">
       <h4>Rooms</h4>
-      ${CHAT_ROOMS.map(([id,n])=>`<div class="chat-room${id===chatRoom?" on":""}" onclick="loadChatRoom('${id}')"><b>#</b>${n}</div>`).join("")}
-      <div class="chat-me">Chatting as<strong>${esc(chatNick)}</strong>Be kind. Messages can be removed by moderators.</div>
-    </div>
-    <div class="chat-main">
-      <div class="chat-head"><span class="chat-live"></span># ${roomName}<span id="chat-head-note" style="margin-left:auto;font-size:11.5px;font-weight:400"></span></div>
-      <div class="chat-list" id="chat-list"><div class="chat-empty">Loading messages…</div></div>
-      <div class="chat-input"><input id="chat-text" maxlength="500" placeholder="Message #${roomName.toLowerCase()}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"><button onclick="sendChat()">Send</button></div>
-    </div>`;
+      ${CHAT_ROOMS.map(([id,n])=>`<div class="chat-room${id===chatRoom&&!chatPanel?" on":""}" onclick="loadChatRoom('${id}')"><b>#</b>${n}</div>`).join("")}
+      <h4 style="margin-top:10px">Private${admin&&chatPriv.length?" · all (mod)":""}</h4>
+      ${chatPriv.map(r=>`<div class="chat-room${r.id===chatRoom&&!chatPanel?" on":""}" onclick="loadChatRoom('${r.id}')" title="${esc(r.name)}"><b style="display:grid;color:#fbbf24">${LOCK}</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</span></div>`).join("")}
+      <div class="chat-side-btns"><button onclick="showChatPanel('new')">+ New</button><button onclick="showChatPanel('join')">Join</button></div>
+      <div class="chat-me">Chatting as<strong>${esc(chatNick)}</strong>Be kind. Moderators can see every room, including private ones.</div>
+    </div>${main}`;
+  if(chatPanel){setTimeout(()=>{const i=document.querySelector("#chat-room-name,#chat-room-code");if(i)i.focus()},50);return}
   renderChatMessages(true);
   setTimeout(()=>{const i=document.getElementById("chat-text");if(i)i.focus()},50);
 }
