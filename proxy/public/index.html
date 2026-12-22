@@ -70,7 +70,7 @@ a{color:inherit;text-decoration:none}
 .clock-date{font-size:13px;font-weight:400;color:rgba(255,255,255,0.4);margin-top:8px;letter-spacing:2px;text-transform:uppercase}
 
 /* ═══ DESKTOP ICONS (left column) ═══ */
-.desktop-icons{position:absolute;top:20px;left:16px;bottom:72px;display:flex;flex-direction:column;gap:2px;z-index:2;padding:4px}
+.desktop-icons{position:absolute;top:14px;left:12px;bottom:76px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:2px 6px;z-index:2;padding:4px;max-width:calc(100vw - 24px)}
 .desk-icon{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;padding:8px 4px;border-radius:6px;cursor:pointer;transition:all .15s ease}
 .desk-icon:hover{background:rgba(255,255,255,0.06)}
 .desk-icon:active{background:rgba(255,255,255,0.1);transform:scale(0.97)}
@@ -143,7 +143,7 @@ a{color:inherit;text-decoration:none}
 .bm-item .bm-label{font-size:10px;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72px;font-weight:400}
 
 /* ═══ START MENU (Win12 centered) ═══ */
-.start-menu{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);width:420px;max-height:520px;background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;z-index:2000;box-shadow:0 16px 56px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.03) inset;display:none}
+.start-menu{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 16px));max-height:min(560px,calc(100vh - 84px));background:rgba(28,28,40,0.88);backdrop-filter:blur(40px) saturate(1.8);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;z-index:2000;box-shadow:0 16px 56px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,0.03) inset;display:none}
 .start-menu.open{display:flex;flex-direction:column;animation:startSlideUp .42s cubic-bezier(.34,1.4,.64,1)}
 @keyframes startSlideUp{from{opacity:0;transform:translateX(-50%) translateY(22px) scale(.94)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
 .start-search{padding:16px 20px 12px}
@@ -389,6 +389,40 @@ body.perf .dock,body.lite .dock{background:rgba(24,24,36,0.98)}
 body.perf .window,body.perf .window.focused,body.lite .window,body.lite .window.focused{box-shadow:0 6px 18px rgba(0,0,0,.45)}
 body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,body.lite .desktop::after{display:none}
 
+/* ═══ CHAT ROOM ═══ */
+.chat-wrap{display:flex;height:100%;min-height:0}
+.chat-side{width:168px;flex-shrink:0;padding:12px 8px;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:3px;background:rgba(0,0,0,0.1)}
+.chat-side h4{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:4px 8px 6px}
+.chat-room{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--muted);cursor:pointer;transition:background .12s,color .12s}
+.chat-room:hover{background:rgba(255,255,255,0.05);color:var(--fg)}
+.chat-room.on{background:rgba(124,106,239,0.16);color:var(--fg)}
+.chat-room b{font-weight:400;color:var(--muted)}
+.chat-me{margin-top:auto;padding:10px 8px 2px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;color:var(--muted);line-height:1.5}
+.chat-me strong{display:block;color:var(--fg);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.chat-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.chat-head{padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.chat-live{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80}
+.chat-list{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-height:0}
+.chat-msg{display:flex;flex-direction:column;align-items:flex-start;max-width:78%;position:relative}
+.chat-msg.me{align-self:flex-end;align-items:flex-end}
+.chat-meta{font-size:10.5px;color:var(--muted);margin:8px 4px 2px}
+.chat-bubble{padding:7px 11px;border-radius:14px;background:rgba(255,255,255,0.07);font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;user-select:text}
+.chat-msg.me .chat-bubble{background:var(--accent);color:#fff}
+.chat-del{position:absolute;top:50%;transform:translateY(-50%);right:-24px;width:20px;height:20px;border-radius:6px;display:none;place-items:center;color:var(--muted);font-size:14px}
+.chat-msg.me .chat-del{right:auto;left:-24px}
+.chat-msg:hover .chat-del{display:grid}
+.chat-del:hover{background:rgba(239,68,68,0.15);color:#f87171}
+.chat-input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,0.06)}
+.chat-input input{flex:1;height:38px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0 12px;font-size:13px;outline:none;min-width:0}
+.chat-input input:focus{border-color:var(--accent)}
+.chat-input button{padding:0 16px;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:600}
+.chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;max-width:300px;padding:20px}
+.chat-empty h3{color:var(--fg);font-size:16px;margin-bottom:6px}
+.chat-empty input{width:100%;height:40px;margin:12px 0 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0 12px;font-size:13px;outline:none;text-align:center}
+.chat-empty button{padding:9px 20px;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:600}
+@media (max-width:560px){.chat-side{display:none}}
+.win-body:has(.chat-wrap){overflow:hidden}
+
 /* scrollbar */
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:999px}
@@ -414,12 +448,13 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".3"/></svg>
       </div>
       <div class="dock-sep"></div>
-      <div class="dock-icon" data-app="browser" onclick="dockApp('browser',()=>openBrowser())" title="Browser"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
+      <div class="dock-icon" data-app="browser" onclick="dockApp('browser',()=>openBrowser())" title="Browser"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
       <div class="dock-icon" data-app="links" onclick="dockApp('links',openLinks)" title="Link Generator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
-      <div class="dock-icon" data-app="games" onclick="dockApp('games',openGames)" title="Games"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
-      <div class="dock-icon" onclick="openMusic()" title="Spotify"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
+      <div class="dock-icon" data-app="chat" onclick="dockApp('chat',openChat)" title="Chat Room"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></div>
+      <div class="dock-icon" data-app="games" onclick="dockApp('games',openGames)" title="Games"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
+      <div class="dock-icon" onclick="openMusic()" title="Spotify"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
       <div class="dock-icon" data-app="movies" onclick="dockApp('movies',openMovies)" title="Movies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
-      <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
+      <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
       <div class="dock-icon" data-app="settings" onclick="dockApp('settings',openSettings)" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="dock-sep"></div>
       <div class="dock-tray" id="dock-tray">
@@ -593,6 +628,7 @@ function initSupabase(){
   sb.auth.onAuthStateChange(onSbAuthChange);
 }
 function onSbAuthChange(_,session){sbUser=session?.user||null;updateAccountIcon();
+  if(Object.values(windows).find(w=>w.app==="chat")){leaveChat();chatInit()}
   communityGames=null;
   if(Object.values(windows).find(w=>w.app==="games"))loadCommunityGames().then(renderGamesWindow);
   if(Object.values(windows).find(w=>w.app==="uploadgames")){
@@ -805,7 +841,13 @@ setInterval(updateClock,10000);updateClock();
 // ═══════════════════════════════════════
 function createWindow(opts){
   const id="win-"+(winIdCounter++);
-  const w={id,title:opts.title||"Window",icon:opts.icon||"",width:opts.width||800,height:opts.height||550,x:opts.x||(120+Math.random()*200),y:opts.y||(40+Math.random()*80),maximized:false,minimized:false,app:opts.app||"",content:opts.content||""};
+  // Size to fit the screen, then cascade from the centre so new windows never open off-screen or under the taskbar
+  const A=workArea(),W=Math.min(opts.width||800,A.w-16),H=Math.min(opts.height||550,A.h-16);
+  const n=Object.values(windows).filter(x=>!x.minimized).length%6;
+  let x=opts.x!=null?opts.x:Math.round((A.w-W)/2)+(n-2)*26;
+  let y=opts.y!=null?opts.y:Math.round((A.h-H)/2)+(n-2)*22;
+  x=Math.max(8,Math.min(x,A.w-W-8));y=Math.max(8,Math.min(y,A.h-H-8));
+  const w={id,title:opts.title||"Window",icon:opts.icon||"",width:W,height:H,x,y,maximized:false,minimized:false,app:opts.app||"",content:opts.content||""};
   windows[id]=w;
   renderWindow(w);
   focusWindow(id);
@@ -876,6 +918,7 @@ function originToTaskbar(el){
 
 function closeWindow(id){
   const el=document.getElementById(id);
+  if(windows[id]&&windows[id].app==="chat")leaveChat();
   if(windows[id]&&windows[id].app==="browser"){bTabs=[];bActive=null}
   delete windows[id];
   if(focusedWinId===id)focusedWinId=null;
@@ -975,7 +1018,7 @@ function makeDraggable(el,w){
           ox=prev.w*ratio;oy=ev.clientY-r.top;
         }
       }
-      const nx=Math.round(ev.clientX-ox),ny=Math.round(Math.max(0,Math.min(window.innerHeight-110,ev.clientY-oy)));
+      const nx=Math.round(Math.max(80-w.width,Math.min(window.innerWidth-80,ev.clientX-ox))),ny=Math.round(Math.max(0,Math.min(window.innerHeight-110,ev.clientY-oy)));
       el.style.left=nx+"px";el.style.top=ny+"px";w.x=nx;w.y=ny;
       const z=zoneAt(ev.clientX,ev.clientY);
       if(z!==zone){zone=z;snapPreview(z)}
@@ -1074,12 +1117,13 @@ function toggleStart(){
       </div>
       <div class="start-section-label">Pinned</div>
       <div class="start-grid">
-        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
+        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
         <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
-        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
-        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
+        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
+        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
         <div class="start-item" onclick="toggleStart();openMovies()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div class="si-label">Movies</div></div>
-        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
+        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
+        <div class="start-item" onclick="toggleStart();openChat()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></div><div class="si-label">Chat Room</div></div>
         <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
         <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
       </div>
@@ -1090,7 +1134,7 @@ function toggleStart(){
           <div class="rec-info"><div class="rec-name">Add Shortcut</div><div class="rec-desc">Pin a website to desktop</div></div>
         </div>
         <div class="rec-item" onclick="toggleStart();openBrowser('google.com')">
-          <div class="rec-icon"><img src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"></div>
+          <div class="rec-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"></div>
           <div class="rec-info"><div class="rec-name">Google Search</div><div class="rec-desc">Search the web</div></div>
         </div>
       </div>
@@ -1116,6 +1160,11 @@ document.addEventListener("click",e=>{
 // ═══════════════════════════════════════
 // CONTEXT MENU
 // ═══════════════════════════════════════
+function clampToScreen(el){
+  const r=el.getBoundingClientRect(),m=8;
+  if(r.right>window.innerWidth-m)el.style.left=Math.max(m,window.innerWidth-r.width-m)+"px";
+  if(r.bottom>window.innerHeight-m)el.style.top=Math.max(m,window.innerHeight-r.height-m)+"px";
+}
 function showCtxMenu(e){
   if(e.target.closest(".window")||e.target.closest(".taskbar")||e.target.closest(".start-menu"))return;
   e.preventDefault();
@@ -1123,15 +1172,16 @@ function showCtxMenu(e){
   ctx.style.display="block";
   ctx.style.left=e.clientX+"px";
   ctx.style.top=e.clientY+"px";
+  requestAnimationFrame(()=>clampToScreen(ctx));
   ctx.innerHTML=`
     <div class="ctx-item" onclick="hideCtx();showAddShortcut()">➕ Add Website Shortcut</div>
-    <div class="ctx-item" onclick="hideCtx();openBrowser()"><img src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
+    <div class="ctx-item" onclick="hideCtx();openBrowser()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
     <div class="ctx-item" onclick="hideCtx();openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="hideCtx();openMusic()"><img src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
-    <div class="ctx-item" onclick="hideCtx();openGames()"><img src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
+    <div class="ctx-item" onclick="hideCtx();openMusic()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
+    <div class="ctx-item" onclick="hideCtx();openGames()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
     <div class="ctx-item" onclick="hideCtx();openMovies()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Movies</div>
-    <div class="ctx-item" onclick="hideCtx();openAIChat()"><img src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
+    <div class="ctx-item" onclick="hideCtx();openAIChat()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
 }
 function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 
@@ -1139,13 +1189,14 @@ function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 // DESKTOP ICONS
 // ═══════════════════════════════════════
 const DEFAULT_ICONS=[
-  {name:"Browser",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
+  {name:"Browser",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
   {name:"Links",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',action:"openLinks()"},
-  {name:"Games",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
-  {name:"Spotify",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
+  {name:"Games",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
+  {name:"Spotify",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
   {name:"Movies",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',action:"openMovies()"},
-  {name:"ChatGPT",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
+  {name:"ChatGPT",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
   {name:"Settings",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',action:"openSettings()"},
+  {name:"Chat Room",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',action:"openChat()"},
   {name:"Account",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',action:"openAccount()"},
   {name:"Password Bank",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',action:"openVault()"},
   {name:"Upload Games",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',action:"openUploadGames()"},
@@ -1160,7 +1211,7 @@ function renderDesktopIcons(){
     </div>`).join("");
   html+=desktopShortcuts.map((s,idx)=>`
     <div class="desk-icon" ondblclick="openBrowser('${s.url.replace(/'/g,"\\'")}')" oncontextmenu="event.preventDefault();event.stopPropagation();showShortcutCtx(event,${idx})">
-      <div class="icon-img"><img src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.innerHTML='<svg width=\\'24\\' height=\\'24\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
+      <div class="icon-img"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.innerHTML='<svg width=\\'24\\' height=\\'24\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
       <div class="icon-label">${s.name}</div>
     </div>`).join("");
   container.innerHTML=html;
@@ -1171,8 +1222,9 @@ function showShortcutCtx(e,idx){
   ctx.style.display="block";
   ctx.style.left=e.clientX+"px";
   ctx.style.top=e.clientY+"px";
+  requestAnimationFrame(()=>clampToScreen(ctx));
   ctx.innerHTML=`
-    <div class="ctx-item" onclick="hideCtx();openBrowser('${desktopShortcuts[idx].url.replace(/'/g,"\\'")}')"><img src="https://www.google.com/s2/favicons?sz=16&domain=google.com" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"> Open</div>
+    <div class="ctx-item" onclick="hideCtx();openBrowser('${desktopShortcuts[idx].url.replace(/'/g,"\\'")}')"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=16&domain=google.com" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"> Open</div>
     <div class="ctx-sep"></div>
     <div class="ctx-item" onclick="hideCtx();removeShortcut(${idx})" style="color:var(--danger)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Remove</div>`;
 }
@@ -1230,7 +1282,7 @@ function renderTabStrip(){
   strip.innerHTML=bTabs.map(t=>{
     const label=t.title||(t.url?hostOf(t.url):"New Tab");
     return `<div class="btab${t.id===bActive?" active":""}" onclick="switchTab(${t.id})" onauxclick="if(event.button===1){event.preventDefault();closeTab(${t.id})}" title="${esc(label)}">
-      ${t.url?`<img src="https://www.google.com/s2/favicons?sz=32&domain=${hostOf(t.url)}" onerror="this.style.display='none'">`:GLOBE_SVG}
+      ${t.url?`<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=${hostOf(t.url)}" onerror="this.style.display='none'">`:GLOBE_SVG}
       <span>${esc(label)}</span>
       <button class="btab-x" onclick="event.stopPropagation();closeTab(${t.id})" title="Close tab">&times;</button>
     </div>`}).join("")+`<button class="btab-new" onclick="newTab()" title="New tab">+</button>`;
@@ -1243,7 +1295,7 @@ function syncToolbar(){
   const label=t&&t.url?(t.title||hostOf(t.url)):"New Tab";
   w.title="Browser — "+label;
   const el=document.querySelector("#"+w.id+" .win-title");
-  if(el)el.innerHTML='<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+esc(label.length>40?label.slice(0,40)+"…":label);
+  if(el)el.innerHTML='<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+esc(label.length>40?label.slice(0,40)+"…":label);
 }
 function newTab(url){
   const w=browserWin();if(!w)return openBrowser(url);
@@ -1337,7 +1389,7 @@ function onTabFrameLoad(t,f){
 // ═══ Game quality / performance ═══
 // Caps render resolution (fewer pixels = smoother) and turns off heavy blur effects.
 const QUALITY={auto:null,"1080":{w:1920,h:1080,fps:30},"720":{w:1280,h:720,fps:60},"480":{w:854,h:480,fps:60}};
-function currentQuality(){const q=localStorage.getItem("mathspot_quality");return QUALITY.hasOwnProperty(q)?q:"auto"}
+function currentQuality(){const q=localStorage.getItem("mathspot_quality");return QUALITY.hasOwnProperty(q)?q:"720"}
 function setQuality(q){localStorage.setItem("mathspot_quality",q);applyPerfMode();applyQualityAll()}
 function applyPerfMode(){document.body.classList.toggle("perf",currentQuality()!=="auto");applyEffects()}
 function isWeakDevice(){return !!((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4))}
@@ -1362,7 +1414,8 @@ function applyQualityAll(){document.querySelectorAll(".browser-frame").forEach(a
 let _qTimer;window.addEventListener("resize",()=>{clearTimeout(_qTimer);_qTimer=setTimeout(()=>{
   Object.values(windows).forEach(w=>{const el=document.getElementById(w.id);if(!el)return;
     if(w.snapped)setWinRect(w,el,zoneRect(w.snapped));
-    else if(!w.maximized&&w.x>window.innerWidth-80){w.x=Math.max(0,window.innerWidth-w.width);el.style.left=w.x+"px"}});
+    else if(!w.maximized){const A=workArea();const W=Math.min(w.width,A.w-16),H=Math.min(w.height,A.h-16);
+      setWinRect(w,el,{x:Math.max(8,Math.min(w.x,A.w-W-8)),y:Math.max(8,Math.min(w.y,A.h-H-8)),w:W,h:H})}});
   applyQualityAll()},120)});
 
 function openBrowser(url){
@@ -1396,7 +1449,7 @@ function openBrowser(url){
       <div class="bframes"></div>
     </div>`;
   bTabs=[];bActive=null;
-  const wid=createWindow({title:"Browser",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1040,height:640,content});
+  const wid=createWindow({title:"Browser",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1040,height:640,content});
   newTab(url);
   return wid;
 }
@@ -1409,7 +1462,7 @@ function renderNewTab(){
       <div class="bookmark-grid-label">Bookmarks</div>
       ${BOOKMARKS.map(b=>`
       <div class="bm-item" onclick="navigate('${b.url}')">
-        <div class="bm-icon"><img src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
+        <div class="bm-icon"><img loading="lazy" decoding="async" src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
         <div class="bm-label">${b.name}</div>
       </div>`).join("")}
       <div class="bm-item" onclick="showAddShortcut()">
@@ -1470,7 +1523,7 @@ function renderGamesWindow(){
             <div class="gcat">${esc(g.cat)}</div>
           </div>`:`
           <div class="game-card" onclick="navigate('${g.url}')" ${g.isUser?'style="border-color:rgba(245,158,11,0.15)"':''}>
-            <img src="https://www.google.com/s2/favicons?sz=128&domain=${g.url.split('/')[0]}" alt="" onerror="this.style.display='none'">
+            <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=128&domain=${g.url.split('/')[0]}" alt="" onerror="this.style.display='none'">
             <div class="gname">${g.name}${g.isUser?' <span style="font-size:9px;color:#f59e0b;vertical-align:top">★</span>':''}</div>
             <div class="gcat">${g.cat}</div>
           </div>`).join("")}
@@ -1482,7 +1535,7 @@ function renderGamesWindow(){
     existing.content=content;
     document.getElementById(existing.id+"-body").innerHTML=content;
   } else {
-    createWindow({title:"Games",icon:'<img src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:900,height:580,content});
+    createWindow({title:"Games",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:900,height:580,content});
   }
 }
 function reRenderGames(){renderGamesWindow()}
@@ -1590,7 +1643,7 @@ function renderLinksWindow(){
         ${BLOCKERS.map(b=>{const on=linkSelected.includes(b.name);const safe=b.name.replace(/'/g,"\\'");return `
           <div class="lg-pick${on?" on":""}" onclick="toggleBlocker('${safe}')">
             ${on?'<span class="lg-check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>':""}
-            <img src="https://www.google.com/s2/favicons?sz=64&domain=${b.domain}" onerror="this.style.visibility='hidden'">
+            <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${b.domain}" onerror="this.style.visibility='hidden'">
             <div class="lg-pick-name">${b.name}</div>
             <div class="lg-pick-tier ${b.tier}">${b.tier==="hard"?"strict":"light"}</div>
           </div>`}).join("")}
@@ -1661,7 +1714,7 @@ function openMoviesWindow(){
     </div>
     <div class="mv-grid">${MOVIE_SITES.map(m=>`
       <div class="mv-card" onclick="openBrowser('${m.url}')">
-        <img src="https://www.google.com/s2/favicons?sz=64&domain=${m.url.split("/")[0]}" onerror="this.style.visibility='hidden'">
+        <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${m.url.split("/")[0]}" onerror="this.style.visibility='hidden'">
         <div class="mv-name">${m.name}</div><div class="mv-desc">${m.desc}</div>
       </div>`).join("")}
     </div>
@@ -1746,7 +1799,7 @@ function renderUploadGamesWindow(){
       <button class="submit-game" onclick="submitUserGame()">Add to My Games</button>
       <div style="margin-top:16px">${userGames.length?userGames.map((g,i)=>`
         <div class="user-game-item"><div class="ug-info">
-          <img src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
+          <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
           <div><div class="ug-name">${esc(g.name)}</div><div class="ug-cat">${esc(g.cat)}</div></div></div>
           <div style="display:flex;gap:6px;align-items:center">
             <span class="ug-remove" onclick="navigate('${g.url.replace(/'/g,"\\'")}')">Play</span>
@@ -1849,6 +1902,117 @@ async function reviewSubmission(id,decision){
   communityGames=null; // refresh Games window next open
   if(Object.values(windows).find(w=>w.app==="games"))loadCommunityGames().then(renderGamesWindow);
   renderUploadGamesWindow();
+}
+
+// ═══════════════════════════════════════
+// CHAT ROOM (Supabase realtime) — signed-in users, nicknames only, no emails shown
+// ═══════════════════════════════════════
+const CHAT_ROOMS=[["general","General"],["games","Games"],["help","Help"]];
+let chatRoom="general",chatMsgs=[],chatChannel=null,chatNick=null,chatState="loading";
+const CHAT_BLOCK=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|nigg\w*|fag\w*|retard\w*|whore\w*|slut\w*|dick\w*|pussy\w*|asshole\w*)\b/gi;
+function chatClean(t){return String(t).replace(CHAT_BLOCK,m=>m[0]+"•".repeat(Math.max(1,m.length-1)))}
+function openChat(){
+  const ex=Object.values(windows).find(w=>w.app==="chat");
+  if(ex){if(ex.minimized)restoreWindow(ex.id);else focusWindow(ex.id);return}
+  createWindow({title:"Chat Room",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',app:"chat",width:760,height:540,content:'<div class="chat-wrap" id="chat-wrap"></div>'});
+  chatState="loading";renderChat();chatInit();
+}
+function chatErrMsg(e){const m=String(e&&e.message||e||"");return m.replace(/^.*?:\s*/,"").slice(0,120)||"Something went wrong"}
+async function chatInit(){
+  if(!sb)initSupabase();
+  if(!sb){chatState="offline";renderChat();return}
+  if(!sbUser){chatState="signin";renderChat();return}
+  const{data,error}=await sb.from("chat_profiles").select("nickname").eq("user_id",sbUser.id).maybeSingle();
+  if(error){chatState=/does not exist|schema cache|relation/i.test(error.message)?"setup":"offline";renderChat();return}
+  chatNick=data?data.nickname:null;
+  chatState=chatNick?"ready":"nick";
+  renderChat();
+  if(chatNick)loadChatRoom(chatRoom);
+}
+async function setNickname(){
+  const i=document.getElementById("chat-nick");const nick=(i&&i.value||"").trim();
+  const msg=document.getElementById("chat-nick-msg");
+  if(!/^[A-Za-z0-9_ .-]{3,20}$/.test(nick)){if(msg)msg.textContent="3–20 letters, numbers, spaces, . _ or -";return}
+  if(CHAT_BLOCK.test(nick)){CHAT_BLOCK.lastIndex=0;if(msg)msg.textContent="Pick a different nickname";return}
+  CHAT_BLOCK.lastIndex=0;
+  const{error}=await sb.from("chat_profiles").insert({nickname:nick});
+  if(error){if(msg)msg.textContent=/duplicate|unique/i.test(error.message)?"That nickname is taken":chatErrMsg(error);return}
+  chatNick=nick;chatState="ready";renderChat();loadChatRoom(chatRoom);
+}
+async function loadChatRoom(room){
+  chatRoom=room;chatMsgs=[];renderChat();
+  const{data,error}=await sb.from("chat_messages").select("id,room,user_id,name,body,created_at").eq("room",room).order("created_at",{ascending:false}).limit(60);
+  if(error){chatState="offline";renderChat();return}
+  chatMsgs=(data||[]).reverse();
+  renderChatMessages(true);
+  subscribeChat();
+}
+function subscribeChat(){
+  if(chatChannel){try{sb.removeChannel(chatChannel)}catch(e){}}
+  const room=chatRoom;
+  chatChannel=sb.channel("chat-"+room)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"room=eq."+room},p=>{
+      if(room!==chatRoom||chatMsgs.some(m=>m.id===p.new.id))return;
+      chatMsgs.push(p.new);if(chatMsgs.length>200)chatMsgs.shift();renderChatMessages();
+    })
+    .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},p=>{
+      chatMsgs=chatMsgs.filter(m=>m.id!==(p.old&&p.old.id));renderChatMessages();
+    })
+    .subscribe();
+}
+function leaveChat(){if(chatChannel&&sb){try{sb.removeChannel(chatChannel)}catch(e){}}chatChannel=null}
+async function sendChat(){
+  const i=document.getElementById("chat-text");if(!i)return;
+  const body=i.value.trim();if(!body)return;
+  i.value="";
+  const{data,error}=await sb.from("chat_messages").insert({room:chatRoom,body}).select("id,room,user_id,name,body,created_at").single();
+  if(error){i.value=body;chatNotice(chatErrMsg(error));return}
+  if(data&&!chatMsgs.some(m=>m.id===data.id)){chatMsgs.push(data);renderChatMessages(true)}
+}
+async function deleteChat(id){
+  const{error}=await sb.from("chat_messages").delete().eq("id",id);
+  if(error){chatNotice(chatErrMsg(error));return}
+  chatMsgs=chatMsgs.filter(m=>m.id!==id);renderChatMessages();
+}
+function chatNotice(t){const h=document.getElementById("chat-head-note");if(h){h.textContent=t;h.style.color="#f87171";setTimeout(()=>{h.textContent="";},3000)}}
+function chatTime(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function renderChatMessages(stick){
+  const list=document.getElementById("chat-list");if(!list)return;
+  const atBottom=stick||list.scrollHeight-list.scrollTop-list.clientHeight<80;
+  const admin=isAdmin();let prev=null;
+  list.innerHTML=chatMsgs.length?chatMsgs.map(m=>{
+    const me=sbUser&&m.user_id===sbUser.id;
+    const showMeta=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>5*60000;prev=m;
+    return `<div class="chat-msg${me?" me":""}">${showMeta?`<div class="chat-meta">${me?"You":esc(m.name)} · ${chatTime(m.created_at)}</div>`:""}
+      <div class="chat-bubble">${esc(chatClean(m.body))}</div>
+      ${me||admin?`<button class="chat-del" title="Delete" onclick="deleteChat(${Number(m.id)})">&times;</button>`:""}</div>`}).join("")
+    :'<div class="chat-empty">No messages yet — say hi 👋</div>';
+  if(atBottom)list.scrollTop=list.scrollHeight;
+}
+function renderChat(){
+  const wrap=document.getElementById("chat-wrap");if(!wrap)return;
+  const center=html=>`<div class="chat-main"><div class="chat-empty">${html}</div></div>`;
+  if(chatState==="loading"){wrap.innerHTML=center("Loading chat…");return}
+  if(chatState==="signin"){wrap.innerHTML=center(`<h3>Chat Room</h3>Sign in to chat with other MathSpot users.<br><br><button onclick="openAccount()">Sign in</button>`);return}
+  if(chatState==="offline"){wrap.innerHTML=center(`<h3>Can't reach chat</h3>Check your connection and try again.<br><br><button onclick="chatInit()">Retry</button>`);return}
+  if(chatState==="setup"){wrap.innerHTML=center(`<h3>Chat is almost ready</h3>The chat database is still being set up. Check back soon.`);return}
+  if(chatState==="nick"){wrap.innerHTML=center(`<h3>Pick a nickname</h3>This is what others see — your email stays private.
+    <input id="chat-nick" maxlength="20" placeholder="e.g. mathwizard" onkeydown="if(event.key==='Enter')setNickname()"><div id="chat-nick-msg" style="color:#f87171;font-size:12px;min-height:16px"></div><button onclick="setNickname()">Join chat</button>`);
+    setTimeout(()=>{const i=document.getElementById("chat-nick");if(i)i.focus()},50);return}
+  const roomName=(CHAT_ROOMS.find(r=>r[0]===chatRoom)||[,"General"])[1];
+  wrap.innerHTML=`
+    <div class="chat-side">
+      <h4>Rooms</h4>
+      ${CHAT_ROOMS.map(([id,n])=>`<div class="chat-room${id===chatRoom?" on":""}" onclick="loadChatRoom('${id}')"><b>#</b>${n}</div>`).join("")}
+      <div class="chat-me">Chatting as<strong>${esc(chatNick)}</strong>Be kind. Messages can be removed by moderators.</div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-head"><span class="chat-live"></span># ${roomName}<span id="chat-head-note" style="margin-left:auto;font-size:11.5px;font-weight:400"></span></div>
+      <div class="chat-list" id="chat-list"><div class="chat-empty">Loading messages…</div></div>
+      <div class="chat-input"><input id="chat-text" maxlength="500" placeholder="Message #${roomName.toLowerCase()}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"><button onclick="sendChat()">Send</button></div>
+    </div>`;
+  renderChatMessages(true);
+  setTimeout(()=>{const i=document.getElementById("chat-text");if(i)i.focus()},50);
 }
 
 function openAccount(){
@@ -2129,9 +2293,9 @@ function openSettings(){
         <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Renders games at a lower resolution and turns off heavy blur effects, so they run smoother on school Chromebooks.</p>
         <div class="setting-row"><label>Game Quality</label>
           <select onchange="setQuality(this.value)">
-            <option value="auto"${currentQuality()==="auto"?" selected":""}>Auto — full quality</option>
+            <option value="auto"${currentQuality()==="auto"?" selected":""}>Full resolution</option>
             <option value="1080"${currentQuality()==="1080"?" selected":""}>1080p — balanced</option>
-            <option value="720"${currentQuality()==="720"?" selected":""}>720p — smoother</option>
+            <option value="720"${currentQuality()==="720"?" selected":""}>720p — fast (default)</option>
             <option value="480"${currentQuality()==="480"?" selected":""}>480p — smoothest (slow devices)</option>
           </select>
         </div>
