@@ -411,14 +411,14 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 .chat-head{padding:11px 16px;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
 .chat-live{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80}
 .chat-list{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-height:0}
-.chat-msg{display:flex;flex-direction:column;align-items:flex-start;max-width:78%;position:relative}
+.chat-msg{display:flex;flex-direction:column;align-items:flex-start;max-width:calc(78% - 28px);position:relative;margin:0 28px}
 .chat-msg.me{align-self:flex-end;align-items:flex-end}
 .chat-meta{font-size:10.5px;color:var(--muted);margin:8px 4px 2px}
 .chat-bubble{padding:7px 11px;border-radius:14px;background:rgba(255,255,255,0.07);font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;user-select:text}
 .chat-msg.me .chat-bubble{background:var(--accent);color:#fff}
-.chat-del{position:absolute;top:50%;transform:translateY(-50%);right:-24px;width:20px;height:20px;border-radius:6px;display:none;place-items:center;color:var(--muted);font-size:14px}
-.chat-msg.me .chat-del{right:auto;left:-24px}
-.chat-msg:hover .chat-del{display:grid}
+.chat-del{position:absolute;bottom:4px;right:-26px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:15px;opacity:.35;transition:opacity .15s,background .15s}
+.chat-msg.me .chat-del{right:auto;left:-26px}
+.chat-msg:hover .chat-del{opacity:1}
 .chat-del:hover{background:rgba(239,68,68,0.15);color:#f87171}
 .chat-input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,0.06)}
 .chat-input input{flex:1;height:38px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:0 12px;font-size:13px;outline:none;min-width:0}
@@ -2005,10 +2005,11 @@ function copyRoomCode(btn){
 }
 async function leaveOrDeleteRoom(){
   const r=privRoom(chatRoom);if(!r)return;
-  const owner=sbUser&&r.owner===sbUser.id;
-  if(!confirm(owner?`Delete "${r.name}" and all its messages for everyone? This can't be undone.`:`Leave "${r.name}"? You can rejoin with the invite code.`))return;
-  const{error}=owner?await sb.from("chat_rooms").delete().eq("id",r.id):await sb.from("chat_members").delete().eq("room_id",r.id).eq("user_id",sbUser.id);
+  const owner=sbUser&&r.owner===sbUser.id, del=owner||isAdmin();
+  if(!confirm(del?`Delete "${r.name}" and all its messages for everyone? This can't be undone.`:`Leave "${r.name}"? You can rejoin with the invite code.`))return;
+  const{data,error}=del?await sb.from("chat_rooms").delete().eq("id",r.id).select("id"):await sb.from("chat_members").delete().eq("room_id",r.id).eq("user_id",sbUser.id).select("room_id");
   if(error){chatNotice(chatErrMsg(error));return}
+  if(!data||!data.length){chatNotice(del?"Couldn't delete that room":"You weren't a member of that room");return}
   chatPriv=chatPriv.filter(x=>x.id!==r.id);
   loadChatRoom("general");
 }
@@ -2022,8 +2023,9 @@ async function sendChat(){
   if(data&&!chatMsgs.some(m=>m.id===data.id)){chatMsgs.push(data);renderChatMessages(true)}
 }
 async function deleteChat(id){
-  const{error}=await sb.from("chat_messages").delete().eq("id",id);
+  const{data,error}=await sb.from("chat_messages").delete().eq("id",id).select("id");
   if(error){chatNotice(chatErrMsg(error));return}
+  if(!data||!data.length){chatNotice("Couldn't delete that message");return}
   chatMsgs=chatMsgs.filter(m=>m.id!==id);renderChatMessages();
 }
 function chatNotice(t,ok){const h=document.getElementById("chat-head-note");if(h){h.textContent=t;h.style.color=ok?"#4ade80":"#f87171";clearTimeout(h._t);h._t=setTimeout(()=>{h.textContent="";},ok?6000:3000)}}
@@ -2069,7 +2071,7 @@ function renderChat(){
   } else {
     main=`<div class="chat-main">
       <div class="chat-head">${pr?`<span style="color:#fbbf24;display:grid">${LOCK}</span>`:'<span class="chat-live"></span>#'} ${esc(roomName)}
-        ${pr?`<span class="chat-code" title="Invite code">${esc(pr.code)}</span><button class="chat-mini" onclick="copyRoomCode(this)">Copy code</button><button class="chat-mini danger" onclick="leaveOrDeleteRoom()">${sbUser&&pr.owner===sbUser.id?"Delete":"Leave"}</button>`:""}
+        ${pr?`<span class="chat-code" title="Invite code">${esc(pr.code)}</span><button class="chat-mini" onclick="copyRoomCode(this)">Copy code</button><button class="chat-mini danger" onclick="leaveOrDeleteRoom()">${sbUser&&pr.owner===sbUser.id?"Delete room":admin?"Delete room (mod)":"Leave"}</button>`:""}
         <span id="chat-head-note" style="margin-left:auto;font-size:11.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>
       <div class="chat-list" id="chat-list"><div class="chat-empty">Loading messages…</div></div>
       <div class="chat-input"><input id="chat-text" maxlength="500" placeholder="Message ${pr?"":"#"}${esc(roomName.toLowerCase())}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"><button onclick="sendChat()">Send</button></div>
