@@ -456,13 +456,13 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="var(--accent)"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".6"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="var(--accent)" opacity=".3"/></svg>
       </div>
       <div class="dock-sep"></div>
-      <div class="dock-icon" data-app="browser" onclick="dockApp('browser',()=>openBrowser())" title="Browser"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
+      <div class="dock-icon" data-app="browser" onclick="dockApp('browser',()=>openBrowser())" title="Browser"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" alt="Browser"></div>
       <div class="dock-icon" data-app="links" onclick="dockApp('links',openLinks)" title="Link Generator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
       <div class="dock-icon" data-app="chat" onclick="dockApp('chat',openChat)" title="Chat Room"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></div>
-      <div class="dock-icon" data-app="games" onclick="dockApp('games',openGames)" title="Games"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
-      <div class="dock-icon" onclick="openMusic()" title="Spotify"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
+      <div class="dock-icon" data-app="games" onclick="dockApp('games',openGames)" title="Games"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
+      <div class="dock-icon" onclick="openMusic()" title="Spotify"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
       <div class="dock-icon" data-app="movies" onclick="dockApp('movies',openMovies)" title="Movies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
-      <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
+      <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
       <div class="dock-icon" data-app="settings" onclick="dockApp('settings',openSettings)" title="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
       <div class="dock-sep"></div>
       <div class="dock-tray" id="dock-tray">
@@ -1125,12 +1125,12 @@ function toggleStart(){
       </div>
       <div class="start-section-label">Pinned</div>
       <div class="start-grid">
-        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
+        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
         <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
-        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
-        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
+        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
+        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
         <div class="start-item" onclick="toggleStart();openMovies()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div class="si-label">Movies</div></div>
-        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
+        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
         <div class="start-item" onclick="toggleStart();openChat()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></div><div class="si-label">Chat Room</div></div>
         <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
         <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
@@ -1142,7 +1142,7 @@ function toggleStart(){
           <div class="rec-info"><div class="rec-name">Add Shortcut</div><div class="rec-desc">Pin a website to desktop</div></div>
         </div>
         <div class="rec-item" onclick="toggleStart();openBrowser('google.com')">
-          <div class="rec-icon"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"></div>
+          <div class="rec-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"></div>
           <div class="rec-info"><div class="rec-name">Google Search</div><div class="rec-desc">Search the web</div></div>
         </div>
       </div>
@@ -1183,13 +1183,13 @@ function showCtxMenu(e){
   requestAnimationFrame(()=>clampToScreen(ctx));
   ctx.innerHTML=`
     <div class="ctx-item" onclick="hideCtx();showAddShortcut()">➕ Add Website Shortcut</div>
-    <div class="ctx-item" onclick="hideCtx();openBrowser()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
+    <div class="ctx-item" onclick="hideCtx();openBrowser()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
     <div class="ctx-item" onclick="hideCtx();openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</div>
     <div class="ctx-sep"></div>
-    <div class="ctx-item" onclick="hideCtx();openMusic()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
-    <div class="ctx-item" onclick="hideCtx();openGames()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
+    <div class="ctx-item" onclick="hideCtx();openMusic()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=spotify.com" style="width:16px;height:16px;border-radius:3px"> Spotify</div>
+    <div class="ctx-item" onclick="hideCtx();openGames()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
     <div class="ctx-item" onclick="hideCtx();openMovies()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Movies</div>
-    <div class="ctx-item" onclick="hideCtx();openAIChat()"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
+    <div class="ctx-item" onclick="hideCtx();openAIChat()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
 }
 function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 
@@ -1197,12 +1197,12 @@ function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 // DESKTOP ICONS
 // ═══════════════════════════════════════
 const DEFAULT_ICONS=[
-  {name:"Browser",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
+  {name:"Browser",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com">',action:"openBrowser()"},
   {name:"Links",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',action:"openLinks()"},
-  {name:"Games",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
-  {name:"Spotify",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
+  {name:"Games",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com">',action:"openGames()"},
+  {name:"Spotify",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com">',action:"openMusic()"},
   {name:"Movies",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',action:"openMovies()"},
-  {name:"ChatGPT",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
+  {name:"ChatGPT",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com">',action:"openAIChat()"},
   {name:"Settings",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',action:"openSettings()"},
   {name:"Chat Room",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',action:"openChat()"},
   {name:"Account",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',action:"openAccount()"},
@@ -1219,7 +1219,7 @@ function renderDesktopIcons(){
     </div>`).join("");
   html+=desktopShortcuts.map((s,idx)=>`
     <div class="desk-icon" ondblclick="openBrowser('${s.url.replace(/'/g,"\\'")}')" oncontextmenu="event.preventDefault();event.stopPropagation();showShortcutCtx(event,${idx})">
-      <div class="icon-img"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.innerHTML='<svg width=\\'24\\' height=\\'24\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
+      <div class="icon-img"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.innerHTML='<svg width=\\'24\\' height=\\'24\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
       <div class="icon-label">${s.name}</div>
     </div>`).join("");
   container.innerHTML=html;
@@ -1232,7 +1232,7 @@ function showShortcutCtx(e,idx){
   ctx.style.top=e.clientY+"px";
   requestAnimationFrame(()=>clampToScreen(ctx));
   ctx.innerHTML=`
-    <div class="ctx-item" onclick="hideCtx();openBrowser('${desktopShortcuts[idx].url.replace(/'/g,"\\'")}')"><img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=16&domain=google.com" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"> Open</div>
+    <div class="ctx-item" onclick="hideCtx();openBrowser('${desktopShortcuts[idx].url.replace(/'/g,"\\'")}')"><img decoding="async" src="https://www.google.com/s2/favicons?sz=16&domain=google.com" style="width:14px;height:14px;vertical-align:middle;margin-right:4px"> Open</div>
     <div class="ctx-sep"></div>
     <div class="ctx-item" onclick="hideCtx();removeShortcut(${idx})" style="color:var(--danger)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Remove</div>`;
 }
@@ -1290,7 +1290,7 @@ function renderTabStrip(){
   strip.innerHTML=bTabs.map(t=>{
     const label=t.title||(t.url?hostOf(t.url):"New Tab");
     return `<div class="btab${t.id===bActive?" active":""}" onclick="switchTab(${t.id})" onauxclick="if(event.button===1){event.preventDefault();closeTab(${t.id})}" title="${esc(label)}">
-      ${t.url?`<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=${hostOf(t.url)}" onerror="this.style.display='none'">`:GLOBE_SVG}
+      ${t.url?`<img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=${hostOf(t.url)}" onerror="this.style.display='none'">`:GLOBE_SVG}
       <span>${esc(label)}</span>
       <button class="btab-x" onclick="event.stopPropagation();closeTab(${t.id})" title="Close tab">&times;</button>
     </div>`}).join("")+`<button class="btab-new" onclick="newTab()" title="New tab">+</button>`;
@@ -1303,7 +1303,7 @@ function syncToolbar(){
   const label=t&&t.url?(t.title||hostOf(t.url)):"New Tab";
   w.title="Browser — "+label;
   const el=document.querySelector("#"+w.id+" .win-title");
-  if(el)el.innerHTML='<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+esc(label.length>40?label.slice(0,40)+"…":label);
+  if(el)el.innerHTML='<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:14px;height:14px;border-radius:3px;margin-right:6px"> Browser — '+esc(label.length>40?label.slice(0,40)+"…":label);
 }
 function newTab(url){
   const w=browserWin();if(!w)return openBrowser(url);
@@ -1457,7 +1457,7 @@ function openBrowser(url){
       <div class="bframes"></div>
     </div>`;
   bTabs=[];bActive=null;
-  const wid=createWindow({title:"Browser",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1040,height:640,content});
+  const wid=createWindow({title:"Browser",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com" style="width:16px;height:16px;border-radius:3px">',app:"browser",width:1040,height:640,content});
   newTab(url);
   return wid;
 }
@@ -1470,7 +1470,7 @@ function renderNewTab(){
       <div class="bookmark-grid-label">Bookmarks</div>
       ${BOOKMARKS.map(b=>`
       <div class="bm-item" onclick="navigate('${b.url}')">
-        <div class="bm-icon"><img loading="lazy" decoding="async" src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
+        <div class="bm-icon"><img decoding="async" src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
         <div class="bm-label">${b.name}</div>
       </div>`).join("")}
       <div class="bm-item" onclick="showAddShortcut()">
@@ -1543,7 +1543,7 @@ function renderGamesWindow(){
     existing.content=content;
     document.getElementById(existing.id+"-body").innerHTML=content;
   } else {
-    createWindow({title:"Games",icon:'<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:900,height:580,content});
+    createWindow({title:"Games",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:900,height:580,content});
   }
 }
 function reRenderGames(){renderGamesWindow()}
@@ -1651,7 +1651,7 @@ function renderLinksWindow(){
         ${BLOCKERS.map(b=>{const on=linkSelected.includes(b.name);const safe=b.name.replace(/'/g,"\\'");return `
           <div class="lg-pick${on?" on":""}" onclick="toggleBlocker('${safe}')">
             ${on?'<span class="lg-check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>':""}
-            <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${b.domain}" onerror="this.style.visibility='hidden'">
+            <img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${b.domain}" onerror="this.style.visibility='hidden'">
             <div class="lg-pick-name">${b.name}</div>
             <div class="lg-pick-tier ${b.tier}">${b.tier==="hard"?"strict":"light"}</div>
           </div>`}).join("")}
@@ -1722,7 +1722,7 @@ function openMoviesWindow(){
     </div>
     <div class="mv-grid">${MOVIE_SITES.map(m=>`
       <div class="mv-card" onclick="openBrowser('${m.url}')">
-        <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${m.url.split("/")[0]}" onerror="this.style.visibility='hidden'">
+        <img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${m.url.split("/")[0]}" onerror="this.style.visibility='hidden'">
         <div class="mv-name">${m.name}</div><div class="mv-desc">${m.desc}</div>
       </div>`).join("")}
     </div>
@@ -1807,7 +1807,7 @@ function renderUploadGamesWindow(){
       <button class="submit-game" onclick="submitUserGame()">Add to My Games</button>
       <div style="margin-top:16px">${userGames.length?userGames.map((g,i)=>`
         <div class="user-game-item"><div class="ug-info">
-          <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
+          <img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=${g.url.split("/")[0]}" style="width:24px;height:24px;border-radius:6px" onerror="this.style.display='none'">
           <div><div class="ug-name">${esc(g.name)}</div><div class="ug-cat">${esc(g.cat)}</div></div></div>
           <div style="display:flex;gap:6px;align-items:center">
             <span class="ug-remove" onclick="navigate('${g.url.replace(/'/g,"\\'")}')">Play</span>
