@@ -405,6 +405,9 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 .chat-mini{height:26px;padding:0 10px;border-radius:7px;background:rgba(255,255,255,0.06);font-size:11.5px;font-weight:500;color:var(--fg)}
 .chat-mini.danger{color:#f87171;background:rgba(239,68,68,0.1)}
 .chat-head{flex-wrap:nowrap;min-width:0}
+.chat-note{display:none;margin:0 12px;padding:8px 12px;border-radius:9px;font-size:12.5px;background:rgba(239,68,68,0.12);color:#fca5a5;border:1px solid rgba(239,68,68,0.25)}
+.chat-note.on{display:block;animation:ctxFadeIn .15s ease}
+.chat-note.ok{background:rgba(34,197,94,0.12);color:#86efac;border-color:rgba(34,197,94,0.25)}
 .chat-me{margin-top:auto;padding:10px 8px 2px;border-top:1px solid rgba(255,255,255,0.06);font-size:11.5px;color:var(--muted);line-height:1.5}
 .chat-me strong{display:block;color:var(--fg);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .chat-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -1927,7 +1930,7 @@ function openChat(){
   createWindow({title:"Chat Room",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>',app:"chat",width:760,height:540,content:'<div class="chat-wrap" id="chat-wrap"></div>'});
   chatState="loading";renderChat();chatInit();
 }
-function chatErrMsg(e){const m=String(e&&e.message||e||"");return m.replace(/^.*?:\s*/,"").slice(0,120)||"Something went wrong"}
+function chatErrMsg(e){console.warn("[chat error]",e);const m=String(e&&e.message||e||"");return m.replace(/^.*?:\s*/,"").slice(0,120)||"Something went wrong"}
 async function chatInit(){
   if(!sb)initSupabase();
   if(!sb){chatState="offline";renderChat();return}
@@ -2028,7 +2031,7 @@ async function deleteChat(id){
   if(!data||!data.length){chatNotice("Couldn't delete that message");return}
   chatMsgs=chatMsgs.filter(m=>m.id!==id);renderChatMessages();
 }
-function chatNotice(t,ok){const h=document.getElementById("chat-head-note");if(h){h.textContent=t;h.style.color=ok?"#4ade80":"#f87171";clearTimeout(h._t);h._t=setTimeout(()=>{h.textContent="";},ok?6000:3000)}}
+function chatNotice(t,ok){const h=document.getElementById("chat-note");if(!h)return;h.textContent=t;h.className="chat-note on"+(ok?" ok":"");clearTimeout(h._t);h._t=setTimeout(()=>{h.className="chat-note"},ok?7000:5000);console.log("[chat]",t)}
 function chatTime(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
 function renderChatMessages(stick){
   const list=document.getElementById("chat-list");if(!list)return;
@@ -2074,6 +2077,7 @@ function renderChat(){
         ${pr?`<span class="chat-code" title="Invite code">${esc(pr.code)}</span><button class="chat-mini" onclick="copyRoomCode(this)">Copy code</button><button class="chat-mini danger" onclick="leaveOrDeleteRoom()">${sbUser&&pr.owner===sbUser.id?"Delete room":admin?"Delete room (mod)":"Leave"}</button>`:""}
         <span id="chat-head-note" style="margin-left:auto;font-size:11.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>
       <div class="chat-list" id="chat-list"><div class="chat-empty">Loading messages…</div></div>
+      <div class="chat-note" id="chat-note"></div>
       <div class="chat-input"><input id="chat-text" maxlength="500" placeholder="Message ${pr?"":"#"}${esc(roomName.toLowerCase())}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"><button onclick="sendChat()">Send</button></div>
     </div>`;
   }
