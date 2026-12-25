@@ -274,8 +274,8 @@ function playEv(M,e,t){
  else{const x=M.vox[e.w],v=x.v,f=x.fl.frequency;f.setValueAtTime(v.c*.4,t);f.linearRampToValueAtTime(v.c,t+.05);f.setTargetAtTime(v.c*.68,t+.07,.18);
   tone(M,x.fl,t,Math.max(.05,e.d*.9),hz(e.m),{w:v.w,a:.012,d:.25,s:.78,r:.035,sc:1},v.v*(e.v||1),v.vb?x.lg:null)}
 }
-/* Lookahead scheduler: a 25 ms timer queues everything due in the next 250 ms on the audio clock */
-const AHEAD=.25;let AC=null,master=null,sfx=null,track=null;
+/* Lookahead scheduler: a 25 ms timer queues everything due in the next 400 ms on the audio clock */
+const AHEAD=.4;let AC=null,master=null,sfx=null,track=null;
 class Track{
  constructor(s,rival,o={}){this.s=s;this.o=o;this.ev=(o.ev||s.ev).filter(e=>(!o.to||e.t>=o.from-.001&&e.t<o.to-.001)&&!(o.nolead&&e.k==='l'));
   this.M=mkMix(AC,master,o.ev?null:s,rival);this.M.end.gain.value=o.vol||1;this.i=0;this.t0=AC.currentTime+(o.lead||.1)-(o.from||0)}
@@ -586,6 +586,7 @@ function drawMenu(){
 const now2=()=>performance.now()/1000;
 function frame(ts){
  requestAnimationFrame(frame);const dt=Math.min(.05,(ts-pf)/1000);pf=ts;g.setTransform(D,0,0,D,0,0);
+ if(track&&AC.state==='running')track.pump();
  if(Gm&&scr==='play'){if(!Gm.paused&&!Gm.over)update();if(Gm&&scr==='play')drawGame()}else drawMenu();
  if(scr==='cal')drawCal(dt);if(scr==='talk')typeTalk();
 }
@@ -645,7 +646,7 @@ function results(done){
  const last={idx:G.idx,diff:G.diff,mode:G.mode};setTrack(null);res=last;
  const st=e=>`<div class="stat">${[0,1,2,3].map(i=>`<span class="sm"><b style="color:${JC[i]}">${e.j[i]}</b>${JN[i]}</span>`).join('')}</div>`;
  let h;
- if(two){const d=G.tug-50,w=Math.abs(d)<.6?-1:d>0?1:0;h=`<div class="panel col" style="min-width:30rem"><h2 style="font-size:2rem;color:${w<0?'#fff':w?'#ffc145':'#ff9ac4'}">${w<0?'Dead heat!':'Player '+(w?1:2)+' wins!'}</h2><div class="row" style="gap:2rem;align-items:flex-start">${[[q,'Player 2','#ff9ac4'],[p,'Player 1','#ffc145']].map(([e,n,c])=>`<div class="col"><b style="color:${c}">${n}</b><div><b style="font-size:1.7rem">${e.score}</b><br><span class="mut">${(acc(e)*100).toFixed(1)}%, best combo ${e.max}</span></div>${st(e)}</div>`).join('')}</div><div class="row"><button class="go" data-f data-a="again">Rematch</button><button data-a="two">Songs</button><button data-a="title">Title</button></div></div>`}
+ if(two){const pc=e=>Math.round(acc(e)*1000),d=pc(p)-pc(q)||q.j[3]-p.j[3],w=d?d>0?1:0:-1;h=`<div class="panel col" style="min-width:30rem"><h2 style="font-size:2rem;color:${w<0?'#fff':w?'#ffc145':'#ff9ac4'}">${w<0?'Dead heat!':'Player '+(w?1:2)+' wins!'}</h2><div class="row" style="gap:2rem;align-items:flex-start">${[[q,'Player 2','#ff9ac4'],[p,'Player 1','#ffc145']].map(([e,n,c])=>`<div class="col"><b style="color:${c}">${n}</b><div><b style="font-size:1.7rem">${(acc(e)*100).toFixed(1)}%</b><br><span class="mut">Score ${e.score}, best combo ${e.max}</span></div>${st(e)}</div>`).join('')}</div><div class="row"><button class="go" data-f data-a="again">Rematch</button><button data-a="two">Songs</button><button data-a="title">Title</button></div></div>`}
  else{const story=G.mode==='story';if(done){msg=first?(G.idx===5?'The last lamp is lit!':`Lamp ${G.idx+1} relit. ${SONGS[G.idx+1].name} unlocked.`):story?`You out-sang ${CN[G.idx+1]}.`:'Nice set.';if(!p.j[3])msg+=' Full combo!';if(O().nofail)msg='Practice run, so nothing was saved.'}else msg=`${Math.round(clamp(G.lastT||0,0,1)*100)}% of the song sung. ${G.diff?'Easy has fewer notes if you need a warm-up.':'Watch the outlines and follow the tune.'}`;
   h=`<div class="panel col" style="min-width:27rem"><div class="row" style="gap:1.4rem;flex-wrap:nowrap">${done?`<div class="big" style="color:${RC[r]}">${r}</div>`:''}<div><h2 style="font-size:1.8rem">${done?G.s.name:'Flame out!'}</h2><p class="mut">${DN[G.diff]}. ${msg}</p></div></div><div class="row" style="gap:1.8rem"><div><span class="sm mut">Score</span><br><b style="font-size:1.8rem">${p.score}</b></div><div><span class="sm mut">Accuracy</span><br><b style="font-size:1.8rem">${(acc(p)*100).toFixed(1)}%</b></div><div><span class="sm mut">Best combo</span><br><b style="font-size:1.8rem">${p.max}</b></div></div>${st(p)}<p class="sm mut">${nb&&old?'New best!':best?'Best score: '+best.s:'No best score yet'}</p><div class="row">${done&&story&&!O().nofail?'<button class="go" data-f data-a="won">Continue</button>':''}${again}<button data-a="${story?'story':'free'}">${story?'Lampwick Lane':'Songs'}</button></div></div>`}
  G.fin={done,acc:acc(p),score:p.score,j:p.j,max:p.max,hp:G.hp,rank:r,oj:q.j};window.__last=G.fin;show('res',h);
