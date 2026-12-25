@@ -448,6 +448,25 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 body.lite .start-menu,body.perf .start-menu{background:#181824}
 .gicon b{font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}
 @media (max-height:660px){.start-recommended{display:none}}
+/* ═══ SITE EDITOR ═══ */
+#edit-bar{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#23232f;border:1px solid var(--accent);border-radius:12px;padding:9px 10px 9px 16px;font-size:12.5px;z-index:3500;box-shadow:0 12px 34px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}
+#edit-bar button{flex-shrink:0}
+body.editing #toast{bottom:136px}
+body.editing .bm-own{display:none}
+body.editing [data-ed]{position:relative;outline:1px dashed rgba(255,255,255,.28);outline-offset:-2px;cursor:pointer}
+body.editing [data-ed]:hover{outline-color:var(--accent)}
+body.editing [data-hid]>*:not(.ed-b){opacity:.28}
+body.editing .fav{display:none}
+.ed-b{position:absolute;top:4px;right:4px;z-index:2;background:#e11d48;color:#fff;border-radius:7px;font-weight:600;line-height:1}
+.ed-b.x{width:22px;height:22px;font-size:16px}
+.ed-b.x:hover{background:#f43f5e}
+.ed-b.back{background:#16a34a;font-size:10.5px;padding:5px 8px}
+.ed-add{border:1px dashed rgba(255,255,255,.28)!important;background:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);cursor:pointer;min-height:76px;text-align:center;font-size:11.5px;border-radius:10px}
+.ed-add b{font-size:22px;font-weight:300;line-height:1;color:var(--fg)}
+.ed-add:hover{border-color:var(--accent)!important;color:var(--fg)}
+.ed-err{color:#fb7185;font-size:12px;min-height:16px}
+.edit-pill{border-color:var(--accent)!important}
+.desk-icon .icon-img b{font-size:18px}
 /* ═══ AD BLOCKER ═══ */
 .shield{position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:#4ade80;transition:background .2s}
 .shield:hover{background:rgba(255,255,255,.06)}
@@ -778,7 +797,7 @@ function onSbAuthChange(_,session){sbUser=session?.user||null;updateAccountIcon(
     renderUploadGamesWindow();
   }
 }
-function updateAccountIcon(){renderDesktopIcons()}
+function updateAccountIcon(){if(editMode&&!isAdmin())setEditMode(false);else refreshEdited()}
 
 // ═══════════════════════════════════════
 // STATE
@@ -1261,8 +1280,8 @@ function toggleStart(){
       <div id="start-results" style="display:none"></div>
       <div id="start-home">
       <div class="start-section-label">Pinned</div>
-      <div class="start-grid">${DEFAULT_ICONS.map(i=>`
-        <div class="start-item" onclick="toggleStart();${i.action}"><div class="si-icon">${i.icon}</div><div class="si-label">${i.name}</div></div>`).join("")}
+      <div class="start-grid">${siteApps().filter(i=>!i._hid).map(i=>`
+        <div class="start-item" onclick="toggleStart();${i.action}"><div class="si-icon">${i.icon}</div><div class="si-label">${esc(i.name)}</div></div>`).join("")}
       </div>
       <div class="start-recommended">
         <div class="start-recommended-label">Recommended</div>
@@ -1281,7 +1300,7 @@ function toggleStart(){
           <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <span style="font-size:12px;color:rgba(255,255,255,0.7)">${sbUser?sbUser.email.split("@")[0]:"User"}</span>
         </div>
-        <div id="power-menu"><div class="ctx-item" onclick="toggleStart();closeAllWindows()">Close all windows</div><div class="ctx-item" onclick="location.reload()">Restart</div>${sbUser?`<div class="ctx-item" onclick="toggleStart();sbSignOut()">Sign out</div>`:""}</div>
+        <div id="power-menu">${isAdmin()?`<div class="ctx-item" onclick="toggleStart();setEditMode(${!editMode})">${editMode?"Stop editing":"Edit the site"}</div>`:""}<div class="ctx-item" onclick="toggleStart();closeAllWindows()">Close all windows</div><div class="ctx-item" onclick="location.reload()">Restart</div>${sbUser?`<div class="ctx-item" onclick="toggleStart();sbSignOut()">Sign out</div>`:""}</div>
         <div title="Power" onclick="powerMenu(event)" style="padding:6px;border-radius:6px;cursor:pointer;transition:background .15s;color:rgba(255,255,255,0.4)" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
         </div>
@@ -1314,6 +1333,7 @@ function showCtxMenu(e){
   ctx.style.top=e.clientY+"px";
   requestAnimationFrame(()=>clampToScreen(ctx));
   ctx.innerHTML=`
+    ${isAdmin()?`<div class="ctx-item" onclick="hideCtx();setEditMode(${!editMode})">${svgIcon("#a78bfa",'<path d="M4 20h4L19 9l-4-4L4 16z"/>',16)} ${editMode?"Stop editing":"Edit the site"}</div>`:""}
     <div class="ctx-item" onclick="hideCtx();showAddShortcut()">➕ Add Website Shortcut</div>
     <div class="ctx-item" onclick="hideCtx();openBrowser()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=google.com" style="width:16px;height:16px;border-radius:3px"> Open Browser</div>
     <div class="ctx-item" onclick="hideCtx();openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</div>
@@ -1322,7 +1342,9 @@ function showCtxMenu(e){
     <div class="ctx-item" onclick="hideCtx();openGames()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=poki.com" style="width:16px;height:16px;border-radius:3px"> Games</div>
     <div class="ctx-item" onclick="hideCtx();openMovies()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Movies</div>
     <div class="ctx-item" onclick="hideCtx();openAIChat()"><img decoding="async" src="https://www.google.com/s2/favicons?sz=32&domain=chatgpt.com" style="width:16px;height:16px;border-radius:3px"> ChatGPT</div>`;
+  hideHiddenApps(ctx);
 }
+function hideHiddenApps(m){m.querySelectorAll(".ctx-item").forEach(i=>{if(appHidden(i.textContent.trim()))i.remove()})}
 function hideCtx(){document.getElementById("ctx-menu").style.display="none"}
 
 // ═══════════════════════════════════════
@@ -1363,7 +1385,7 @@ function startSearch(q){
   q=q.trim().toLowerCase();home.style.display=q?"none":"";box.style.display=q?"":"none";
   if(!q){box.innerHTML="";return}
   const rows=[];
-  DEFAULT_ICONS.forEach(a=>{if((a.name+" "+(a.kw||"")).toLowerCase().includes(q))rows.push([a.icon,a.name,"App",()=>(0,eval)(a.action)])});
+  siteApps().filter(a=>!a._hid).forEach(a=>{if((a.name+" "+(a.kw||"")).toLowerCase().includes(q))rows.push([a.icon,a.name,"App",()=>(0,eval)(a.action)])});
   allGamesList().forEach(g=>{if(rows.length<9&&g.name.toLowerCase().includes(q))rows.push([gameIcon(g),g.name,"Game",()=>playGame(g)])});
   desktopShortcuts.forEach(s=>{if(rows.length<9&&s.name.toLowerCase().includes(q))rows.push(['🔗',s.name,"Shortcut",()=>openBrowser(s.url)])});
   rows.push([svgIcon("#a78bfa",'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',18),"Search the web for “"+q+"”","Browser",()=>browserNav(q)]);
@@ -1587,13 +1609,139 @@ function lookHTML(){
 }
 function lookPicker(){const l=document.getElementById("look");if(l)l.innerHTML=lookHTML()}
 
+// ═══════════════════════════════════════
+// SITE EDITOR (admin only): add, rename, hide or remove games, movies, bookmarks and apps for everyone
+// ═══════════════════════════════════════
+const EDIT_KINDS={games:"game",movies:"movie site",bookmarks:"bookmark",apps:"app"};
+const LOCKED_APPS=["Browser","Settings","Account"]; // hiding these could lock people out
+let siteEdits={games:{},movies:{},bookmarks:{},apps:{}},editMode=false;
+const okUrl=u=>/^[a-z0-9.-]+\.[a-z]{2,}(:\d+)?([\/?#][^\s<>"'`\\]*)?$/i.test(u||"");
+const cleanUrl=u=>String(u||"").trim().replace(/^https?:\/\//i,"");
+const cleanText=(t,n)=>String(t||"").replace(/\s+/g," ").trim().slice(0,n);
+const cleanCat=t=>cleanText(t,24).replace(/[^\p{L}\p{N} &+-]/gu,"").trim();
+function indexEdits(rows){
+  const out={games:{},movies:{},bookmarks:{},apps:{}};
+  (Array.isArray(rows)?rows:[]).forEach(r=>{
+    if(!r||!out[r.section]||typeof r.key!=="string")return;
+    const i=r.item||null,o={hidden:!!r.hidden,item:null};
+    if(i){o.item={};if(i.name)o.item.name=cleanText(i.name,60);if(i.url&&okUrl(i.url))o.item.url=i.url;if(i.cat)o.item.cat=cleanCat(i.cat);if(typeof i.desc==="string")o.item.desc=cleanText(i.desc,90)}
+    if(r.key.startsWith("add:")&&!(/^add:[\w-]+$/.test(r.key)&&o.item&&o.item.name&&o.item.url))return;
+    out[r.section][r.key]=o;
+  });
+  siteEdits=out;
+}
+let editsRaw=localStorage.getItem("mathspot_site_edits")||"[]",editsAt=0;
+try{indexEdits(JSON.parse(editsRaw))}catch(e){}
+async function loadSiteEdits(){
+  editsAt=Date.now();
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/site_edits?select=section,key,hidden,item&order=key",{headers:{apikey:SB_KEY},cache:"no-store"});
+    if(!r.ok)return;const t=await r.text();if(t===editsRaw)return;
+    indexEdits(JSON.parse(t));editsRaw=t;try{localStorage.setItem("mathspot_site_edits",t)}catch(e){}
+    refreshEdited();
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-editsAt>60000)loadSiteEdits()});
+// Built-in list + your changes. In edit mode hidden items stay visible (faded) so they can be put back.
+function withEdits(section,list,keyOf){
+  const E=siteEdits[section],out=[];
+  list.forEach(b=>{const k=keyOf(b),e=E[k];if(e&&e.hidden&&!editMode)return;out.push(e?{...b,...e.item,_k:k,_hid:e.hidden}:{...b,_k:k})});
+  return out;
+}
+const addedTo=section=>Object.keys(siteEdits[section]).filter(k=>k.startsWith("add:")).sort().map(k=>({...siteEdits[section][k].item,_k:k,_new:true}));
+const movieList=()=>[...withEdits("movies",MOVIE_SITES,m=>m.url),...addedTo("movies")];
+const bookmarkList=()=>[...withEdits("bookmarks",BOOKMARKS,b=>b.url),...addedTo("bookmarks").map(b=>({...b,icon:"https://www.google.com/s2/favicons?sz=64&domain="+b.url.split(/[\/?#:]/)[0]}))];
+const siteApps=()=>[...withEdits("apps",DEFAULT_ICONS,a=>a.name),...addedTo("apps").map(a=>({...a,icon:`<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${a.url.split(/[\/?#:]/)[0]}" alt="" data-l="${esc(a.name[0])}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.dataset.l}))">`,action:`openSiteApp('${a._k}')`}))];
+function openSiteApp(k){const e=siteEdits.apps[k];if(e)openBrowser(e.item.url)}
+const appHidden=n=>{const e=siteEdits.apps[n];return !!(e&&e.hidden)};
+
+// Markup hooks: ed() marks a card as editable, edBtns() draws its buttons, edAdd() is the "+ Add" card
+const ed=(s,x)=>editMode&&x._k?` data-ed="${s}" data-k="${esc(x._k)}"${x._hid?' data-hid="1"':""}`:"";
+const edBtns=(s,x)=>!editMode||!x._k?"":x._hid?'<button class="ed-b back" data-act="back">Put back</button>':s==="apps"&&LOCKED_APPS.includes(x._k)?"":'<button class="ed-b x" data-act="x" title="Remove for everyone" aria-label="Remove">&times;</button>';
+const edAdd=(s,cls)=>editMode?`<div class="${cls} ed-add" data-ed-add="${s}"><b>+</b><span>Add ${s==="apps"?"a site":"a "+EDIT_KINDS[s]}</span></div>`:"";
+const editPill=()=>isAdmin()?`<button class="cat-pill edit-pill${editMode?" active":""}" onclick="setEditMode(${!editMode})">${editMode?"Done editing":"Edit"}</button>`:"";
+
+function setEditMode(on){
+  if(on&&!isAdmin()){toast("Sign in with the admin account to edit the site");return}
+  editMode=!!on;document.body.classList.toggle("editing",editMode);
+  let bar=document.getElementById("edit-bar");
+  if(editMode&&!bar){bar=document.createElement("div");bar.id="edit-bar";bar.innerHTML='<span><b>Editing the site.</b> Click a card to change it. Everyone sees it.</span><button class="tool-btn accent" onclick="setEditMode(false)">Done</button>';document.body.appendChild(bar)}
+  if(!editMode&&bar)bar.remove();
+  refreshEdited();
+}
+function refreshEdited(){
+  if(editMode&&!isAdmin()){setEditMode(false);return}
+  renderDesktopIcons();
+  const T={"Link Generator":"Links"};
+  document.querySelectorAll(".dock-icon[title]").forEach(d=>{const n=T[d.title]||d.title;d.style.display=appHidden(n)?"none":""});
+  const open=a=>Object.values(windows).find(w=>w.app===a);
+  if(open("movies"))renderMovies();
+  if(open("games")){const g=document.getElementById("game-grid"),y=g?g.parentElement.scrollTop:0;renderGamesWindow();const h=document.getElementById("game-grid");if(h)h.parentElement.scrollTop=y}
+  if(open("account"))renderAccountWindow();
+  document.querySelectorAll(".frame-wrap .newtab").forEach(n=>{const q=n.querySelector(".newtab-search").value;n.parentElement.innerHTML=renderNewTab();const i=document.querySelector(".frame-wrap .newtab-search");if(i&&q)i.value=q});
+}
+// While editing, clicks change things instead of opening them
+document.addEventListener("click",e=>{
+  if(!editMode||e.target.closest(".dialog-overlay"))return;
+  const add=e.target.closest("[data-ed-add]"),el=e.target.closest("[data-ed]");if(!add&&!el)return;
+  e.preventDefault();e.stopPropagation();
+  if(add){editDialog(add.dataset.edAdd,null);return}
+  const s=el.dataset.ed,k=el.dataset.k,b=e.target.closest("[data-act]");
+  if(b&&b.dataset.act==="back")saveEdit(s,k,{hidden:false,item:(siteEdits[s][k]||{}).item||null},"Back on the site");
+  else if(b)removeItem(s,k);
+  else if(!el.dataset.hid)editDialog(s,k);
+},true);
+document.addEventListener("dblclick",e=>{if(editMode&&e.target.closest("[data-ed],[data-ed-add]")){e.preventDefault();e.stopPropagation()}},true);
+
+function findItem(s,k){
+  if(k.startsWith("add:")){const e=siteEdits[s][k];return e?{...e.item,_k:k,_new:true}:null}
+  const l=s==="games"?allGamesList():s==="movies"?movieList():s==="bookmarks"?bookmarkList():siteApps();return l.find(x=>x._k===k)||null;
+}
+async function saveEdit(s,k,row,msg){
+  if(!sb||!isAdmin()){toast("Sign in with the admin account first");return false}
+  const gone=!row||(!row.hidden&&!row.item);
+  const{error}=gone?await sb.from("site_edits").delete().eq("section",s).eq("key",k):await sb.from("site_edits").upsert({section:s,key:k,hidden:!!row.hidden,item:row.item||null,updated_at:new Date().toISOString()});
+  if(error){console.error(error);toast("That didn't save: "+(error.message||"try again"));return false}
+  if(gone)delete siteEdits[s][k];else siteEdits[s][k]={hidden:!!row.hidden,item:row.item||null};
+  refreshEdited();if(msg)toast(msg);loadSiteEdits();return true;
+}
+function removeItem(s,k){
+  const x=findItem(s,k);if(!x)return;
+  if(x._new){if(confirm(`Remove "${x.name}" for everyone?`))saveEdit(s,k,null,x.name+" removed")}
+  else saveEdit(s,k,{hidden:true,item:(siteEdits[s][k]||{}).item||null},x.name+" removed. You can put it back while editing.");
+}
+function editDialog(s,k){
+  const x=k?findItem(s,k):{};if(!x)return;
+  const nameOnly=!!k&&(x.isLocal||x.isCommunity||(s==="apps"&&!x._new)),o=document.createElement("div");
+  o.className="dialog-overlay";o.onclick=e=>{if(e.target===o)o.remove()};
+  o.innerHTML=`<form class="dialog"><h3>${k?"Edit "+esc(x.name):"Add "+(s==="apps"?"a site to the desktop":"a "+EDIT_KINDS[s])}</h3>
+    <input name="n" maxlength="60" placeholder="Name" aria-label="Name" value="${esc(x.name||"")}">
+    ${nameOnly?"":`<input name="u" maxlength="500" placeholder="Address (e.g. example.com)" aria-label="Address" value="${esc(x.url||"")}" autocapitalize="off" spellcheck="false">`}
+    ${s==="games"&&!nameOnly?`<input name="c" maxlength="24" list="ed-cats" placeholder="Category" aria-label="Category" value="${esc(x.cat||"")}"><datalist id="ed-cats">${[...new Set(GAMES.map(g=>g.cat))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`:""}
+    ${s==="movies"?`<input name="d" maxlength="90" placeholder="Short description (optional)" aria-label="Description" value="${esc(x.desc||"")}">`:""}
+    <div class="ed-err" role="alert"></div>
+    <div class="dialog-btns"><button type="button" class="dlg-cancel">Cancel</button><button class="dlg-ok">${k?"Save":"Add"}</button></div></form>`;
+  document.body.appendChild(o);const f=o.querySelector("form"),err=o.querySelector(".ed-err");
+  o.querySelector(".dlg-cancel").onclick=()=>o.remove();f.n.focus();
+  f.onsubmit=async e=>{
+    e.preventDefault();const item={name:cleanText(f.n.value,60)};
+    if(!item.name){err.textContent="Give it a name.";f.n.focus();return}
+    if(f.u){item.url=cleanUrl(f.u.value);if(!okUrl(item.url)){err.textContent="That address doesn't look right. Try something like example.com";f.u.focus();return}}
+    if(f.c)item.cat=cleanCat(f.c.value)||"More";
+    if(f.d)item.desc=cleanText(f.d.value,90);
+    const b=o.querySelector(".dlg-ok");b.disabled=true;
+    const key=k||"add:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(await saveEdit(s,key,{hidden:false,item},k?"Saved for everyone":item.name+" added for everyone"))o.remove();else b.disabled=false;
+  };
+}
+
 function renderDesktopIcons(){
   const container=document.getElementById("desktop-icons");
-  let html=DEFAULT_ICONS.filter(i=>!i.startOnly).map(i=>`
-    <div class="desk-icon" ondblclick="${i.action}">
-      <div class="icon-img">${i.icon}</div>
-      <div class="icon-label">${i.name}</div>
-    </div>`).join("");
+  let html=siteApps().filter(i=>editMode||!i.startOnly).map(i=>`
+    <div class="desk-icon"${ed("apps",i)} ondblclick="${i.action}">
+      ${edBtns("apps",i)}<div class="icon-img">${i.icon}</div>
+      <div class="icon-label">${esc(i.name)}</div>
+    </div>`).join("")+edAdd("apps","desk-icon");
   html+=desktopShortcuts.map((s,idx)=>`
     <div class="desk-icon" ondblclick="openBrowser('${s.url.replace(/'/g,"\\'")}')" oncontextmenu="event.preventDefault();event.stopPropagation();showShortcutCtx(event,${idx})">
       <div class="icon-img"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.url.startsWith('http')?s.url:'https://'+s.url).hostname}" onerror="this.parentElement.innerHTML='<svg width=\\'24\\' height=\\'24\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
@@ -1882,13 +2030,13 @@ function renderNewTab(){
     <h2>Study Browser</h2>
     <input class="newtab-search" type="text" placeholder="Search or paste a URL" onkeydown="if(event.key==='Enter')browserNav(this.value,this.closest('.window').querySelector('.browser-url'))">
     <div class="bookmark-grid">
-      <div class="bookmark-grid-label">Bookmarks</div>
-      ${BOOKMARKS.map(b=>`
-      <div class="bm-item" onclick="navigate('${b.url}')">
-        <div class="bm-icon"><img decoding="async" src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
-        <div class="bm-label">${b.name}</div>
-      </div>`).join("")}
-      <div class="bm-item" onclick="showAddShortcut()">
+      <div class="bookmark-grid-label" style="display:flex;align-items:center;justify-content:space-between">Bookmarks ${editPill()}</div>
+      ${bookmarkList().map(b=>`
+      <div class="bm-item"${ed("bookmarks",b)} onclick="navigate('${b.url}')">
+        ${edBtns("bookmarks",b)}<div class="bm-icon"><img decoding="async" src="${b.icon}" onerror="this.parentElement.innerHTML='<svg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'2\\'><circle cx=\\'12\\' cy=\\'12\\' r=\\'10\\'/><path d=\\'M2 12h20\\'/><path d=\\'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\\'/></svg>'"></div>
+        <div class="bm-label">${esc(b.name)}</div>
+      </div>`).join("")}${edAdd("bookmarks","bm-item")}
+      <div class="bm-item bm-own" onclick="showAddShortcut()">
         <div class="bm-icon" style="font-size:20px;color:var(--muted)">+</div>
         <div class="bm-label">Add bookmark</div>
       </div>
@@ -1924,11 +2072,14 @@ function openGames(){
 let gameQuery="",favGames=[],recentGames=[],gameCards=[];
 try{favGames=JSON.parse(localStorage.getItem("mathspot_favs")||"[]");recentGames=JSON.parse(localStorage.getItem("mathspot_recent")||"[]")}catch(e){}
 const gameKey=g=>g.isLocal?"local:"+g.id:g.isCommunity?"c:"+g.file_path:g.url;
-function allGamesList(){return[...[...HTML_GAMES.slice(8),...HTML_GAMES.slice(0,8)].map(g=>({...g,cat:"HTML Games",isLocal:true})),...GAMES,...userGames.map(g=>({...g,isUser:true})),...(communityGames||[])]}
+function allGamesList(){
+  const mine=[...HTML_GAMES.slice(8),...HTML_GAMES.slice(0,8)].map(g=>({...g,cat:"HTML Games",isLocal:true}));
+  return[...withEdits("games",mine,gameKey),...addedTo("games"),...withEdits("games",GAMES,gameKey),...userGames.map(g=>({...g,isUser:true})),...withEdits("games",communityGames||[],gameKey)];
+}
 function gameIcon(g){
   if(g.isLocal)return`<div class="gicon" style="background:linear-gradient(135deg,${g.c1},${g.c2});box-shadow:0 6px 18px ${g.c1}40"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linecap="round">${g.glyph}</svg></div>`;
   if(g.isCommunity)return'<div class="gicon" style="background:rgba(96,165,250,0.12)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="10" r="1"/><circle cx="18" cy="13" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg></div>';
-  return`<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=128&domain=${esc(g.url.split("/")[0])}" alt="" onerror="gameIconFallback(this,'${esc(g.name[0]||"?")}')">`;
+  return`<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=128&domain=${esc(g.url.split("/")[0])}" alt="" data-l="${esc(g.name[0]||"?")}" onerror="gameIconFallback(this,this.dataset.l)">`;
 }
 // If the school network blocks the icon service, show a tidy letter tile instead of a gap
 function gameIconFallback(img,ch){const d=document.createElement("div");d.className="gicon";const h=ch.charCodeAt(0)*47%360;d.style.background=`linear-gradient(135deg,hsl(${h},45%,42%),hsl(${(h+40)%360},50%,26%))`;d.innerHTML="<b></b>";d.firstChild.textContent=ch;img.replaceWith(d)}
@@ -1947,12 +2098,12 @@ function renderGameGrid(){
   const all=allGamesList(),q=gameQuery.trim().toLowerCase(),pick=keys=>keys.map(k=>all.find(g=>gameKey(g)===k)).filter(Boolean);
   gameCards=q?all.filter(g=>(g.name+" "+g.cat).toLowerCase().includes(q)):gameFilter==="All"?all:gameFilter==="Favorites"?pick(favGames):gameFilter==="Recent"?pick(recentGames):gameFilter==="2 Player"?all.filter(g=>g.cat==="2 Player"||g.two||TWO_PLAYER.has(g.name)):all.filter(g=>g.cat===gameFilter);
   grid.innerHTML=gameCards.map((g,i)=>`
-    <div class="game-card" onclick="playGame(gameCards[${i}])"${g.isLocal?` style="border-color:${g.c1}40"`:g.isUser?' style="border-color:rgba(245,158,11,0.15)"':g.isCommunity?' style="border-color:rgba(96,165,250,0.25)"':""}>
-      <button class="fav${favGames.includes(gameKey(g))?" on":""}" title="Favorite" aria-label="Favorite ${esc(g.name)}" onclick="event.stopPropagation();toggleFav(${i},this)"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.600 3.1 1.2-6.3L3 9.600l6.300-.8z"/></svg></button>
+    <div class="game-card"${ed("games",g)} onclick="playGame(gameCards[${i}])"${g.isLocal?` style="border-color:${g.c1}40"`:g.isUser?' style="border-color:rgba(245,158,11,0.15)"':g.isCommunity?' style="border-color:rgba(96,165,250,0.25)"':""}>
+      ${edBtns("games",g)}<button class="fav${favGames.includes(gameKey(g))?" on":""}" title="Favorite" aria-label="Favorite ${esc(g.name)}" onclick="event.stopPropagation();toggleFav(${i},this)"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.600 3.1 1.2-6.3L3 9.600l6.300-.8z"/></svg></button>
       ${gameIcon(g)}
       <div class="gname">${esc(g.name)}</div>
       <div class="gcat"${g.isLocal?` style="color:${g.c1}"`:""}>${g.isLocal?(g.two?"Plays offline · 1–2 players":"Plays offline"):esc(g.cat)}</div>
-    </div>`).join("")||`<div class="games-none">${q?"No games match “"+esc(gameQuery.trim())+"”.":gameFilter==="Favorites"?"Tap the star on a game to keep it here.":gameFilter==="Recent"?"Games you play show up here.":"No games here yet."}</div>`;
+    </div>`).join("")+edAdd("games","game-card")||`<div class="games-none">${q?"No games match “"+esc(gameQuery.trim())+"”.":gameFilter==="Favorites"?"Tap the star on a game to keep it here.":gameFilter==="Recent"?"Games you play show up here.":"No games here yet."}</div>`;
 }
 function setGameFilter(c){gameFilter=c;gameQuery="";renderGamesWindow()}
 function renderGamesWindow(){
@@ -1963,7 +2114,8 @@ function renderGamesWindow(){
       <div class="games-toolbar">
         <input class="games-search" type="search" placeholder="Search games" aria-label="Search games" value="${esc(gameQuery)}" oninput="gameQuery=this.value;renderGameGrid()">
         ${cats.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="setGameFilter('${esc(c).replace(/&#39;/g,"\\'")}')">${esc(c)}</button>`).join("")}
-        <button class="cat-pill" style="margin-left:auto;background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:#f59e0b" onclick="openUploadGames()">+ Add Game</button>
+        <span style="margin-left:auto"></span>${editPill()}
+        <button class="cat-pill" style="background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:#f59e0b" onclick="openUploadGames()">+ Add Game</button>
       </div>
       <div style="flex:1;overflow-y:auto"><div class="game-grid" id="game-grid"></div></div>
     </div>`;
@@ -2147,21 +2299,26 @@ function openMoviesWindow(){
   const existing=Object.values(windows).find(w=>w.app==="movies");
   if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
   const content=`<div class="mv-wrap">
-    <h2 style="font-size:19px;font-weight:600">Movies</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between"><h2 style="font-size:19px;font-weight:600">Movies</h2><span id="mv-edit"></span></div>
     <p style="font-size:12px;color:var(--muted);margin-top:3px">Free, legit streaming. "Find it free" shows which service has a movie right now.</p>
     <div class="mv-search">
       <input id="mv-q" placeholder="Search a movie or show..." onkeydown="if(event.key==='Enter')searchMovies()">
       <button onclick="searchMovies()">Find it free</button>
       <button onclick="searchMovies('tubi')" style="background:rgba(255,255,255,.08)">Search Tubi</button>
     </div>
-    <div class="mv-grid">${MOVIE_SITES.map(m=>`
-      <div class="mv-card" onclick="openBrowser('${m.url}')">
-        <img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${m.url.split("/")[0]}" onerror="this.style.visibility='hidden'">
-        <div class="mv-name">${m.name}</div><div class="mv-desc">${m.desc}</div>
-      </div>`).join("")}
-    </div>
+    <div class="mv-grid" id="mv-grid"></div>
   </div>`;
   createWindow({title:"Movies",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',app:"movies",width:720,height:520,content});
+  renderMovies();
+}
+function renderMovies(){
+  const g=document.getElementById("mv-grid");if(!g)return;
+  document.getElementById("mv-edit").innerHTML=editPill();
+  g.innerHTML=movieList().map(m=>`
+      <div class="mv-card"${ed("movies",m)} data-u="${esc(m.url)}" onclick="openBrowser(this.dataset.u)">
+        ${edBtns("movies",m)}<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=${m.url.split(/[\/?#:]/)[0]}" onerror="this.style.visibility='hidden'">
+        <div class="mv-name">${esc(m.name)}</div><div class="mv-desc">${esc(m.desc||m.url.split("/")[0])}</div>
+      </div>`).join("")+edAdd("movies","mv-card");
 }
 function searchMovies(where){
   const q=document.getElementById("mv-q")?.value.trim();if(!q)return;
@@ -2577,6 +2734,7 @@ function renderAccountWindow(){
         <p style="margin-bottom:8px">Signed in as</p>
         <p style="font-size:14px;font-weight:600;margin-bottom:24px;word-break:break-all;color:var(--fg)">${sbUser.email}</p>
         <button class="auth-btn primary" style="margin-bottom:8px" onclick="openVault()">Open Password Bank</button>
+        ${isAdmin()?`<button class="auth-btn secondary" style="margin-bottom:8px" onclick="setEditMode(${!editMode})">${editMode?"Stop editing the site":"Edit the site"}</button>`:""}
         <button class="auth-btn secondary" onclick="sbSignOut()">Sign Out</button>
       </div>`;
   } else {
@@ -2914,7 +3072,7 @@ function openSettings(){
 // ═══════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════
-initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyLook();applyPerfMode();initSupabase();
+initProxy();applyCloak();setupPanicKey();refreshEdited();applyLook();applyPerfMode();initSupabase();loadSiteEdits();
 // Generated links can carry ?page= to auto-open an app
 (function(){
   const p=new URLSearchParams(location.search).get("page");
