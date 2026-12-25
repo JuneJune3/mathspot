@@ -33,6 +33,18 @@ h1{font-size:21px;font-weight:650;letter-spacing:-.3px}
 .go:hover{background:#8d7df3}.go.alt{background:#2b2b3b}.go.alt:hover{background:#37374a}
 .row{display:flex;gap:8px;align-items:center;font-size:12px;color:#a3a3b3}
 select{height:30px;border-radius:7px;background:#20202e;border:1px solid rgba(255,255,255,.1);padding:0 8px}
+#win{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#0b0b12}
+.win #win{display:block}.win #screen{display:none}
+.only-win,.win .only-v86{display:none}.win .only-win{display:inline-block}
+.hero{grid-column:1/-1;background:linear-gradient(120deg,#211d49,#1a2a4a);border-color:rgba(124,106,239,.35)}
+.hero .btns{display:flex;gap:8px;flex-wrap:wrap}.hero .go{padding:0 22px}
+#pick{display:none;position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:4;place-items:center;padding:16px}
+#pick.show{display:grid}
+#pick>div{background:#1b1b27;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:18px;width:min(380px,100%);max-height:100%;overflow:auto}
+#pick b{font-size:14.5px}#pick p{color:#a3a3b3;font-size:12.5px;margin:4px 0 12px}
+#pick button{display:block;width:100%;text-align:left;margin-top:6px;height:auto;padding:9px 12px;overflow-wrap:anywhere}
+#drop{display:none;position:absolute;inset:0;z-index:5;background:rgba(20,18,50,.85);place-items:center;font-size:16px;font-weight:600;border:2px dashed #7c6aef;pointer-events:none}
+#drop.show{display:grid}
 #load{display:none;position:absolute;inset:0;background:#0b0b12;place-items:center;text-align:center;z-index:3}
 #load.show{display:grid}
 .track{width:min(300px,70vw);height:6px;border-radius:9px;background:#22222f;margin:14px auto 8px;overflow:hidden}
@@ -46,33 +58,37 @@ select{height:30px;border-radius:7px;background:#20202e;border:1px solid rgba(25
   <div id="bar">
     <button id="b-save" title="Keep your files for next time, on this computer">Save</button>
     <button id="b-restart">Restart</button>
-    <button id="b-cad" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
-    <button id="b-mouse" title="Lock the mouse inside the PC. Press Esc to release it">Lock mouse</button>
+    <button id="b-add" class="only-win" title="Copy a program or file from this computer into the PC">Add a program</button><input id="add-file" type="file" multiple hidden>
+    <button id="b-cad" class="only-v86" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
+    <button id="b-mouse" class="only-v86" title="Lock the mouse inside the PC. Press Esc to release it">Lock mouse</button>
     <button id="b-full">Full screen</button>
     <button id="b-off">Turn off</button>
     <span id="note"></span>
   </div>
   <div id="stage"><div id="screen" tabindex="0"><div></div><canvas></canvas></div>
+    <div id="pick" role="dialog" aria-label="Choose a program"></div><div id="drop">Drop a program or file to copy it into the PC</div>
     <div id="load"><div><b id="l-title">Starting</b><div class="track"><i id="l-bar"></i></div><span id="l-text" style="color:#9a9aab;font-size:12px"></span></div></div>
   </div>
   <div id="home"><div class="in">
     <h1>Virtual PC</h1>
     <p class="sub">A whole computer that runs inside this window. Nothing installs on the real one, and there is nothing to sign in to.</p>
     <div class="cards">
-      <div class="card" id="c-saved" style="display:none"><h2>Your saved PC</h2><p id="saved-when"></p><button class="go" id="go-saved">Continue</button><button class="ghost" id="del-saved">Delete the saved PC</button></div>
-      <div class="card"><h2>Linux</h2><p>Python, Lua, the nano editor and a stack of classic terminal games. The first start downloads about 27 MB, then it opens in seconds.</p><button class="go" id="go-linux">Start Linux</button></div>
+      <div class="card hero"><h2>Windows-style PC</h2><p id="win-text">A desktop with a Start menu that runs Windows programs. Comes with Paint, Notepad, WordPad, Calculator, Solitaire, Spider, Minesweeper and a pack of puzzle games, and you can add your own .exe files. The first start downloads about 80 MB.</p>
+        <div class="btns"><button class="go" id="go-win">Start</button><button class="ghost" id="del-win" style="display:none;height:36px">Delete my saved files</button></div></div>
+      <div class="card" id="c-saved" style="display:none"><h2>Your saved Linux PC</h2><p id="saved-when"></p><button class="go alt" id="go-saved">Continue</button><button class="ghost" id="del-saved">Delete the saved PC</button></div>
+      <div class="card"><h2>Linux</h2><p>Typed commands, Python, Lua and classic terminal games. The first start downloads about 27 MB, then it opens in seconds.</p><button class="go alt" id="go-linux">Start Linux</button></div>
       <div class="card"><h2>Your own disk image</h2><p>Open an .iso or .img file from this computer. Small, older or lightweight 32-bit systems work best.</p>
         <div class="row"><label for="mem">Memory</label><select id="mem"><option value="64">64 MB</option><option value="128">128 MB</option><option value="256" selected>256 MB</option><option value="512">512 MB</option></select></div>
         <button class="go alt" id="go-file">Choose a file</button><input id="file" type="file" accept=".iso,.img,.ima,.bin,.dsk" hidden></div>
     </div>
     <div id="err" role="alert"></div>
-    <p class="foot">The PC has no internet of its own; use the Browser app for that. Built with <a href="/vm/licenses.txt" target="_blank">open source software</a>.</p>
+    <p class="foot">The Windows-style PC isn't Microsoft Windows. It runs Windows programs with Wine, so older and simpler ones work best, and there's no sound. None of these PCs has internet. Built with <a href="/vm/licenses.txt" target="_blank">open source software</a>.</p>
   </div></div>
 </div>
 <script src="/vm/libv86.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let emu=null,kind=null,starting=null,noteT=0;
+let win=null,winBlob=null,emu=null,kind=null,starting=null,noteT=0;
 const MB=1024*1024;
 function note(t,ms){$("note").textContent=t;clearTimeout(noteT);if(ms)noteT=setTimeout(()=>$("note").textContent="",ms)}
 function load(title,pct,text){$("load").classList.add("show");$("l-title").textContent=title;$("l-bar").style.width=pct+"%";$("l-text").textContent=text||""}
@@ -92,6 +108,8 @@ async function pipe(blob,Stream){return new Response(blob.stream().pipeThrough(n
 async function showSaved(){
   let m=null;try{m=await db("readonly",s=>s.get("meta"))}catch(e){}
   $("c-saved").style.display=m?"":"none";
+  let w=null;try{w=await db("readonly",s=>s.get("win-meta"))}catch(e){}
+  $("go-win").textContent=w?"Continue":"Start";$("del-win").style.display=w?"":"none";
   if(m)$("saved-when").textContent="Saved "+new Date(m.when).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})+" on this computer. Everything is where you left it.";
 }
 
@@ -122,16 +140,64 @@ async function start(k,make){
   finally{if(starting===run)starting=null}
 }
 async function off(){
+  if(win){win.remove();win=null;document.body.classList.remove("win");$("pick").classList.remove("show")}
   starting=null;const e=emu;emu=null;kind=null;
   if(document.pointerLockElement)document.exitPointerLock();
   document.body.classList.remove("on");$("load").classList.remove("show");note("");
   if(e)try{await e.destroy()}catch(x){}
   showSaved();
 }
+/* ── Windows-style PC: runs in its own frame (win.html), so switching it off frees everything ── */
+const NEW_CHROME=()=>{try{return "Suspending" in WebAssembly||WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,6,0,31,64,0,11,11]))}catch(e){return false}};
+window.winSaved=()=>db("readonly",s=>s.get("win")).then(async b=>b?(await pipe(b,DecompressionStream)).blob():null);
+window.winEvent=(type,d)=>{
+  if(!win)return;
+  if(type==="progress")load(d.pct>=100?"Starting":"Getting your PC",d.pct,d.text);
+  else if(type==="ready"){$("load").classList.remove("show");note("Double-click an icon, or use Start > Programs",9000)}
+  else if(type==="stopped"){off();if(d)$("err").textContent=d==="old browser"?"This browser is too old for the Windows-style PC. Update Chrome, or try Linux instead.":"The PC stopped: "+d+". Try again."}
+};
+function startWin(){
+  if(starting||win)return;$("err").textContent="";
+  if(!NEW_CHROME()){$("err").textContent="This browser is too old for the Windows-style PC. Update Chrome, or try Linux instead.";return}
+  if(navigator.deviceMemory&&navigator.deviceMemory<4&&!confirm("This computer doesn't have much memory, so the Windows-style PC may be slow or stop. Start it anyway?"))return;
+  kind="win";document.body.classList.add("on","win");$("b-save").style.display="";load("Getting your PC",2,"");
+  win=document.createElement("iframe");win.id="win";win.allow="fullscreen";win.src="/vm/win.html?v=1";$("stage").prepend(win);
+}
+const pc=()=>win&&win.contentWindow&&win.contentWindow.PC;
+$("go-win").onclick=startWin;
+$("del-win").onclick=async()=>{if(!confirm("Delete the files and programs you saved on the Windows-style PC?"))return;try{await db("readwrite",s=>{s.delete("win-meta");return s.delete("win")})}catch(e){}showSaved()};
+$("b-add").onclick=()=>$("add-file").click();
+$("add-file").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f)};
+async function addFiles(files){
+  const p=pc();if(!p||!p.ready||!files.length)return;
+  if(files.reduce((n,f)=>n+f.size,0)>500*MB){note("That's too big for this PC (500 MB at most)",7000);return}
+  note("Copying…");
+  try{
+    const{apps,copied}=await p.add(files);
+    if(apps.length===1){p.start(apps[0].win);note("Starting "+apps[0].name+". It's also in Start > Programs > My Programs",9000)}
+    else if(apps.length){note("");choose(apps)}
+    else note(copied===1?"Copied to My Documents":copied+" files copied to My Documents",7000);
+  }catch(x){console.error(x);note("Couldn't add that: "+(x&&x.message||"unknown problem"),8000)}
+  p.focus();
+}
+function choose(apps){
+  const b=$("pick"),box=document.createElement("div");box.innerHTML="<b>Which one do you want to start?</b><p>They're all in Start &gt; Programs &gt; My Programs too.</p>";
+  apps.slice(0,40).forEach(a=>{const x=document.createElement("button");x.className="ghost";x.textContent=a.file;x.onclick=()=>{b.classList.remove("show");pc()&&pc().start(a.win)};box.append(x)});
+  const c=document.createElement("button");c.className="ghost";c.textContent="Not now";c.onclick=()=>{b.classList.remove("show");pc()&&pc().focus()};box.append(c);b.replaceChildren(box);b.classList.add("show");
+}
+async function saveWin(){
+  const p=pc();if(!p||!p.ready)return;const b=$("b-save");b.disabled=true;note("Saving…");
+  try{const z=await(await pipe(p.save(),CompressionStream)).blob();await db("readwrite",s=>{s.put({when:Date.now(),size:z.size},"win-meta");return s.put(z,"win")});note("Files and programs saved on this computer",6000)}
+  catch(x){console.error(x);note(/quota/i.test(x&&x.name||"")?"Not enough space on this computer to save":"Couldn't save on this computer",7000)}
+  b.disabled=false;p.focus();
+}
+for(const t of["dragenter","dragover"])document.addEventListener(t,e=>{if(win){e.preventDefault();$("drop").classList.add("show")}});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)$("drop").classList.remove("show")});
+document.addEventListener("drop",e=>{$("drop").classList.remove("show");if(win){e.preventDefault();addFiles([...e.dataTransfer.files])}});
 const linux=()=>start("linux",async()=>({initial_state:{buffer:await fetchParts(["/vm/linux.0.bin","/vm/linux.1.bin"])}}));
 $("go-linux").onclick=linux;
 $("go-saved").onclick=()=>start("linux",async()=>{const b=await db("readonly",s=>s.get("state"));if(!b)throw new Error("the saved PC is missing");return{initial_state:{buffer:await(await pipe(b,DecompressionStream)).arrayBuffer()}}});
-$("del-saved").onclick=async()=>{if(!confirm("Delete your saved PC and its files from this computer?"))return;try{await db("readwrite",s=>s.clear())}catch(e){}showSaved()};
+$("del-saved").onclick=async()=>{if(!confirm("Delete your saved PC and its files from this computer?"))return;try{await db("readwrite",s=>{s.delete("meta");return s.delete("state")})}catch(e){}showSaved()};
 $("go-file").onclick=()=>$("file").click();
 let lastFile=null;
 $("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f){lastFile=f;bootFile(f)}};
@@ -143,14 +209,15 @@ function bootFile(f){
     else{o.hda={buffer:f};o.boot_order=0x312}
     return o});
 }
-$("b-off").onclick=()=>{if(kind==="linux"&&!confirm("Turn off the PC? Anything you haven't saved is lost."))return;off()};
+$("b-off").onclick=()=>{if((kind==="linux"||kind==="win")&&!confirm("Turn off the PC? Anything you haven't saved is lost."))return;off()};
 $("b-restart").onclick=async()=>{
   if(!confirm("Restart the PC? Anything you haven't saved is lost."))return;
-  const k=kind,f=lastFile;await off();if(k==="linux")linux();else if(f)bootFile(f)};
+  const k=kind,f=lastFile;await off();if(k==="win")startWin();else if(k==="linux")linux();else if(f)bootFile(f)};
 $("b-cad").onclick=()=>{if(emu){emu.keyboard_send_scancodes([0x1D,0x38,0x53,0xD3,0xB8,0x9D]);$("screen").focus()}};
 $("b-mouse").onclick=()=>{if(emu){emu.lock_mouse();note("Press Esc to get your mouse back",5000)}};
-$("b-full").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>note("Full screen is blocked here",4000));$("screen").focus()};
+$("b-full").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>note("Full screen is blocked here",4000));if(pc())pc().focus();else $("screen").focus()};
 $("b-save").onclick=async()=>{
+  if(win)return saveWin();
   const e=emu;if(!e)return;const b=$("b-save");b.disabled=true;note("Saving…");
   try{const st=await e.save_state();const z=await(await pipe(new Blob([st]),CompressionStream)).blob();
     await db("readwrite",s=>{s.put({when:Date.now(),size:z.size},"meta");return s.put(z,"state")});note("Saved on this computer",5000)}

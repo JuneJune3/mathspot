@@ -1401,7 +1401,7 @@ const ICON={
 };
 const appIcon=(k,s)=>svgIcon(ICON[k][0],ICON[k][1],s);
 DEFAULT_ICONS.push(
-  {name:"Virtual PC",icon:appIcon("vm"),action:"openVM()",kw:"linux vm virtual machine computer terminal python"},
+  {name:"Virtual PC",icon:appIcon("vm"),action:"openVM()",kw:"windows exe paint notepad solitaire linux vm virtual machine computer terminal python"},
   {name:"Notes",icon:appIcon("notes"),action:"openNotes()",kw:"write text homework"},
   {name:"Calculator",icon:appIcon("calc"),action:"openCalc()",kw:"math sums",startOnly:true},
   {name:"Timer",icon:appIcon("timer"),action:"openTimer()",kw:"pomodoro stopwatch clock study",startOnly:true});
@@ -1453,7 +1453,7 @@ function toast(t){
 function openVM(){
   const ex=Object.values(windows).find(w=>w.app==="vm");
   if(ex){if(ex.minimized)restoreWindow(ex.id);else focusWindow(ex.id);return}
-  const id=createWindow({title:"Virtual PC",icon:appIcon("vm",16),app:"vm",width:920,height:620,content:'<iframe src="/vm/" allow="fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#0e0e16;display:block"></iframe>'});
+  const id=createWindow({title:"Virtual PC",icon:appIcon("vm",16),app:"vm",width:920,height:620,content:'<iframe src="/vm/?v=2" allow="fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#0e0e16;display:block"></iframe>'});
   const f=document.querySelector("#"+id+" iframe");if(f)f.addEventListener("load",()=>{hookPanic(f);f.focus()});
 }
 

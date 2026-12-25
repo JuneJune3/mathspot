@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Windows-style PC</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0b12}
+#box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#222054}
+canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important;outline:none}
+#boxedwine-webgl-canvas-0{pointer-events:none}
+</style>
+</head>
+<body>
+<div id="box"><canvas id="canvas" width="1024" height="640" tabindex="0"></canvas><canvas id="boxedwine-webgl-canvas-0"></canvas></div>
+<script>
+(()=>{ // kept private: the engine's script has plenty of global names of its own
+// Runs Windows programs with Wine on Boxedwine. One page load = one PC; the page around it (/vm/) removes this frame to switch it off.
+const W=1024,H=640,PARTS=4,FILES_VER="1",HOME="/home/username/.wine/",C=HOME+"drive_c/",box=document.getElementById("box"),canvas=document.getElementById("canvas"),view=document.getElementById("boxedwine-webgl-canvas-0");
+const tell=(type,data)=>{try{parent.winEvent&&parent.winEvent(type,data)}catch(e){}};
+let vw=W,vh=H,ctx=null,ready=false,runId=1,dead=false;const log=[];
+function fit(){const k=Math.min(innerWidth/vw,innerHeight/vh);box.style.width=Math.floor(vw*k)+"px";box.style.height=Math.floor(vh*k)+"px"}
+addEventListener("resize",fit);fit();
+// The engine asks for full screen on its own canvas, which would hide the picture. The Full screen button handles that instead.
+for(const k of ["requestFullscreen","webkitRequestFullscreen","webkitRequestFullScreen"])canvas[k]=()=>Promise.resolve();
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+canvas.addEventListener("mousedown",()=>{window.focus();canvas.focus({preventScroll:true})});
+
+async function getFiles(){
+  const name="mathspot-winpc-"+FILES_VER,urls=Array.from({length:PARTS},(_,i)=>"/vm/winpc."+i+".bin?v="+FILES_VER),got=urls.map(()=>0),MB=1048576;let store=null;
+  try{store=await caches.open(name);for(const k of await caches.keys())if(k.startsWith("mathspot-winpc-")&&k!==name)caches.delete(k)}catch(e){}
+  const bufs=await Promise.all(urls.map(async(u,i)=>{
+    const hit=store&&await store.match(u).catch(()=>null);if(hit){const b=await hit.arrayBuffer();got[i]=b.byteLength;return b}
+    const r=await fetch(u);if(!r.ok)throw new Error("download failed ("+r.status+")");
+    const rd=r.body.getReader(),out=[];
+    for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);got[i]+=value.length;const n=got.reduce((a,b)=>a+b,0);tell("progress",{pct:Math.min(99,n/(80*MB)*100),text:Math.round(n/MB)+" of about 80 MB, only the first time"})}
+    const b=await new Blob(out).arrayBuffer();if(store)store.put(u,new Response(b)).catch(()=>{});return b}));
+  const all=new Uint8Array(bufs.reduce((n,b)=>n+b.byteLength,0));let at=0;bufs.forEach((b,i)=>{all.set(new Uint8Array(b),at);at+=b.byteLength;bufs[i]=null});return all;
+}
+
+// ── Saved files: everything Windows programs changed lives under /root ──
+function walk(dir,fn){for(const n of Module.FS.readdir(dir)){if(n==="."||n==="..")continue;const p=dir+"/"+n,s=Module.FS.lstat(p);if(Module.FS.isDir(s.mode)){fn(p,null);walk(p,fn)}else if(Module.FS.isFile(s.mode))fn(p,s)}}
+function snapshot(){
+  const list=[],data=[];walk("/root",(p,s)=>{if(/\/(tmp|proc|dev)\//.test(p+"/"))return;if(!s){list.push([p,-1]);return}const b=Module.FS.readFile(p);list.push([p,b.length]);data.push(b)});
+  const head=new TextEncoder().encode(JSON.stringify(list));return new Blob([new Uint32Array([0x4d535031,head.length]),head,...data]);
+}
+async function restore(blob){
+  const buf=await blob.arrayBuffer(),h=new Uint32Array(buf,0,2);if(h[0]!==0x4d535031)throw new Error("the saved PC can't be read");
+  let at=8+h[1];for(const[p,n]of JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,h[1])))){if(!p.startsWith("/root/"))continue;if(n<0)Module.FS.mkdirTree(p);else{Module.FS.mkdirTree(p.slice(0,p.lastIndexOf("/")));Module.FS.writeFile(p,new Uint8Array(buf.slice(at,at+n)));at+=n}}
+}
+
+// ── Starting programs and copying files in ──
+function strings(a){const s=a.join("\0")+"\0",n=Module.lengthBytesUTF8(s)+1,p=Module._malloc(n);Module.stringToUTF8(s,p,n);return p}
+const ENV=["HOME=/home/username","USER=username","PATH=/bin:/usr/bin:/usr/local/bin:/opt/wine/bin","DISPLAY=:0","LD_LIBRARY_PATH=/lib:/usr/lib:/usr/local/lib","WINELOADERNOEXEC=1"];
+function run(args,cwd){const a=strings([cwd||"/home/username"]),b=strings(["/bin/wine",...args]),c=strings(ENV),r=Module._boxedwine_host_spawn(runId++,a,b,args.length+1,c,ENV.length);[a,b,c].forEach(p=>Module._free(p));canvas.focus();return r>0}
+function writeFile(path,bytes){const a=strings([path]),p=Module._malloc(Math.max(1,bytes.length));if(!p)throw new Error("not enough memory");Module.HEAPU8.set(bytes,p);const r=Module._boxedwine_host_write(a,p,bytes.length);Module._free(p);Module._free(a);if(r<0)throw new Error("couldn't copy "+path.split("/").pop())}
+function shortcut(target){ // the same plain .lnk that proxy/winpc/build.py writes
+  const bytes=[],u32=n=>bytes.push(n&255,n>>8&255,n>>16&255,n>>>24),u16=n=>bytes.push(n&255,n>>8&255),z=n=>{while(n--)bytes.push(0)},asc=t=>{for(const c of t)bytes.push(c.charCodeAt(0)<128?c.charCodeAt(0):63);bytes.push(0)},uni=t=>{u16(t.length);for(let i=0;i<t.length;i++)u16(t.charCodeAt(i))};
+  u32(0x4c);bytes.push(1,20,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46);u32(0xd2);u32(0x20);z(24);u32(0);u32(0);u32(1);u16(0);u16(0);u32(0);u32(0);
+  const n=target.length+1;u32(46+n);u32(28);u32(1);u32(28);u32(45);u32(0);u32(45+n);u32(17);u32(3);u32(0);u32(16);z(1);asc(target);z(1);
+  uni(target.slice(0,target.lastIndexOf("\\")));uni(target);u32(0);return new Uint8Array(bytes);
+}
+const safe=n=>n.normalize("NFKD").replace(/[^\w .()+-]/g,"_").replace(/^\.+/,"").slice(0,80)||"file";
+async function unzip(file){
+  const buf=await file.arrayBuffer(),v=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("that zip can't be read");
+  let at=v.getUint32(e+16,true);const n=v.getUint16(e+10,true),out=[];let total=0;
+  for(let i=0;i<n;i++){
+    if(v.getUint32(at,true)!==0x02014b50)break;const flags=v.getUint16(at+8,true),how=v.getUint16(at+10,true),cs=v.getUint32(at+20,true),us=v.getUint32(at+24,true),nl=v.getUint16(at+28,true),xl=v.getUint16(at+30,true),cl=v.getUint16(at+32,true),lo=v.getUint32(at+42,true),name=new TextDecoder(flags&0x800?"utf-8":"windows-1252").decode(u.subarray(at+46,at+46+nl));at+=46+nl+xl+cl;
+    if(name.endsWith("/"))continue;if(flags&1)throw new Error("that zip has a password");total+=us;if(total>700*1048576)throw new Error("that zip is too big for this PC");
+    const s=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.subarray(s,s+cs);
+    if(how!==0&&how!==8)throw new Error("that zip uses a format this PC can't open");
+    const data=how?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()):raw.slice();
+    const parts=name.split(/[\\/]+/).filter(p=>p&&p!=="."&&p!=="..").map(safe);if(parts.length)out.push([parts.join("/"),data]);
+  }
+  return out;
+}
+const PC={
+  get ready(){return ready},
+  open(cmd){return ready&&run([cmd])},
+  // Copies programs or files in. Returns the programs found, so the page can ask which one to start.
+  async add(files){
+    const apps=[];let copied=0;
+    for(const f of files){
+      const zip=/\.zip$/i.test(f.name),base=safe(f.name.replace(/\.[^.]*$/,"")),program=zip||/\.(exe|msi|bat|cmd|com)$/i.test(f.name);
+      const items=zip?await unzip(f):[[safe(f.name),new Uint8Array(await f.arrayBuffer())]],dir=program?"My Programs/"+base+"/":"users/username/Documents/";
+      for(const[n,d]of items){writeFile(C+dir+n,d);copied++;
+        if(/\.(exe|msi|bat|cmd|com)$/i.test(n)&&program){const win="C:\\"+(dir+n).replace(/\//g,"\\"),title=n.split("/").pop().replace(/\.[^.]*$/,"");apps.push({name:title,file:n,win});
+          if(!/^(unins|uninstall|vcredist|dxsetup)/i.test(title))writeFile(C+"ProgramData/Microsoft/Windows/Start Menu/Programs/My Programs/"+title+".lnk",shortcut(win))}}
+    }
+    return{apps,copied};
+  },
+  start(win){const dir=C+win.slice(3,win.lastIndexOf("\\")).replace(/\\/g,"/");return/\.msi$/i.test(win)?run(["msiexec","/i",win],dir):/\.(bat|cmd)$/i.test(win)?run(["cmd","/c",win],dir):run([win],dir)},
+  save:snapshot,box,focus(){window.focus();canvas.focus({preventScroll:true})},log
+};
+window.PC=PC;window.pcDie=die;
+function die(msg){if(dead)return;dead=true;tell("stopped",msg)}
+let waiting=false;
+function up(){if(ready||dead)return;ready=true;tell("ready");PC.focus()}
+window.Module={
+  canvas,thisProgram:"boxedwine",locateFile:p=>"/vm/"+p,
+  print:t=>{log.push(t);if(log.length>300)log.shift();if(!ready&&/Showing Window/.test(t))setTimeout(up,15000)},
+  printErr:t=>Module.print(t),setStatus(){},
+  arguments:["-root","/root","-zip","/zips/pc.zip","-nosound","-resolution",W+"x"+H,"-w","/home/username","/bin/wine","explorer","/desktop=shell,"+W+"x"+H],
+  boxedwineNetworking:{enabled:false},boxedwineHost:{output(){},exit(){}},
+  boxedwinePresentSoftwareFrame(w,h,buf){
+    if(view.width!==w||view.height!==h||vw!==w||vh!==h){view.width=vw=w;view.height=vh=h;fit()}
+    // it's ready once both the taskbar and the desktop picture have been drawn
+    if(!ready&&!waiting){const lit=(x,y)=>{const p=new Uint8Array(buf,(y*w+x)*4,3);return p[0]+p[1]+p[2]};if(lit(5,h-10)>600&&lit(w>>1,h>>1)>60){waiting=true;setTimeout(up,700)}}
+    ctx=ctx||view.getContext("2d",{alpha:false});ctx.putImageData(new ImageData(new Uint8ClampedArray(buf),w,h),0,0);
+  },
+  preRun:[()=>{
+    Module.addRunDependency("files");
+    (async()=>{
+      const saved=parent.winSaved?await parent.winSaved():null,zip=await getFiles(),FS=Module.FS;
+      tell("progress",{pct:100,text:"Starting up. This takes about half a minute."});
+      FS.mkdirTree("/zips");FS.writeFile("/zips/pc.zip",zip,{canOwn:true});FS.mkdirTree("/root");if(saved)await restore(saved);
+      setTimeout(()=>Module.removeRunDependency("files"),60);
+    })().catch(e=>{console.error(e);die(String(e&&e.message||e))});
+  }],
+  onAbort:e=>die("the PC crashed"),onExit:()=>die("")
+};
+addEventListener("error",e=>{log.push("error: "+e.message);if(!ready)die(/exnref|tail|opcode|Compile|validate/i.test(e.message)?"old browser":e.message)});
+addEventListener("unhandledrejection",e=>{const m=String(e.reason&&e.reason.message||e.reason);log.push("rejected: "+m);if(!ready&&!/pointer lock|fullscreen/i.test(m))die(/exnref|tail|opcode|CompileError|invalid/i.test(m)?"old browser":m)});
+})();
+</script>
+<script src="/vm/boxedwine.js?v=26.1" onerror="pcDie('download failed')"></script>
+</body>
+</html>

@@ -20,7 +20,30 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /games/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
-/vm/*
+# Virtual PC: the big files never change under the same name, the pages can
+/vm/linux.0.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/linux.1.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/winpc.0.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/winpc.1.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/winpc.2.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/winpc.3.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/libv86.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/v86.wasm
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/seabios.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/vgabios.bin
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/boxedwine.js
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/vm/boxedwine.wasm
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 # Ad blocker: both files are requested with a version in the address
 /uv/adblock*
