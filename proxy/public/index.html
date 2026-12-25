@@ -151,7 +151,7 @@ a{color:inherit;text-decoration:none}
 .start-search input:focus{border-color:var(--accent);background:rgba(255,255,255,0.07)}
 .start-search-icon{position:absolute;left:32px;top:26px;color:rgba(255,255,255,0.3);pointer-events:none}
 .start-section-label{padding:0 20px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:0.3px;margin-bottom:4px}
-.start-grid{padding:4px 12px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;overflow-y:auto;flex:1}
+.start-grid{padding:4px 12px 12px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow-y:auto;flex:1}
 .start-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:8px;cursor:pointer;transition:all .15s ease;text-align:center}
 .start-item:hover{background:rgba(255,255,255,0.06)}
 .start-item:active{transform:scale(0.96)}
@@ -444,6 +444,65 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 .link-output{margin-top:16px;padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:12px;font-family:'JetBrains Mono',monospace;font-size:12px;word-break:break-all}
 .link-output a{color:var(--accent)}
 @keyframes spin{to{transform:rotate(360deg)}}
+.tray-date span{white-space:nowrap}
+body.lite .start-menu,body.perf .start-menu{background:#181824}
+.gicon b{font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}
+@media (max-height:660px){.start-recommended{display:none}}
+/* ═══ EXTRAS: games search, start search, tools, looks ═══ */
+.si-icon svg,.rec-icon svg{width:21px;height:21px}
+.rec-icon img{width:20px;height:20px;border-radius:4px}
+.rec-item.hot{background:rgba(255,255,255,0.06)}
+#start-home{display:flex;flex-direction:column;flex:1;min-height:0}
+#start-results{flex:1;overflow-y:auto;padding:0 12px 12px}
+#power-menu{display:none;position:absolute;right:10px;bottom:54px;min-width:180px;background:#20202c;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:4px;box-shadow:0 12px 34px rgba(0,0,0,.5);z-index:5}
+.win-ctrl.full svg{width:12px;height:12px}
+.games-search{height:30px;width:170px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:0 14px;font-size:12px;color:var(--fg);outline:none}
+.games-search:focus{border-color:var(--accent)}
+.game-card{position:relative}
+.gicon{width:72px;height:72px;border-radius:16px;display:grid;place-items:center}
+.fav{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:rgba(255,255,255,.28)}
+.fav svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fav:hover{background:rgba(255,255,255,.08);color:#fbbf24}
+.fav.on{color:#fbbf24}.fav.on svg{fill:currentColor}
+.games-none{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 20px;font-size:13px}
+.tool-btn{height:30px;padding:0 13px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--fg)}
+.tool-btn:hover{background:rgba(255,255,255,.11)}
+.tool-btn.accent{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+.notes{display:flex;height:100%}
+.notes-side{width:190px;flex-shrink:0;padding:10px;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:8px;min-height:0}
+#notes-list{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:2px}
+.note-item{padding:8px 10px;border-radius:8px;cursor:pointer}
+.note-item:hover{background:rgba(255,255,255,.05)}.note-item.on{background:var(--accent-soft)}
+.note-item b{display:block;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.note-item span{font-size:11px;color:var(--muted)}
+.notes-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.notes-main textarea{flex:1;resize:none;border:0;outline:0;padding:16px 18px;font-size:14px;line-height:1.6;user-select:text}
+.notes-foot{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.06);font-size:12px;color:var(--muted)}.notes-foot span{flex:1}
+.calc{display:flex;flex-direction:column;height:100%;padding:12px;gap:6px}
+.calc-top{display:flex;align-items:center;gap:10px}.calc-top span{flex:1;text-align:right;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#calc-in{width:100%;border:0;outline:0;text-align:right;font-size:28px;font-weight:300;height:44px;user-select:text;font-variant-numeric:tabular-nums}
+#calc-out{text-align:right;color:var(--muted);font-size:13px;height:20px}
+.calc-keys{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;min-height:0}
+.calc-keys button{border-radius:8px;font-size:15px;background:rgba(255,255,255,.04);min-height:32px}
+.calc-keys .num{background:rgba(255,255,255,.1);font-weight:500}.calc-keys .del{color:#fb7185}
+.calc-keys button:hover{background:rgba(255,255,255,.16)}.calc-keys .eq{grid-column:1/-1;background:var(--accent);color:#fff;font-weight:600}
+.timer{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+.timer-modes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.timer-time{font-size:64px;font-weight:200;letter-spacing:-2px;font-variant-numeric:tabular-nums;line-height:1.1}
+.timer-btns{display:flex;gap:8px}.timer-foot{font-size:11.5px;color:var(--muted)}
+.timer-custom{font-size:12.5px;color:var(--muted)}.timer-custom input{width:76px;height:30px;margin-left:6px;border-radius:8px;border:1px solid rgba(255,255,255,.12);padding:0 8px;color:var(--fg)}
+#tray-timer{padding:3px 9px;border-radius:7px;background:var(--accent);color:#fff;font-weight:600;font-variant-numeric:tabular-nums;margin-right:4px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);background:#23232f;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 18px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.desktop.walled::before,.desktop.walled::after{display:none}
+.walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-bottom:8px}
+.wall{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px;align-items:center}
+.wall i{width:100%;height:54px;border-radius:9px;border:2px solid rgba(255,255,255,.08)}.wall.on i{border-color:var(--accent)}.wall.on{color:var(--fg)}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;outline:2px solid transparent}.swatch.on{outline-color:#fff}
+.chat-acts{position:absolute;bottom:4px;right:-26px}
+.chat-people{display:flex;flex-direction:column;gap:6px;width:min(380px,100%);margin:14px auto 0;text-align:left}
+.chat-people div{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;background:rgba(255,255,255,.04);font-size:13px;color:var(--fg)}
+.chat-people div>span{flex:1;min-width:0;overflow-wrap:anywhere}.chat-empty .chat-people button{margin:0;height:26px;padding:0 10px;font-size:11.5px;line-height:1;border-radius:7px;flex-shrink:0;background:rgba(255,255,255,.07);color:var(--fg)}.chat-empty .chat-people button.danger{background:rgba(239,68,68,.12);color:#f87171}
+.chat-people small{color:var(--muted);display:block;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -463,6 +522,7 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
       <div class="dock-icon" data-app="links" onclick="dockApp('links',openLinks)" title="Link Generator"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
       <div class="dock-icon" data-app="chat" onclick="dockApp('chat',openChat)" title="Chat Room"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></div>
       <div class="dock-icon" data-app="games" onclick="dockApp('games',openGames)" title="Games"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" alt="Games"></div>
+      <div class="dock-icon" data-app="vm" onclick="dockApp('vm',openVM)" title="Virtual PC"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4M7 8.5l2.5 2L7 12.5M12 12.5h4"/></svg></div>
       <div class="dock-icon" onclick="openMusic()" title="Spotify"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com" alt="Spotify"></div>
       <div class="dock-icon" data-app="movies" onclick="dockApp('movies',openMovies)" title="Movies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div>
       <div class="dock-icon" onclick="openAIChat()" title="ChatGPT"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com" alt="ChatGPT"></div>
@@ -498,6 +558,12 @@ const HTML_GAMES=[
   {id:"runner",name:"Neon Runner",c1:"#ec4899",c2:"#7c3aed",glyph:'<path d="M2 19h20"/><rect x="6" y="9" width="5" height="6" rx="1.5"/><path d="M7 15v3M10 15v3"/><path d="M16 19l2-4 2 4z"/>'},
   {id:"paddle",name:"Paddle Duel",c1:"#14b8a6",c2:"#0f766e",glyph:'<rect x="3" y="7" width="2.5" height="10" rx="1"/><rect x="18.5" y="7" width="2.5" height="10" rx="1"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3v2M12 8v2M12 14v2M12 19v2"/>'},
   {id:"minesweeper",name:"Minesweeper",c1:"#64748b",c2:"#334155",glyph:'<circle cx="12" cy="12.5" r="5"/><path d="M12 4.5v3M12 17.5v3M4 12.5h3M17 12.5h3M6.3 6.8l2 2M15.7 16.2l2 2M6.3 18.2l2-2M15.7 8.8l2-2"/>'},
+  {id:"nightshift",name:"Night Shift",c1:"#475569",c2:"#0f172a",glyph:'<path d="M4 5l4 3h8l4-3v9a8 8 0 0 1-16 0z"/><circle cx="8.8" cy="12.5" r="2.2" fill="#0f172a"/><circle cx="15.2" cy="12.5" r="2.2" fill="#0f172a"/>'},
+  {id:"beatbattle",name:"Beat Battle",c1:"#f97316",c2:"#be185d",two:1,glyph:'<path d="M9 17.5V5l11-2v12.5" fill="none"/><circle cx="6.5" cy="17.5" r="2.7"/><circle cx="17.5" cy="15.5" r="2.7"/>'},
+  {id:"lifestory",name:"Life Story",c1:"#10b981",c2:"#0f766e",glyph:'<path d="M12 6.5C10 5 7 4.5 3 4.5v13c4 0 7 .5 9 2 2-1.500 5-2 9-2v-13c-4 0-7 .5-9 2z"/><path d="M12 6.500v13" stroke="#0f766e"/>'},
+  {id:"rooftop",name:"Rooftop Rumble",c1:"#8b5cf6",c2:"#db2777",two:1,glyph:'<path d="M2 21v-8h7v8zM15 21v-11h7v11z"/><circle cx="5.500" cy="8" r="2.600"/><circle cx="18.500" cy="5" r="2.600"/>'},
+  {id:"headsoccer",name:"Big Head Sports",c1:"#22c55e",c2:"#1d4ed8",two:1,glyph:'<circle cx="12" cy="12" r="8.500"/><path d="M12 8l3.800 2.800-1.500 4.400H9.700L8.200 10.800z" fill="#1d4ed8" stroke="#1d4ed8"/>'},
+  {id:"boardgames",name:"Board Games",c1:"#eab308",c2:"#92400e",two:1,glyph:'<path d="M8 20h8M9 20c0-4 1.500-5 1.500-8h3c0 3 1.500 4 1.500 8z"/><circle cx="12" cy="8" r="3.600"/>'},
 ];
 const GAMES=[
 {name:"Subway Surfers",url:"poki.com/en/g/subway-surfers",cat:"Action"},
@@ -557,11 +623,65 @@ const GAMES=[
 {name:"2048",url:"play2048.co",cat:"Puzzle"},
 {name:"Watermelon Game",url:"poki.com/en/g/watermelon-game",cat:"Puzzle"},
 {name:"Cookie Clicker",url:"orteil.dashnet.org/cookieclicker",cat:"Puzzle"},
-{name:"Friday Night Funkin'",url:"crazygames.com/game/friday-night-funkin",cat:"Puzzle"},
+{name:"Friday Night Funkin'",url:"newgrounds.com/portal/view/770371",cat:"Action"},
 {name:"Google Snake",url:"google.com/fbx?fbx=snake_arcade",cat:"Puzzle"},
 {name:"Chess",url:"chess.com/play/computer",cat:"Puzzle"},
 {name:"Wordle",url:"nytimes.com/games/wordle",cat:"Puzzle"},
 {name:"Tetris",url:"tetris.com/play-tetris",cat:"Puzzle"},
+{name:"Ragdoll Archers",url:"crazygames.com/game/ragdoll-archers",cat:"2 Player"},
+{name:"Stickman Clash",url:"crazygames.com/game/stickman-clash",cat:"2 Player"},
+{name:"BasketBros",url:"crazygames.com/game/basketbros",cat:"2 Player"},
+{name:"Getaway Shootout",url:"crazygames.com/game/getaway-shootout",cat:"2 Player"},
+{name:"House of Hazards",url:"crazygames.com/game/house-of-hazards",cat:"2 Player"},
+{name:"Puppet Fighter",url:"crazygames.com/game/puppet-fighter-2-player",cat:"2 Player"},
+{name:"8 Ball Billiards",url:"crazygames.com/game/8-ball-billiards-classic",cat:"2 Player"},
+{name:"Chess With Friends",url:"crazygames.com/game/chess-online-multiplayer-game",cat:"2 Player"},
+{name:"Ragdoll Soccer",url:"crazygames.com/game/ragdoll-soccer-2-players",cat:"2 Player"},
+{name:"Wrestle Bros",url:"crazygames.com/game/wrestle-bros",cat:"2 Player"},
+{name:"Tank Stars",url:"crazygames.com/game/tank-stars-online",cat:"2 Player"},
+{name:"Soccer Legends",url:"crazygames.com/game/soccer-legends-2021",cat:"2 Player"},
+{name:"Four in a Row",url:"crazygames.com/game/4-in-a-row-connected-multiplayer-online",cat:"2 Player"},
+{name:"Air Hockey Cup",url:"crazygames.com/game/air-hockey-cup",cat:"2 Player"},
+{name:"Bubble Trouble",url:"crazygames.com/game/bubble-trouble-cpy",cat:"2 Player"},
+{name:"Mancala",url:"crazygames.com/game/mancala-classic",cat:"2 Player"},
+{name:"Tank Trouble",url:"crazygames.com/game/tank-trouble",cat:"2 Player"},
+{name:"Rooftop Snipers 2",url:"crazygames.com/game/rooftop-snipers-2",cat:"2 Player"},
+{name:"Get On Top",url:"crazygames.com/game/get-on-top",cat:"2 Player"},
+{name:"G-Switch 3",url:"crazygames.com/game/gswitch-3",cat:"2 Player"},
+{name:"Big Shot Boxing",url:"poki.com/en/g/big-shot-boxing",cat:"2 Player"},
+{name:"Gladihoppers",url:"poki.com/en/g/gladihoppers",cat:"2 Player"},
+{name:"Ragdoll Hit",url:"poki.com/en/g/ragdoll-hit",cat:"2 Player"},
+{name:"Tag",url:"poki.com/en/g/tag",cat:"2 Player"},
+{name:"Stickman Battle",url:"poki.com/en/g/stickman-battle",cat:"2 Player"},
+{name:"Fireboy and Watergirl (Coolmath)",url:"coolmathgames.com/0-fireboy-and-water-girl-in-the-forest-temple",cat:"2 Player"},
+{name:"Drive Mad",url:"poki.com/en/g/drive-mad",cat:"Action"},
+{name:"OvO",url:"poki.com/en/g/ovo-classic",cat:"Action"},
+{name:"Blumgi Slime",url:"poki.com/en/g/blumgi-slime",cat:"Action"},
+{name:"Iron Snout",url:"poki.com/en/g/iron-snout",cat:"Action"},
+{name:"Red Ball 4",url:"poki.com/en/g/red-ball-4",cat:"Action"},
+{name:"Dreadhead Parkour",url:"poki.com/en/g/dreadhead-parkour",cat:"Action"},
+{name:"Kick the Buddy",url:"poki.com/en/g/kick-the-buddy",cat:"Action"},
+{name:"Repuls.io",url:"poki.com/en/g/repuls-io",cat:"Action"},
+{name:"MineFun.io",url:"poki.com/en/g/minefun-io",cat:"Action"},
+{name:"Steal a Brainrot",url:"poki.com/en/g/steal-a-brainrot",cat:"Action"},
+{name:"Time Shooter 4",url:"crazygames.com/game/time-shooter-4",cat:"Action"},
+{name:"Snow Rider 3D",url:"crazygames.com/game/snow-rider-3d",cat:"Racing"},
+{name:"Drift Boss",url:"poki.com/en/g/drift-boss",cat:"Racing"},
+{name:"Hill Climb Racing Lite",url:"poki.com/en/g/hill-climb-racing-lite",cat:"Racing"},
+{name:"Slice Master",url:"poki.com/en/g/slice-master",cat:"Racing"},
+{name:"Moto X3M",url:"coolmathgames.com/0-moto-x3m",cat:"Racing"},
+{name:"3D Bowling",url:"crazygames.com/game/3d-bowling",cat:"Sports"},
+{name:"Snooker",url:"crazygames.com/game/snooker",cat:"Sports"},
+{name:"Rocket Soccer Derby",url:"poki.com/en/g/rocket-soccer-derby",cat:"Sports"},
+{name:"Life Choices",url:"poki.com/en/g/life-choices-life-simulator",cat:"Adventure"},
+{name:"My Perfect Hotel",url:"poki.com/en/g/my-perfect-hotel",cat:"Adventure"},
+{name:"Scary Teacher 3D",url:"poki.com/en/g/scary-teacher-3d",cat:"Adventure"},
+{name:"We Become What We Behold",url:"poki.com/en/g/we-become-what-we-behold",cat:"Adventure"},
+{name:"Papa's Pizzeria",url:"coolmathgames.com/0-papas-pizzeria",cat:"Adventure"},
+{name:"Tiny Fishing",url:"coolmathgames.com/0-tiny-fishing",cat:"Adventure"},
+{name:"Google Feud",url:"poki.com/en/g/google-feud",cat:"Puzzle"},
+{name:"Brain Test",url:"poki.com/en/g/brain-test-tricky-puzzles",cat:"Puzzle"},
+{name:"Eggy Car",url:"coolmathgames.com/0-eggy-car",cat:"Puzzle"},
 {name:"Roblox",url:"roblox.com",cat:"Platforms"},
 {name:"Poki",url:"poki.com",cat:"Platforms"},
 {name:"CrazyGames",url:"crazygames.com",cat:"Platforms"},
@@ -580,6 +700,7 @@ const GAMES=[
 {name:"Pac-Man",url:"freepacman.org",cat:"More"},
 {name:"Minecraft Classic",url:"classic.minecraft.net",cat:"More"},
 ];
+const TWO_PLAYER=new Set(["Rooftop Snipers","Basket Random","Soccer Random","Volley Random","Boxing Random","Basketball Stars","Basketball Legends","Football Legends","Fireboy and Watergirl","1v1.LOL","Smash Karts"]);
 const CATEGORIES=["All",...[...new Set(GAMES.map(g=>g.cat))]];
 
 const ENGINES=[
@@ -885,6 +1006,7 @@ function renderWindow(w){
     <div class="win-titlebar" data-win="${w.id}">
       <span class="win-title">${w.icon?'<span style="margin-right:6px">'+w.icon+'</span>':""}${w.title}</span>
       <div class="win-controls">
+        ${FULL_APPS.test(w.app)?`<button class="win-ctrl full" title="Full screen" onclick="event.stopPropagation();fullscreenWindow('${w.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>`:""}
         <button class="win-ctrl minimize" onclick="event.stopPropagation();minimizeWindow('${w.id}')"></button>
         <button class="win-ctrl maximize" onclick="event.stopPropagation();hideSnapFlyout();toggleMaximize('${w.id}')" onmouseenter="queueSnapFlyout(this,'${w.id}')" onmouseleave="cancelSnapFlyout()"></button>
         <button class="win-ctrl close" onclick="event.stopPropagation();closeWindow('${w.id}')"></button>
@@ -1124,19 +1246,13 @@ function toggleStart(){
     el.innerHTML=`
       <div class="start-search" style="position:relative">
         <svg class="start-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" placeholder="Search apps, settings, files..." onclick="event.stopPropagation()">
+        <input type="text" id="start-q" placeholder="Search apps, games and the web" onclick="event.stopPropagation()" oninput="startSearch(this.value)" onkeydown="if(event.key==='Enter')runStart(0);if(event.key==='Escape')toggleStart()">
       </div>
+      <div id="start-results" style="display:none"></div>
+      <div id="start-home">
       <div class="start-section-label">Pinned</div>
-      <div class="start-grid">
-        <div class="start-item" onclick="toggleStart();openBrowser()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=google.com"></div><div class="si-label">Browser</div></div>
-        <div class="start-item" onclick="toggleStart();openLinks()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><div class="si-label">Link Gen</div></div>
-        <div class="start-item" onclick="toggleStart();openGames()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com"></div><div class="si-label">Games</div></div>
-        <div class="start-item" onclick="toggleStart();openMusic()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=spotify.com"></div><div class="si-label">Spotify</div></div>
-        <div class="start-item" onclick="toggleStart();openMovies()"><div class="si-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></div><div class="si-label">Movies</div></div>
-        <div class="start-item" onclick="toggleStart();openAIChat()"><div class="si-icon"><img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=chatgpt.com"></div><div class="si-label">ChatGPT</div></div>
-        <div class="start-item" onclick="toggleStart();openChat()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></div><div class="si-label">Chat Room</div></div>
-        <div class="start-item" onclick="toggleStart();openAccount()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="si-label">Account</div></div>
-        <div class="start-item" onclick="toggleStart();openSettings()"><div class="si-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="si-label">Settings</div></div>
+      <div class="start-grid">${DEFAULT_ICONS.map(i=>`
+        <div class="start-item" onclick="toggleStart();${i.action}"><div class="si-icon">${i.icon}</div><div class="si-label">${i.name}</div></div>`).join("")}
       </div>
       <div class="start-recommended">
         <div class="start-recommended-label">Recommended</div>
@@ -1149,15 +1265,18 @@ function toggleStart(){
           <div class="rec-info"><div class="rec-name">Google Search</div><div class="rec-desc">Search the web</div></div>
         </div>
       </div>
+      </div>
       <div style="padding:8px 12px;border-top:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between">
         <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'" onclick="toggleStart();openAccount()">
           <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
           <span style="font-size:12px;color:rgba(255,255,255,0.7)">${sbUser?sbUser.email.split("@")[0]:"User"}</span>
         </div>
-        <div style="padding:6px;border-radius:6px;cursor:pointer;transition:background .15s;color:rgba(255,255,255,0.4)" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
+        <div id="power-menu"><div class="ctx-item" onclick="toggleStart();closeAllWindows()">Close all windows</div><div class="ctx-item" onclick="location.reload()">Restart</div>${sbUser?`<div class="ctx-item" onclick="toggleStart();sbSignOut()">Sign out</div>`:""}</div>
+        <div title="Power" onclick="powerMenu(event)" style="padding:6px;border-radius:6px;cursor:pointer;transition:background .15s;color:rgba(255,255,255,0.4)" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='transparent'">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
         </div>
       </div>`;
+    setTimeout(()=>{const q=document.getElementById("start-q");if(q)q.focus()},60);
   } else {
     el.className="start-menu";
   }
@@ -1213,9 +1332,254 @@ const DEFAULT_ICONS=[
   {name:"Upload Games",icon:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',action:"openUploadGames()"},
 ];
 
+// ═══════════════════════════════════════
+// APPS LIST (Start menu + search)
+// ═══════════════════════════════════════
+const svgIcon=(c,p,s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICON={
+  vm:['#4ade80','<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17v4M7 8.5l2.5 2L7 12.5M12 12.5h4"/>'],
+  notes:['#fbbf24','<path d="M5 3h10l4 4v14H5z"/><path d="M14.5 3v4.5H19M8.5 12h7M8.5 16h5"/>'],
+  calc:['#60a5fa','<rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M8 6.5h8v3H8zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/>'],
+  timer:['#fb7185','<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.7M9.5 2.5h5M12 2.5V6"/>']
+};
+const appIcon=(k,s)=>svgIcon(ICON[k][0],ICON[k][1],s);
+DEFAULT_ICONS.push(
+  {name:"Virtual PC",icon:appIcon("vm"),action:"openVM()",kw:"linux vm virtual machine computer terminal python"},
+  {name:"Notes",icon:appIcon("notes"),action:"openNotes()",kw:"write text homework"},
+  {name:"Calculator",icon:appIcon("calc"),action:"openCalc()",kw:"math sums",startOnly:true},
+  {name:"Timer",icon:appIcon("timer"),action:"openTimer()",kw:"pomodoro stopwatch clock study",startOnly:true});
+function startSearch(q){
+  const box=document.getElementById("start-results"),home=document.getElementById("start-home");if(!box)return;
+  q=q.trim().toLowerCase();home.style.display=q?"none":"";box.style.display=q?"":"none";
+  if(!q){box.innerHTML="";return}
+  const rows=[];
+  DEFAULT_ICONS.forEach(a=>{if((a.name+" "+(a.kw||"")).toLowerCase().includes(q))rows.push([a.icon,a.name,"App",()=>(0,eval)(a.action)])});
+  allGamesList().forEach(g=>{if(rows.length<9&&g.name.toLowerCase().includes(q))rows.push([gameIcon(g),g.name,"Game",()=>playGame(g)])});
+  desktopShortcuts.forEach(s=>{if(rows.length<9&&s.name.toLowerCase().includes(q))rows.push(['🔗',s.name,"Shortcut",()=>openBrowser(s.url)])});
+  rows.push([svgIcon("#a78bfa",'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',18),"Search the web for “"+q+"”","Browser",()=>browserNav(q)]);
+  startRows=rows;
+  box.innerHTML=rows.map((r,i)=>`<div class="rec-item${i?"":" hot"}" onclick="runStart(${i})"><div class="rec-icon">${r[0]}</div><div class="rec-info"><div class="rec-name">${esc(r[1])}</div><div class="rec-desc">${r[2]}</div></div></div>`).join("");
+}
+let startRows=[];
+function runStart(i){const r=startRows[i];if(!r)return;if(startOpen)toggleStart();r[3]()}
+function powerMenu(e){
+  e.stopPropagation();const m=document.getElementById("power-menu");m.style.display=m.style.display==="block"?"none":"block";
+}
+function closeAllWindows(){Object.keys(windows).forEach(id=>closeWindow(id))}
+
+// ═══════════════════════════════════════
+// FULL SCREEN + SAFE PAGE KEY INSIDE GAMES
+// ═══════════════════════════════════════
+const FULL_APPS=/^(browser|local-|gamefile-|vm$)/;
+function fullscreenWindow(id){
+  const w=windows[id],el=document.getElementById(id);if(!w||!el)return;
+  const f=w.app==="browser"?activeFrame():el.querySelector("iframe");
+  if(!f||!f.requestFullscreen){toast("Nothing to show full screen yet");return}
+  f.requestFullscreen().then(()=>f.focus()).catch(()=>toast("Full screen is blocked in this browser"));
+}
+// Games keep Esc for themselves; any other key you chose still works while a game has the keyboard
+function hookPanic(f){
+  try{f.contentWindow.addEventListener("keydown",e=>{
+    const k=localStorage.getItem("mathspot_panic_key")||"Escape";
+    if(k==="Escape"||e.key!==k||/^(INPUT|TEXTAREA)$/.test(e.target.tagName||""))return;
+    e.preventDefault();window.location.replace(localStorage.getItem("mathspot_panic_url")||"https://classroom.google.com");
+  },true)}catch(e){}
+}
+function toast(t){
+  let b=document.getElementById("toast");if(!b){b=document.createElement("div");b.id="toast";document.body.appendChild(b)}
+  b.textContent=t;b.className="on";clearTimeout(b._t);b._t=setTimeout(()=>b.className="",3800);
+}
+
+// ═══════════════════════════════════════
+// VIRTUAL PC
+// ═══════════════════════════════════════
+function openVM(){
+  const ex=Object.values(windows).find(w=>w.app==="vm");
+  if(ex){if(ex.minimized)restoreWindow(ex.id);else focusWindow(ex.id);return}
+  const id=createWindow({title:"Virtual PC",icon:appIcon("vm",16),app:"vm",width:920,height:620,content:'<iframe src="/vm/" allow="fullscreen" allowfullscreen style="width:100%;height:100%;border:none;background:#0e0e16;display:block"></iframe>'});
+  const f=document.querySelector("#"+id+" iframe");if(f)f.addEventListener("load",()=>{hookPanic(f);f.focus()});
+}
+
+// ═══════════════════════════════════════
+// NOTES
+// ═══════════════════════════════════════
+let notes=[],noteId=null,noteSaveT=0;
+try{notes=JSON.parse(localStorage.getItem("mathspot_notes")||"[]")}catch(e){notes=[]}
+function saveNotes(){try{localStorage.setItem("mathspot_notes",JSON.stringify(notes));return true}catch(e){toast("This computer is out of space for notes");return false}}
+function openNotes(){
+  const ex=Object.values(windows).find(w=>w.app==="notes");
+  if(ex){if(ex.minimized)restoreWindow(ex.id);else focusWindow(ex.id);return}
+  if(!notes.length)notes.push({id:Date.now(),text:"",at:Date.now()});
+  if(!notes.some(n=>n.id===noteId))noteId=notes[0].id;
+  createWindow({title:"Notes",icon:appIcon("notes",16),app:"notes",width:720,height:480,content:'<div class="notes" id="notes"></div>'});
+  renderNotes();
+}
+const noteTitle=n=>(n.text.trim().split("\n")[0]||"New note").slice(0,40);
+function renderNotes(){
+  const w=document.getElementById("notes");if(!w)return;const n=notes.find(x=>x.id===noteId)||notes[0];
+  w.innerHTML=`<div class="notes-side"><button class="tool-btn accent" onclick="newNote()">+ New note</button><div id="notes-list"></div></div>
+    <div class="notes-main"><textarea id="note-text" placeholder="Start typing. Notes save by themselves on this computer." spellcheck="true" oninput="editNote(this.value)"></textarea>
+    <div class="notes-foot"><span id="note-count"></span><button class="tool-btn" onclick="downloadNote()">Download</button><button class="tool-btn" onclick="deleteNote()">Delete</button></div></div>`;
+  const t=document.getElementById("note-text");t.value=n?n.text:"";noteList();setTimeout(()=>t.focus(),30);
+}
+function noteList(){
+  const l=document.getElementById("notes-list");if(!l)return;
+  l.innerHTML=notes.map(n=>`<div class="note-item${n.id===noteId?" on":""}" onclick="noteId=${n.id};renderNotes()"><b>${esc(noteTitle(n))}</b><span>${new Date(n.at).toLocaleDateString([],{month:"short",day:"numeric"})}</span></div>`).join("");
+  const n=notes.find(x=>x.id===noteId),c=n&&n.text.trim()?n.text.trim().split(/\s+/).length:0;
+  document.getElementById("note-count").textContent=c+(c===1?" word":" words");
+}
+function editNote(v){const n=notes.find(x=>x.id===noteId);if(!n)return;n.text=v;n.at=Date.now();noteList();clearTimeout(noteSaveT);noteSaveT=setTimeout(saveNotes,250)}
+function newNote(){const n={id:Date.now(),text:"",at:Date.now()};notes.unshift(n);noteId=n.id;renderNotes()}
+function deleteNote(){
+  const n=notes.find(x=>x.id===noteId);if(!n||(n.text.trim()&&!confirm(`Delete "${noteTitle(n)}"?`)))return;
+  notes=notes.filter(x=>x!==n);if(!notes.length)notes.push({id:Date.now(),text:"",at:Date.now()});noteId=notes[0].id;saveNotes();renderNotes();
+}
+function downloadNote(){
+  const n=notes.find(x=>x.id===noteId);if(!n)return;const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([n.text],{type:"text/plain"}));a.download=(noteTitle(n).replace(/[^\w -]/g,"").trim()||"note")+".txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+window.addEventListener("pagehide",()=>{if(notes.some(n=>n.text))saveNotes()});
+
+// ═══════════════════════════════════════
+// CALCULATOR
+// ═══════════════════════════════════════
+let calcDeg=true,calcAns=0,calcHist=[];
+function calcEval(src){
+  const s=src.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/√/g,"sqrt").replace(/\s+/g,"").toLowerCase();
+  let i=0;const bad=()=>{throw new Error("Check that and try again")};
+  const eat=c=>s.startsWith(c,i)?(i+=c.length,true):false;
+  const rad=x=>calcDeg?x*Math.PI/180:x,ang=x=>calcDeg?x*180/Math.PI:x;
+  const FN={asin:x=>ang(Math.asin(x)),acos:x=>ang(Math.acos(x)),atan:x=>ang(Math.atan(x)),sin:x=>Math.sin(rad(x)),cos:x=>Math.cos(rad(x)),tan:x=>Math.abs(Math.cos(rad(x)))<1e-15?NaN:Math.tan(rad(x)),sqrt:Math.sqrt,log:Math.log10,ln:Math.log,abs:Math.abs};
+  const sum=()=>{let v=prod();for(;;){if(eat("+"))v+=prod();else if(eat("-"))v-=prod();else return v}};
+  const prod=()=>{let v=unary();for(;;){if(eat("*"))v*=unary();else if(eat("/"))v/=unary();else if(i<s.length&&/[a-z(\d.]/.test(s[i]))v*=pow();else return v}};
+  const unary=()=>eat("-")?-unary():eat("+")?unary():pow();
+  const pow=()=>{const b=post();return eat("^")?Math.pow(b,unary()):b};
+  const post=()=>{let v=atom();for(;;){if(eat("%"))v/=100;else if(eat("!")){if(v<0||v%1||v>170)bad();let r=1;for(let k=2;k<=v;k++)r*=k;v=r}else return v}};
+  const atom=()=>{
+    if(eat("(")){const v=sum();if(!eat(")")&&i<s.length)bad();return v}
+    for(const f in FN)if(eat(f)){if(eat("(")){const v=sum();if(!eat(")")&&i<s.length)bad();return FN[f](v)}return FN[f](pow())}
+    if(eat("pi"))return Math.PI;if(eat("ans"))return calcAns;if(eat("e"))return Math.E;
+    const m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i));if(!m)bad();i+=m[0].length;return +m[0]};
+  const v=sum();if(i<s.length)bad();if(!isFinite(v))throw new Error("That has no answer");return +v.toPrecision(12);
+}
+function openCalc(){
+  const ex=Object.values(windows).find(w=>w.app==="calc");
+  if(ex){if(ex.minimized)restoreWindow(ex.id);else focusWindow(ex.id);return}
+  const K=["sin","cos","tan","(",")","√","x²","^","AC","⌫","ln","7","8","9","÷","log","4","5","6","×","π","1","2","3","−","!","0",".","%","+"];
+  createWindow({title:"Calculator",icon:appIcon("calc",16),app:"calc",width:340,height:500,content:`<div class="calc">
+    <div class="calc-top"><button class="tool-btn" id="calc-deg" onclick="calcDeg=!calcDeg;this.textContent=calcDeg?'Degrees':'Radians';calcLive()">${calcDeg?"Degrees":"Radians"}</button><span id="calc-hist"></span></div>
+    <input id="calc-in" autocomplete="off" spellcheck="false" placeholder="0" oninput="calcLive()" onkeydown="if(event.key==='Enter'||event.key==='='){event.preventDefault();calcKey('=')}">
+    <div id="calc-out"></div>
+    <div class="calc-keys">${K.map(k=>`<button class="${/^[\d.]$/.test(k)?"num":k==="AC"||k==="⌫"?"del":"op"}" onclick="calcKey('${k}')">${k}</button>`).join("")}<button class="eq" onclick="calcKey('=')">=</button></div></div>`});
+  setTimeout(()=>{const i=document.getElementById("calc-in");if(i)i.focus()},50);
+}
+function calcLive(){
+  const v=document.getElementById("calc-in").value,o=document.getElementById("calc-out");
+  if(!v.trim()){o.textContent="";return}
+  try{o.textContent="= "+calcEval(v)}catch(e){o.textContent=""}
+}
+function calcKey(k){
+  const i=document.getElementById("calc-in"),o=document.getElementById("calc-out");
+  if(k==="="){
+    if(!i.value.trim())return;
+    try{const r=calcEval(i.value);document.getElementById("calc-hist").textContent=i.value+" =";calcAns=r;i.value=String(r);o.textContent=""}catch(e){o.textContent=e.message}
+  }else if(k==="AC"){i.value="";o.textContent="";document.getElementById("calc-hist").textContent=""}
+  else{
+    let a=i.selectionStart,b=i.selectionEnd;
+    const t=k==="⌫"?"":k==="x²"?"^2":/^(sin|cos|tan|ln|log|√)$/.test(k)?k+"(":k;
+    if(k==="⌫"&&a===b)a=Math.max(0,a-1);
+    i.value=i.value.slice(0,a)+t+i.value.slice(b);i.setSelectionRange(a+t.length,a+t.length);calcLive();
+  }
+  i.focus();
+}
+
+// ═══════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════
+const tm={mode:"focus",run:false,end:0,left:25*60e3,len:25*60e3,start:0,up:0,done:0,iv:0};
+const TM_LEN={focus:25,short:5,long:15};
+function openTimer(){
+  const ex=Object.values(windows).find(w=>w.app==="timer");
+  if(ex){if(ex.minimized)restoreWindow(ex.id);else focusWindow(ex.id);return}
+  createWindow({title:"Timer",icon:appIcon("timer",16),app:"timer",width:400,height:360,content:'<div class="timer" id="timer"></div>'});renderTimer();
+}
+const tmNow=()=>tm.mode==="stopwatch"?tm.up+(tm.run?Date.now()-tm.start:0):tm.run?Math.max(0,tm.end-Date.now()):tm.left;
+const tmText=ms=>{const s=tm.mode==="stopwatch"?Math.floor(ms/1000):Math.ceil(ms/1000),h=Math.floor(s/3600);return(h?h+":":"")+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function renderTimer(){
+  const w=document.getElementById("timer");if(!w)return;
+  const M=[["focus","Focus"],["short","Break"],["long","Long break"],["custom","Custom"],["stopwatch","Stopwatch"]];
+  w.innerHTML=`<div class="timer-modes">${M.map(m=>`<button class="cat-pill${tm.mode===m[0]?" active":""}" onclick="setTimerMode('${m[0]}')">${m[1]}</button>`).join("")}</div>
+    <div class="timer-time" id="timer-time"></div>
+    ${tm.mode==="custom"?`<label class="timer-custom">Minutes <input type="number" min="1" max="600" value="${Math.round(tm.len/60e3)}" ${tm.run?"disabled":""} onchange="tm.len=tm.left=Math.min(600,Math.max(1,+this.value||1))*60e3;tickTimer()"></label>`:""}
+    <div class="timer-btns"><button class="tool-btn accent" onclick="toggleTimer()">${tm.run?"Pause":"Start"}</button><button class="tool-btn" onclick="resetTimer()">Reset</button></div>
+    <div class="timer-foot">${tm.done?tm.done+(tm.done===1?" focus session":" focus sessions")+" finished today. ":""}Keeps going if you close this window.</div>`;
+  tickTimer();
+}
+function setTimerMode(m){tm.mode=m;tm.run=false;clearInterval(tm.iv);tm.up=0;tm.len=tm.left=(TM_LEN[m]||10)*60e3;renderTimer();trayTimer()}
+function toggleTimer(){
+  if(tm.run){if(tm.mode==="stopwatch")tm.up=tmNow();else tm.left=tmNow();tm.run=false;clearInterval(tm.iv)}
+  else{if(tm.mode!=="stopwatch"&&tm.left<=0)tm.left=tm.len;tm.start=Date.now();tm.end=Date.now()+tm.left;tm.run=true;clearInterval(tm.iv);tm.iv=setInterval(tickTimer,500);timerAudio()}
+  renderTimer();
+}
+function resetTimer(){tm.run=false;clearInterval(tm.iv);tm.up=0;tm.left=tm.len;renderTimer()}
+let tmCtx=null;function timerAudio(){try{tmCtx=tmCtx||new(window.AudioContext||window.webkitAudioContext)();tmCtx.resume()}catch(e){}}
+function tickTimer(){
+  const left=tmNow(),el=document.getElementById("timer-time");if(el)el.textContent=tmText(left);trayTimer();
+  if(tm.run&&tm.mode!=="stopwatch"&&left<=0){
+    tm.run=false;clearInterval(tm.iv);tm.left=tm.len;if(tm.mode==="focus")tm.done++;
+    toast(tm.mode==="focus"?"Focus session done. Time for a break.":"Time's up.");
+    if(tmCtx)[0,.25,.5].forEach(t=>{const o=tmCtx.createOscillator(),g=tmCtx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.12,tmCtx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,tmCtx.currentTime+t+.2);o.connect(g).connect(tmCtx.destination);o.start(tmCtx.currentTime+t);o.stop(tmCtx.currentTime+t+.22)});
+    renderTimer();trayTimer();
+  }
+}
+function trayTimer(){
+  let c=document.getElementById("tray-timer");
+  if(!tm.run){if(c)c.remove();return}
+  if(!c){c=document.createElement("div");c.id="tray-timer";c.title="Timer";c.onclick=e=>{e.stopPropagation();openTimer()};const t=document.getElementById("dock-tray");t.insertBefore(c,t.firstChild)}
+  c.textContent=tmText(tmNow());
+}
+
+// ═══════════════════════════════════════
+// WALLPAPER + COLOUR
+// ═══════════════════════════════════════
+const WALLS={
+  aurora:["Aurora",""],
+  ocean:["Ocean","linear-gradient(165deg,#04121f 0%,#0a2f4a 45%,#0f5c74 75%,#0b3a4e 100%)"],
+  sunset:["Sunset","linear-gradient(170deg,#1a1033 0%,#4a1d4f 45%,#a13d4b 78%,#d9773f 100%)"],
+  forest:["Forest","linear-gradient(165deg,#07140e 0%,#12301f 50%,#1f5138 85%,#16402c 100%)"],
+  rose:["Rose","linear-gradient(160deg,#1a0a16 0%,#3d1530 50%,#6d2447 100%)"],
+  graphite:["Graphite","linear-gradient(160deg,#101114 0%,#23262c 55%,#181a1f 100%)"],
+  black:["Black","#000"]
+};
+const ACCENTS=["#7c6aef","#3b82f6","#0d9488","#16a34a","#d97706","#e11d48","#db2777"];
+function applyLook(){
+  const d=document.getElementById("desktop"),k=localStorage.getItem("mathspot_wall")||"aurora";
+  let bg=k==="photo"?localStorage.getItem("mathspot_wall_photo"):null;
+  bg=bg?`center/cover no-repeat url("${bg}")`:(WALLS[k]||WALLS.aurora)[1];
+  d.style.background=bg;d.classList.toggle("walled",!!bg);
+  const a=localStorage.getItem("mathspot_accent");
+  if(/^#[0-9a-f]{6}$/i.test(a||"")){const r=document.documentElement.style,n=parseInt(a.slice(1),16);r.setProperty("--accent",a);r.setProperty("--accent-soft",`rgba(${n>>16},${n>>8&255},${n&255},.14)`)}
+}
+function setWall(k){localStorage.setItem("mathspot_wall",k);applyLook();lookPicker()}
+function setAccent(c){localStorage.setItem("mathspot_accent",c);applyLook();lookPicker()}
+function pickWallPhoto(inp){
+  const f=inp.files[0];inp.value="";if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(u);toast("That picture couldn't be opened")};
+  im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    try{localStorage.setItem("mathspot_wall_photo",c.toDataURL("image/jpeg",.8));setWall("photo")}catch(e){toast("That picture is too big to keep on this computer")}};
+  im.src=u;
+}
+function lookHTML(){
+  const k=localStorage.getItem("mathspot_wall")||"aurora",a=localStorage.getItem("mathspot_accent")||ACCENTS[0];
+  return `<div class="walls">${Object.entries(WALLS).map(([id,w])=>`<button class="wall${k===id?" on":""}" title="${w[0]}" onclick="setWall('${id}')"><i style="background:${w[1]||"linear-gradient(160deg,#141427,#26215a 60%,#12203a)"}"></i>${w[0]}</button>`).join("")}
+    <button class="wall${k==="photo"?" on":""}" onclick="document.getElementById('wall-file').click()"><i style="background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:18px;font-style:normal">+</i>Your photo</button><input type="file" id="wall-file" accept="image/*" hidden onchange="pickWallPhoto(this)"></div>
+    <div class="setting-row"><label>Accent color</label><div style="display:flex;gap:8px">${ACCENTS.map(c=>`<button class="swatch${c===a?" on":""}" aria-label="Accent ${c}" style="background:${c}" onclick="setAccent('${c}')"></button>`).join("")}</div></div>`;
+}
+function lookPicker(){const l=document.getElementById("look");if(l)l.innerHTML=lookHTML()}
+
 function renderDesktopIcons(){
   const container=document.getElementById("desktop-icons");
-  let html=DEFAULT_ICONS.map(i=>`
+  let html=DEFAULT_ICONS.filter(i=>!i.startOnly).map(i=>`
     <div class="desk-icon" ondblclick="${i.action}">
       <div class="icon-img">${i.icon}</div>
       <div class="icon-label">${i.name}</div>
@@ -1509,45 +1873,60 @@ function openGames(){
   if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
   renderGamesWindow();
 }
+let gameQuery="",favGames=[],recentGames=[],gameCards=[];
+try{favGames=JSON.parse(localStorage.getItem("mathspot_favs")||"[]");recentGames=JSON.parse(localStorage.getItem("mathspot_recent")||"[]")}catch(e){}
+const gameKey=g=>g.isLocal?"local:"+g.id:g.isCommunity?"c:"+g.file_path:g.url;
+function allGamesList(){return[...[...HTML_GAMES.slice(8),...HTML_GAMES.slice(0,8)].map(g=>({...g,cat:"HTML Games",isLocal:true})),...GAMES,...userGames.map(g=>({...g,isUser:true})),...(communityGames||[])]}
+function gameIcon(g){
+  if(g.isLocal)return`<div class="gicon" style="background:linear-gradient(135deg,${g.c1},${g.c2});box-shadow:0 6px 18px ${g.c1}40"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linecap="round">${g.glyph}</svg></div>`;
+  if(g.isCommunity)return'<div class="gicon" style="background:rgba(96,165,250,0.12)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="10" r="1"/><circle cx="18" cy="13" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg></div>';
+  return`<img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=128&domain=${esc(g.url.split("/")[0])}" alt="" onerror="gameIconFallback(this,'${esc(g.name[0]||"?")}')">`;
+}
+// If the school network blocks the icon service, show a tidy letter tile instead of a gap
+function gameIconFallback(img,ch){const d=document.createElement("div");d.className="gicon";const h=ch.charCodeAt(0)*47%360;d.style.background=`linear-gradient(135deg,hsl(${h},45%,42%),hsl(${(h+40)%360},50%,26%))`;d.innerHTML="<b></b>";d.firstChild.textContent=ch;img.replaceWith(d)}
+function playGame(g){
+  if(!g)return;const k=gameKey(g);
+  recentGames=[k,...recentGames.filter(x=>x!==k)].slice(0,24);try{localStorage.setItem("mathspot_recent",JSON.stringify(recentGames))}catch(e){}
+  if(g.isLocal)openLocalGame(g.id);else if(g.isCommunity)playCommunityGame(g.file_path,g.name);else navigate(g.url);
+}
+function toggleFav(i,btn){
+  const k=gameKey(gameCards[i]),on=favGames.includes(k);
+  favGames=on?favGames.filter(x=>x!==k):[k,...favGames];try{localStorage.setItem("mathspot_favs",JSON.stringify(favGames))}catch(e){}
+  btn.classList.toggle("on",!on);if(gameFilter==="Favorites")renderGameGrid();
+}
+function renderGameGrid(){
+  const grid=document.getElementById("game-grid");if(!grid)return;
+  const all=allGamesList(),q=gameQuery.trim().toLowerCase(),pick=keys=>keys.map(k=>all.find(g=>gameKey(g)===k)).filter(Boolean);
+  gameCards=q?all.filter(g=>(g.name+" "+g.cat).toLowerCase().includes(q)):gameFilter==="All"?all:gameFilter==="Favorites"?pick(favGames):gameFilter==="Recent"?pick(recentGames):gameFilter==="2 Player"?all.filter(g=>g.cat==="2 Player"||g.two||TWO_PLAYER.has(g.name)):all.filter(g=>g.cat===gameFilter);
+  grid.innerHTML=gameCards.map((g,i)=>`
+    <div class="game-card" onclick="playGame(gameCards[${i}])"${g.isLocal?` style="border-color:${g.c1}40"`:g.isUser?' style="border-color:rgba(245,158,11,0.15)"':g.isCommunity?' style="border-color:rgba(96,165,250,0.25)"':""}>
+      <button class="fav${favGames.includes(gameKey(g))?" on":""}" title="Favorite" aria-label="Favorite ${esc(g.name)}" onclick="event.stopPropagation();toggleFav(${i},this)"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.600 3.1 1.2-6.3L3 9.600l6.300-.8z"/></svg></button>
+      ${gameIcon(g)}
+      <div class="gname">${esc(g.name)}</div>
+      <div class="gcat"${g.isLocal?` style="color:${g.c1}"`:""}>${g.isLocal?(g.two?"Plays offline · 1–2 players":"Plays offline"):esc(g.cat)}</div>
+    </div>`).join("")||`<div class="games-none">${q?"No games match “"+esc(gameQuery.trim())+"”.":gameFilter==="Favorites"?"Tap the star on a game to keep it here.":gameFilter==="Recent"?"Games you play show up here.":"No games here yet."}</div>`;
+}
+function setGameFilter(c){gameFilter=c;gameQuery="";renderGamesWindow()}
 function renderGamesWindow(){
-  if(communityGames===null)loadCommunityGames().then(()=>{if(Object.values(windows).find(w=>w.app==="games"))renderGamesWindow()});
-  const allGames=[...HTML_GAMES.map(g=>({...g,cat:"HTML Games",isLocal:true})),...GAMES,...userGames.map(g=>({...g,isUser:true})),...(communityGames||[])];
-  const allCats=["All",...[...new Set(allGames.map(g=>g.cat))]];
-  const filtered=allGames.filter(g=>gameFilter==="All"||g.cat===gameFilter);
+  if(communityGames===null)loadCommunityGames().then(()=>{if(Object.values(windows).find(w=>w.app==="games"))renderGameGrid()});
+  const cats=["All","Favorites","Recent","2 Player",...[...new Set(allGamesList().map(g=>g.cat))].filter(c=>c!=="2 Player")];
   const content=`
     <div style="display:flex;flex-direction:column;height:100%">
       <div class="games-toolbar">
-        ${allCats.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="gameFilter='${c.replace(/'/g,"\\'")}';reRenderGames()">${c}</button>`).join("")}
+        <input class="games-search" type="search" placeholder="Search games" aria-label="Search games" value="${esc(gameQuery)}" oninput="gameQuery=this.value;renderGameGrid()">
+        ${cats.map(c=>`<button class="cat-pill${gameFilter===c?" active":""}" onclick="setGameFilter('${esc(c).replace(/&#39;/g,"\\'")}')">${esc(c)}</button>`).join("")}
         <button class="cat-pill" style="margin-left:auto;background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:#f59e0b" onclick="openUploadGames()">+ Add Game</button>
       </div>
-      <div style="flex:1;overflow-y:auto">
-        <div class="game-grid">
-          ${filtered.map(g=>g.isLocal?`
-          <div class="game-card" onclick="openLocalGame('${g.id}')" style="border-color:${g.c1}40">
-            <div style="width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,${g.c1},${g.c2});display:grid;place-items:center;box-shadow:0 6px 18px ${g.c1}40"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linecap="round">${g.glyph}</svg></div>
-            <div class="gname">${g.name}</div>
-            <div class="gcat" style="color:${g.c1}">Plays offline</div>
-          </div>`:g.isCommunity?`
-          <div class="game-card" onclick="playCommunityGame('${g.file_path}','${esc(g.name).replace(/'/g,"\\'")}')" style="border-color:rgba(96,165,250,0.25)">
-            <div style="width:72px;height:72px;border-radius:14px;background:rgba(96,165,250,0.12);display:grid;place-items:center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.6"><path d="M6 11h4M8 9v4"/><circle cx="15" cy="10" r="1"/><circle cx="18" cy="13" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg></div>
-            <div class="gname">${esc(g.name)} <span style="font-size:9px;color:#60a5fa;vertical-align:top">●</span></div>
-            <div class="gcat">${esc(g.cat)}</div>
-          </div>`:`
-          <div class="game-card" onclick="navigate('${g.url}')" ${g.isUser?'style="border-color:rgba(245,158,11,0.15)"':''}>
-            <img loading="lazy" decoding="async" src="https://www.google.com/s2/favicons?sz=128&domain=${g.url.split('/')[0]}" alt="" onerror="this.style.display='none'">
-            <div class="gname">${g.name}${g.isUser?' <span style="font-size:9px;color:#f59e0b;vertical-align:top">★</span>':''}</div>
-            <div class="gcat">${g.cat}</div>
-          </div>`).join("")}
-        </div>
-      </div>
+      <div style="flex:1;overflow-y:auto"><div class="game-grid" id="game-grid"></div></div>
     </div>`;
   const existing=Object.values(windows).find(w=>w.app==="games");
   if(existing){
     existing.content=content;
     document.getElementById(existing.id+"-body").innerHTML=content;
   } else {
-    createWindow({title:"Games",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:900,height:580,content});
+    createWindow({title:"Games",icon:'<img decoding="async" src="https://www.google.com/s2/favicons?sz=64&domain=poki.com" style="width:16px;height:16px;border-radius:3px">',app:"games",width:940,height:600,content});
   }
+  renderGameGrid();
 }
 function reRenderGames(){renderGamesWindow()}
 
@@ -1775,7 +2154,7 @@ function openLocalGame(id){
   const wid=createWindow({title:g.name,icon:`<svg width="16" height="16" viewBox="0 0 24 24" fill="${g.c1}" stroke="${g.c1}" stroke-width="1.4">${g.glyph}</svg>`,app:"local-"+id,width:880,height:620,
     content:`<iframe src="/games/${id}.html" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="fullscreen; gamepad; autoplay" allowfullscreen style="width:100%;height:100%;border:none;background:#0e0e16;display:block"></iframe>`});
   // Give the game keyboard focus right away
-  setTimeout(()=>{const f=document.querySelector("#"+wid+" iframe");if(f){f.focus();f.addEventListener("load",()=>f.focus())}},50);
+  setTimeout(()=>{const f=document.querySelector("#"+wid+" iframe");if(f){f.focus();hookPanic(f);f.addEventListener("load",()=>{hookPanic(f);f.focus()})}},50);
 }
 function openGameFile(url,name){
   const content=`<iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-pointer-lock" allow="fullscreen; autoplay; gamepad" style="width:100%;height:100%;border:none;background:#000"></iframe>`;
@@ -1919,7 +2298,7 @@ async function reviewSubmission(id,decision){
 // CHAT ROOM (Supabase realtime) — signed-in users, nicknames only, no emails shown
 // ═══════════════════════════════════════
 const CHAT_ROOMS=[["general","General"],["games","Games"],["help","Help"]];
-let chatRoom="general",chatMsgs=[],chatChannel=null,chatNick=null,chatState="loading",chatPriv=[],chatPanel=null;
+let chatRoom="general",chatMsgs=[],chatChannel=null,chatNick=null,chatState="loading",chatPriv=[],chatPanel=null,chatTools=false,chatPeople=[],chatReports=[],chatBlocks=[];
 const isPublicRoom=r=>CHAT_ROOMS.some(x=>x[0]===r);
 const privRoom=r=>chatPriv.find(x=>x.id===r);
 const CHAT_BLOCK=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|nigg\w*|fag\w*|retard\w*|whore\w*|slut\w*|dick\w*|pussy\w*|asshole\w*)\b/gi;
@@ -1976,16 +2355,17 @@ function subscribeChat(){
 }
 // ── Private rooms ──
 async function loadPrivateRooms(){
-  const{data}=await sb.from("chat_rooms").select("id,name,code,owner,created_at").order("created_at");
-  chatPriv=data||[];
+  // Private rooms belong to their members: only rooms you have joined are ever listed, for everyone
+  const[rooms,mine,probe]=await Promise.all([sb.from("chat_rooms").select("id,name,code,owner,created_at").order("created_at"),sb.from("chat_members").select("room_id").eq("user_id",sbUser.id),sb.from("chat_blocks").select("user_id").limit(1)]);
+  const ids=new Set((mine.data||[]).map(m=>m.room_id));
+  chatPriv=(rooms.data||[]).filter(x=>ids.has(x.id)||x.owner===sbUser.id);
+  chatTools=!probe.error;
 }
 function showChatPanel(kind){chatPanel=kind;renderChat()}
 async function createPrivateRoom(){
   const i=document.getElementById("chat-room-name"),m=document.getElementById("chat-panel-msg");
   const name=(i&&i.value||"").trim();
   if(name.length<2||name.length>30){if(m)m.textContent="Room names are 2–30 characters";return}
-  if(CHAT_BLOCK.test(name)){CHAT_BLOCK.lastIndex=0;if(m)m.textContent="Pick a different name";return}
-  CHAT_BLOCK.lastIndex=0;
   const{data,error}=await sb.rpc("create_chat_room",{p_name:name});
   if(error){if(m)m.textContent=chatErrMsg(error);return}
   if(!privRoom(data.id))chatPriv.push(data);
@@ -2008,7 +2388,7 @@ function copyRoomCode(btn){
 }
 async function leaveOrDeleteRoom(){
   const r=privRoom(chatRoom);if(!r)return;
-  const owner=sbUser&&r.owner===sbUser.id, del=owner||isAdmin();
+  const del=!!sbUser&&r.owner===sbUser.id;
   if(!confirm(del?`Delete "${r.name}" and all its messages for everyone? This can't be undone.`:`Leave "${r.name}"? You can rejoin with the invite code.`))return;
   const{data,error}=del?await sb.from("chat_rooms").delete().eq("id",r.id).select("id"):await sb.from("chat_members").delete().eq("room_id",r.id).eq("user_id",sbUser.id).select("room_id");
   if(error){chatNotice(chatErrMsg(error));return}
@@ -2031,18 +2411,42 @@ async function deleteChat(id){
   if(!data||!data.length){chatNotice("Couldn't delete that message");return}
   chatMsgs=chatMsgs.filter(m=>m.id!==id);renderChatMessages();
 }
+async function reportChat(id){
+  if(!confirm("Report this message? A copy of just this message goes to the site admin."))return;
+  const{error}=await sb.rpc("report_chat_message",{p_id:id});chatNotice(error?chatErrMsg(error):"Reported. Thanks.",!error);
+}
+async function openPeople(){
+  const{data,error}=await sb.rpc("chat_room_people",{p_room:chatRoom});if(error){chatNotice(chatErrMsg(error));return}
+  chatPeople=data||[];chatPanel="people";renderChat();
+}
+async function kickPerson(i){
+  const p=chatPeople[i],r=privRoom(chatRoom);if(!p||!r||!confirm(`Remove ${p.nickname} from "${r.name}"?`))return;
+  const{data,error}=await sb.rpc("kick_chat_member",{p_room:r.id,p_user:p.user_id});if(error){toast(chatErrMsg(error));return}
+  r.code=data;toast(p.nickname+" was removed. New invite code: "+data);openPeople();
+}
+async function openReports(){
+  const[a,b]=await Promise.all([sb.from("chat_reports").select("*").order("created_at",{ascending:false}).limit(100),sb.from("chat_blocks").select("*").order("created_at")]);
+  if(a.error||b.error){chatNotice(chatErrMsg(a.error||b.error));return}
+  chatReports=a.data||[];chatBlocks=b.data||[];chatPanel="reports";renderChat();
+}
+async function blockPerson(i){
+  const x=chatReports[i];if(!x||!confirm(`Block ${x.reported_name}? They won't be able to post in chat until you unblock them.`))return;
+  const{error}=await sb.from("chat_blocks").insert({user_id:x.reported_user,name:x.reported_name});if(error)toast(chatErrMsg(error));openReports();
+}
+async function unblockPerson(i){const{error}=await sb.from("chat_blocks").delete().eq("user_id",chatBlocks[i].user_id);if(error)toast(chatErrMsg(error));openReports()}
+async function clearReport(i){const{error}=await sb.from("chat_reports").delete().eq("id",chatReports[i].id);if(error)toast(chatErrMsg(error));openReports()}
 function chatNotice(t,ok){const h=document.getElementById("chat-note");if(!h)return;h.textContent=t;h.className="chat-note on"+(ok?" ok":"");clearTimeout(h._t);h._t=setTimeout(()=>{h.className="chat-note"},ok?7000:5000);console.log("[chat]",t)}
 function chatTime(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
 function renderChatMessages(stick){
   const list=document.getElementById("chat-list");if(!list)return;
   const atBottom=stick||list.scrollHeight-list.scrollTop-list.clientHeight<80;
-  const admin=isAdmin();let prev=null;
+  const pub=isPublicRoom(chatRoom),pr=privRoom(chatRoom),canDel=pub?isAdmin():!!(chatTools&&sbUser&&pr&&pr.owner===sbUser.id);let prev=null;
   list.innerHTML=chatMsgs.length?chatMsgs.map(m=>{
     const me=sbUser&&m.user_id===sbUser.id;
     const showMeta=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>5*60000;prev=m;
     return `<div class="chat-msg${me?" me":""}">${showMeta?`<div class="chat-meta">${me?"You":esc(m.name)} · ${chatTime(m.created_at)}</div>`:""}
-      <div class="chat-bubble">${esc(chatClean(m.body))}</div>
-      ${me||admin?`<button class="chat-del" title="Delete" onclick="deleteChat(${Number(m.id)})">&times;</button>`:""}</div>`}).join("")
+      <div class="chat-bubble">${esc(pub?chatClean(m.body):m.body)}</div>
+      ${me||canDel?`<button class="chat-del" title="Delete" onclick="deleteChat(${Number(m.id)})">&times;</button>`:chatTools?`<button class="chat-del" title="Report to the site admin" onclick="reportChat(${Number(m.id)})"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 21V4h13l-3 4.500 3 4.500H5"/></svg></button>`:""}</div>`}).join("")
     :'<div class="chat-empty">No messages yet — say hi 👋</div>';
   if(atBottom)list.scrollTop=list.scrollHeight;
 }
@@ -2061,7 +2465,17 @@ function renderChat(){
   const LOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const admin=isAdmin();
   let main;
-  if(chatPanel==="new"||chatPanel==="join"){
+  if(chatPanel==="people"&&pr){
+    const mine=sbUser&&pr.owner===sbUser.id;
+    main=`<div class="chat-main"><div class="chat-empty" style="overflow-y:auto"><h3>People in ${esc(pr.name)}</h3>${mine?"Removing someone also changes the invite code.":""}
+      <div class="chat-people">${chatPeople.map((p,i)=>`<div><span>${esc(p.nickname)}${p.is_owner?" <small>Owner</small>":""}</span>${mine&&!p.is_owner?`<button class="chat-mini danger" onclick="kickPerson(${i})">Remove</button>`:""}</div>`).join("")}</div>
+      <br><button onclick="chatPanel=null;renderChat()">Back to chat</button></div></div>`;
+  } else if(chatPanel==="reports"&&admin){
+    main=`<div class="chat-main"><div class="chat-empty" style="overflow-y:auto"><h3>Reports</h3>Only messages that someone chose to report show up here.
+      <div class="chat-people">${chatReports.map((x,i)=>`<div><span><small>${esc(x.reported_name)} · ${x.is_private?"private room":"public room"} · ${chatTime(x.sent_at)}</small>${esc(x.body)}</span>${chatBlocks.some(b=>b.user_id===x.reported_user)?"":`<button class="chat-mini danger" onclick="blockPerson(${i})">Block</button>`}<button class="chat-mini" onclick="clearReport(${i})">Clear</button></div>`).join("")||"<div><span>Nothing reported.</span></div>"}</div>
+      ${chatBlocks.length?`<h3 style="margin-top:18px">Blocked</h3><div class="chat-people">${chatBlocks.map((b,i)=>`<div><span>${esc(b.name)}</span><button class="chat-mini" onclick="unblockPerson(${i})">Unblock</button></div>`).join("")}</div>`:""}
+      <br><button onclick="chatPanel=null;renderChat()">Back to chat</button></div></div>`;
+  } else if(chatPanel==="new"||chatPanel==="join"){
     const isNew=chatPanel==="new";
     main=`<div class="chat-main"><div class="chat-empty">
       <h3>${isNew?"New private room":"Join a private room"}</h3>
@@ -2074,7 +2488,7 @@ function renderChat(){
   } else {
     main=`<div class="chat-main">
       <div class="chat-head">${pr?`<span style="color:#fbbf24;display:grid">${LOCK}</span>`:'<span class="chat-live"></span>#'} ${esc(roomName)}
-        ${pr?`<span class="chat-code" title="Invite code">${esc(pr.code)}</span><button class="chat-mini" onclick="copyRoomCode(this)">Copy code</button><button class="chat-mini danger" onclick="leaveOrDeleteRoom()">${sbUser&&pr.owner===sbUser.id?"Delete room":admin?"Delete room (mod)":"Leave"}</button>`:""}
+        ${pr?`<span class="chat-code" title="Invite code">${esc(pr.code)}</span><button class="chat-mini" onclick="copyRoomCode(this)">Copy code</button>${chatTools?`<button class="chat-mini" onclick="openPeople()">People</button>`:""}<button class="chat-mini danger" onclick="leaveOrDeleteRoom()">${sbUser&&pr.owner===sbUser.id?"Delete room":"Leave"}</button>`:""}
         <span id="chat-head-note" style="margin-left:auto;font-size:11.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span></div>
       <div class="chat-list" id="chat-list"><div class="chat-empty">Loading messages…</div></div>
       <div class="chat-note" id="chat-note"></div>
@@ -2085,10 +2499,11 @@ function renderChat(){
     <div class="chat-side">
       <h4>Rooms</h4>
       ${CHAT_ROOMS.map(([id,n])=>`<div class="chat-room${id===chatRoom&&!chatPanel?" on":""}" onclick="loadChatRoom('${id}')"><b>#</b>${n}</div>`).join("")}
-      <h4 style="margin-top:10px">Private${admin&&chatPriv.length?" · all (mod)":""}</h4>
+      <h4 style="margin-top:10px">Private</h4>
       ${chatPriv.map(r=>`<div class="chat-room${r.id===chatRoom&&!chatPanel?" on":""}" onclick="loadChatRoom('${r.id}')" title="${esc(r.name)}"><b style="display:grid;color:#fbbf24">${LOCK}</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</span></div>`).join("")}
       <div class="chat-side-btns"><button onclick="showChatPanel('new')">+ New</button><button onclick="showChatPanel('join')">Join</button></div>
-      <div class="chat-me">Chatting as<strong>${esc(chatNick)}</strong>Be kind. Moderators can see every room, including private ones.</div>
+      <div class="chat-me">Chatting as<strong>${esc(chatNick)}</strong>${pr?chatTools?"No word filter here. Only people in this room can read it, plus any message someone reports.":"No word filter in private rooms.":"Be kind. Public rooms are moderated."}</div>
+      ${admin&&chatTools?`<div class="chat-side-btns"><button onclick="openReports()">Reports</button></div>`:""}
     </div>${main}`;
   if(chatPanel){setTimeout(()=>{const i=document.querySelector("#chat-room-name,#chat-room-code");if(i)i.focus()},50);return}
   renderChatMessages(true);
@@ -2361,6 +2776,10 @@ function openSettings(){
   const content=`
     <div class="settings-body">
       <div class="setting-section">
+        <h3>Look</h3>
+        <div id="look">${lookHTML()}</div>
+      </div>
+      <div class="setting-section">
         <h3>Search</h3>
         <div class="setting-row"><label>Search Engine</label>
           <select onchange="selectedEngine=this.value;localStorage.setItem('mathspot_engine',this.value)">
@@ -2398,7 +2817,7 @@ function openSettings(){
       </div>
       <div class="setting-section">
         <h3>Panic Button</h3>
-        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Press a key to instantly redirect to a safe page.</p>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Press a key to instantly redirect to a safe page. Games use Esc themselves, so pick another key if you want it to work inside a game.</p>
         <div class="setting-row"><label>Panic Key</label>
           <input type="text" class="panic-key-input" id="panic-key-cfg" value="${panicKey}" readonly style="cursor:pointer;text-align:center;caret-color:transparent">
         </div>
@@ -2432,12 +2851,12 @@ function openSettings(){
 // ═══════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════
-initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyPerfMode();initSupabase();
+initProxy();applyCloak();setupPanicKey();renderDesktopIcons();applyLook();applyPerfMode();initSupabase();
 // Generated links can carry ?page= to auto-open an app
 (function(){
   const p=new URLSearchParams(location.search).get("page");
   if(!p)return;
-  const go={gaming:openGames,games:openGames,music:openMusic,chat:openAIChat,movies:openMovies};
+  const go={gaming:openGames,games:openGames,music:openMusic,chat:openAIChat,movies:openMovies,vm:openVM,notes:openNotes};
   if(go[p])setTimeout(go[p],300);
 })();
 </script>

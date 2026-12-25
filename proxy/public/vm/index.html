@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual PC</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0e0e16;color:#eaeaef;font:13.5px/1.5 Inter,system-ui,sans-serif;user-select:none}
+button,select{font:inherit;color:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100%}
+#bar{display:none;align-items:center;gap:6px;padding:7px 10px;background:#15151f;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.on #bar{display:flex}
+#bar button,.ghost{height:28px;padding:0 11px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);font-size:12px}
+#bar button:hover,.ghost:hover{background:rgba(255,255,255,.12)}
+#bar button:disabled{opacity:.5;cursor:default}
+#note{margin-left:auto;font-size:12px;color:#9a9aab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{position:relative;flex:1;min-height:0;background:#000;overflow:hidden;display:none}
+.on #stage{display:block}
+#screen{position:absolute;left:50%;top:50%;transform-origin:0 0;outline:none}
+#screen>div{white-space:pre;font:14px/16px "DejaVu Sans Mono","Roboto Mono",Consolas,Menlo,"Liberation Mono",monospace;color:#ccc}
+#screen canvas{display:none;image-rendering:auto}
+#home{flex:1;overflow:auto;display:grid;place-items:center;padding:20px}
+.on #home{display:none}
+.in{width:min(720px,100%)}
+h1{font-size:21px;font-weight:650;letter-spacing:-.3px}
+.sub{color:#9a9aab;margin:4px 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:#171722;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card h2{font-size:15px;font-weight:600}
+.card p{color:#a3a3b3;font-size:12.5px;flex:1}
+.go{height:36px;border:0;border-radius:9px;background:#7c6aef;color:#fff;font-weight:600}
+.go:hover{background:#8d7df3}.go.alt{background:#2b2b3b}.go.alt:hover{background:#37374a}
+.row{display:flex;gap:8px;align-items:center;font-size:12px;color:#a3a3b3}
+select{height:30px;border-radius:7px;background:#20202e;border:1px solid rgba(255,255,255,.1);padding:0 8px}
+#load{display:none;position:absolute;inset:0;background:#0b0b12;place-items:center;text-align:center;z-index:3}
+#load.show{display:grid}
+.track{width:min(300px,70vw);height:6px;border-radius:9px;background:#22222f;margin:14px auto 8px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:#7c6aef;transition:width .2s}
+#err{color:#f87171;font-size:12.5px;margin-top:12px;min-height:18px}
+.foot{margin-top:14px;font-size:11.5px;color:#77778a}.foot a{color:#a99cf7}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <button id="b-save" title="Keep your files for next time, on this computer">Save</button>
+    <button id="b-restart">Restart</button>
+    <button id="b-cad" title="Send Ctrl+Alt+Del">Ctrl+Alt+Del</button>
+    <button id="b-mouse" title="Lock the mouse inside the PC. Press Esc to release it">Lock mouse</button>
+    <button id="b-full">Full screen</button>
+    <button id="b-off">Turn off</button>
+    <span id="note"></span>
+  </div>
+  <div id="stage"><div id="screen" tabindex="0"><div></div><canvas></canvas></div>
+    <div id="load"><div><b id="l-title">Starting</b><div class="track"><i id="l-bar"></i></div><span id="l-text" style="color:#9a9aab;font-size:12px"></span></div></div>
+  </div>
+  <div id="home"><div class="in">
+    <h1>Virtual PC</h1>
+    <p class="sub">A whole computer that runs inside this window. Nothing installs on the real one, and there is nothing to sign in to.</p>
+    <div class="cards">
+      <div class="card" id="c-saved" style="display:none"><h2>Your saved PC</h2><p id="saved-when"></p><button class="go" id="go-saved">Continue</button><button class="ghost" id="del-saved">Delete the saved PC</button></div>
+      <div class="card"><h2>Linux</h2><p>Python, Lua, the nano editor and a stack of classic terminal games. The first start downloads about 27 MB, then it opens in seconds.</p><button class="go" id="go-linux">Start Linux</button></div>
+      <div class="card"><h2>Your own disk image</h2><p>Open an .iso or .img file from this computer. Small, older or lightweight 32-bit systems work best.</p>
+        <div class="row"><label for="mem">Memory</label><select id="mem"><option value="64">64 MB</option><option value="128">128 MB</option><option value="256" selected>256 MB</option><option value="512">512 MB</option></select></div>
+        <button class="go alt" id="go-file">Choose a file</button><input id="file" type="file" accept=".iso,.img,.ima,.bin,.dsk" hidden></div>
+    </div>
+    <div id="err" role="alert"></div>
+    <p class="foot">The PC has no internet of its own; use the Browser app for that. Built with <a href="/vm/licenses.txt" target="_blank">open source software</a>.</p>
+  </div></div>
+</div>
+<script src="/vm/libv86.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let emu=null,kind=null,starting=null,noteT=0;
+const MB=1024*1024;
+function note(t,ms){$("note").textContent=t;clearTimeout(noteT);if(ms)noteT=setTimeout(()=>$("note").textContent="",ms)}
+function load(title,pct,text){$("load").classList.add("show");$("l-title").textContent=title;$("l-bar").style.width=pct+"%";$("l-text").textContent=text||""}
+function fit(){
+  const s=$("screen"),st=$("stage");s.style.transform="none";
+  const w=s.offsetWidth,h=s.offsetHeight;if(!w||!h)return;
+  const k=Math.min(st.clientWidth/w,st.clientHeight/h,2.5);
+  s.style.transform="translate("+(-w*k/2)+"px,"+(-h*k/2)+"px) scale("+k+")";
+}
+new ResizeObserver(fit).observe($("stage"));new ResizeObserver(fit).observe($("screen"));
+
+/* one small on-device store for the saved PC */
+function db(mode,fn){return new Promise((ok,no)=>{let o;try{o=indexedDB.open("mathspot-vm",1)}catch(e){return no(e)}
+  o.onupgradeneeded=()=>o.result.createObjectStore("s");o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const t=o.result.transaction("s",mode),r=fn(t.objectStore("s"));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}})}
+async function pipe(blob,Stream){return new Response(blob.stream().pipeThrough(new Stream("gzip")))}
+async function showSaved(){
+  let m=null;try{m=await db("readonly",s=>s.get("meta"))}catch(e){}
+  $("c-saved").style.display=m?"":"none";
+  if(m)$("saved-when").textContent="Saved "+new Date(m.when).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})+" on this computer. Everything is where you left it.";
+}
+
+async function fetchParts(urls){
+  const got=urls.map(()=>0),TOTAL=27*MB;
+  const bufs=await Promise.all(urls.map(async(u,i)=>{
+    const r=await fetch(u);if(!r.ok)throw new Error("Download failed ("+r.status+")");
+    const rd=r.body.getReader(),out=[];
+    for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);got[i]+=value.length;
+      const n=got.reduce((a,b)=>a+b,0);load("Getting Linux",Math.min(99,n/TOTAL*100),(n/MB).toFixed(0)+" of about 26 MB")}
+    return out}));
+  return new Blob(bufs.flat()).arrayBuffer();
+}
+function boot(opts,k){
+  kind=k;
+  const s=$("screen");s.innerHTML='<div></div><canvas></canvas>';
+  emu=new V86(Object.assign({wasm_path:"/vm/v86.wasm",memory_size:128*MB,vga_memory_size:2*MB,screen_container:s,bios:{url:"/vm/seabios.bin"},vga_bios:{url:"/vm/vgabios.bin"},autostart:true},opts));
+  const my=emu;
+  return new Promise(res=>{emu.add_listener("emulator-ready",()=>{if(my!==emu)return;$("load").classList.remove("show");fit();s.focus({preventScroll:true});res()})});
+}
+async function start(k,make){
+  if(starting)return;
+  $("err").textContent="";document.body.classList.add("on");load("Starting",4,"");
+  $("b-save").style.display=k==="linux"?"":"none";
+  const run=starting={};
+  try{const o=await make();if(starting!==run)return;load("Starting",100,"Almost there");await boot(o,k);if(k==="linux")note("Click the screen and type. Save keeps your files.",9000)}
+  catch(e){console.error(e);if(starting===run){await off();$("err").textContent="That didn't start: "+(e&&e.message||"unknown problem")+". Try again."}}
+  finally{if(starting===run)starting=null}
+}
+async function off(){
+  starting=null;const e=emu;emu=null;kind=null;
+  if(document.pointerLockElement)document.exitPointerLock();
+  document.body.classList.remove("on");$("load").classList.remove("show");note("");
+  if(e)try{await e.destroy()}catch(x){}
+  showSaved();
+}
+const linux=()=>start("linux",async()=>({initial_state:{buffer:await fetchParts(["/vm/linux.0.bin","/vm/linux.1.bin"])}}));
+$("go-linux").onclick=linux;
+$("go-saved").onclick=()=>start("linux",async()=>{const b=await db("readonly",s=>s.get("state"));if(!b)throw new Error("the saved PC is missing");return{initial_state:{buffer:await(await pipe(b,DecompressionStream)).arrayBuffer()}}});
+$("del-saved").onclick=async()=>{if(!confirm("Delete your saved PC and its files from this computer?"))return;try{await db("readwrite",s=>s.clear())}catch(e){}showSaved()};
+$("go-file").onclick=()=>$("file").click();
+let lastFile=null;
+$("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f){lastFile=f;bootFile(f)}};
+function bootFile(f){
+  start("file",async()=>{
+    const o={memory_size:+$("mem").value*MB,vga_memory_size:8*MB};
+    if(/\.iso$/i.test(f.name)){o.cdrom={buffer:f};o.boot_order=0x123}
+    else if(f.size<=2949120){o.fda={buffer:f};o.boot_order=0x321}
+    else{o.hda={buffer:f};o.boot_order=0x312}
+    return o});
+}
+$("b-off").onclick=()=>{if(kind==="linux"&&!confirm("Turn off the PC? Anything you haven't saved is lost."))return;off()};
+$("b-restart").onclick=async()=>{
+  if(!confirm("Restart the PC? Anything you haven't saved is lost."))return;
+  const k=kind,f=lastFile;await off();if(k==="linux")linux();else if(f)bootFile(f)};
+$("b-cad").onclick=()=>{if(emu){emu.keyboard_send_scancodes([0x1D,0x38,0x53,0xD3,0xB8,0x9D]);$("screen").focus()}};
+$("b-mouse").onclick=()=>{if(emu){emu.lock_mouse();note("Press Esc to get your mouse back",5000)}};
+$("b-full").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>note("Full screen is blocked here",4000));$("screen").focus()};
+$("b-save").onclick=async()=>{
+  const e=emu;if(!e)return;const b=$("b-save");b.disabled=true;note("Saving…");
+  try{const st=await e.save_state();const z=await(await pipe(new Blob([st]),CompressionStream)).blob();
+    await db("readwrite",s=>{s.put({when:Date.now(),size:z.size},"meta");return s.put(z,"state")});note("Saved on this computer",5000)}
+  catch(x){console.error(x);note(/quota/i.test(x&&x.name||"")?"Not enough space on this computer to save":"Couldn't save on this computer",7000)}
+  b.disabled=false;$("screen").focus();
+};
+$("stage").addEventListener("mousedown",()=>setTimeout(()=>$("screen").focus({preventScroll:true}),0));
+showSaved();
+</script>
+</body>
+</html>

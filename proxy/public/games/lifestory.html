@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Life Story</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0e0e16;color:#eaeaef;font:14px/1.4 system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:#25253a;border:1px solid #34344e;border-radius:10px;padding:7px 12px}
+button:hover:not(:disabled){border-color:#7c6aef;background:#2d2b4a}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a99cff;outline-offset:1px}
+.pri{background:#7c6aef;border-color:#7c6aef;font-weight:700}.pri:hover:not(:disabled){background:#8f7ff7}
+.mut{color:#8b8b9a}.hide{display:none!important}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1a1a28;border-bottom:1px solid #2a2a3e}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;flex:none;line-height:1}
+#who{flex:1;min-width:0}#who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#cash{text-align:right;font-weight:700;color:#6ee7a0;font-size:17px;white-space:nowrap}#cash small{display:block;font-size:11px;color:#8b8b9a;font-weight:400}
+#cash.neg{color:#ff7b8a}
+header button{padding:4px 9px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 12px;background:#15151f;border-bottom:1px solid #2a2a3e}
+.st{font-size:12px;min-width:0}.st div{display:flex;justify-content:space-between;white-space:nowrap;overflow:hidden}
+.bar{height:7px;background:#2a2a3e;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;transition:width .35s}
+#mid{flex:1;position:relative;min-height:0}
+#log,#panel{position:absolute;inset:0;overflow-y:auto;padding:10px 14px;scrollbar-width:thin;scrollbar-color:#34344e transparent}
+#panel{background:#12121c}
+.yr{margin-bottom:9px}.yr h4{color:#a99cff;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.yr p{padding:2px 0 2px 10px;border-left:2px solid #2a2a3e}.yr p.good{border-color:#6ee7a0}.yr p.bad{border-color:#ff7b8a}.yr p.big{border-color:#ffd166;color:#ffe3a3}
+#ph{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:sticky;top:-10px;background:#12121c;padding:10px 0 6px;margin-top:-10px;z-index:1}#ph h3{flex:1;font-size:16px}
+h5{color:#8b8b9a;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:10px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:7px}
+.it{display:flex;gap:9px;align-items:center;text-align:left;width:100%;background:#1a1a28;min-height:48px}
+div.it{border:1px solid #2a2a3e;border-radius:10px;padding:7px 12px}
+.it .ic{font-size:22px;flex:none;width:28px;text-align:center}.it .tx{flex:1;min-width:0}.it .tx b{display:block;font-size:13.5px}.it .tx small{display:block;color:#8b8b9a;font-size:12px}
+.it .bar{margin-top:4px;height:5px}
+nav{display:flex;gap:6px;padding:7px 8px;background:#1a1a28;border-top:1px solid #2a2a3e;align-items:stretch}
+nav button{flex:1;min-width:0;padding:4px 2px;font-size:11.5px;line-height:1.2;position:relative}
+nav button span{display:block;font-size:19px;line-height:1.3}
+nav button.on{border-color:#7c6aef;background:#322d5c}
+#age{flex:1.7;font-size:17px}#age small{display:block;font-size:10.5px;font-weight:400;opacity:.85}
+.ov{position:fixed;inset:0;background:rgba(8,8,14,.84);display:flex;align-items:center;justify-content:center;padding:10px;z-index:5;overflow:auto}
+.card{background:#1a1a28;border:1px solid #34344e;border-radius:16px;padding:16px 18px;width:min(520px,100%);max-height:100%;overflow-y:auto;margin:auto;scrollbar-width:thin;animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.card h2{font-size:19px;margin-bottom:6px}.card .q{font-size:15.5px;margin:4px 0 12px}
+.ch{display:block;width:100%;text-align:left;margin-top:7px;padding:9px 12px}.ch kbd{display:inline-block;min-width:18px;color:#a99cff;font:700 12px system-ui}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-block;padding:1px 9px;border-radius:20px;background:#25253a;font-size:12px;margin:0 5px 5px 0}.chip.up{color:#6ee7a0}.chip.dn{color:#ff7b8a}
+input,select{background:#10101a;border:1px solid #34344e;border-radius:9px;padding:6px 9px;min-width:0}
+.pick button{padding:2px 6px;font-size:21px;min-width:38px;height:36px}.pick button.on{border-color:#ffd166;background:#3a3420}
+.sw{width:28px;height:28px;border-radius:50%;padding:0;min-width:0!important}
+#toast{position:fixed;left:50%;top:6px;transform:translateX(-50%);background:#322d5c;border:1px solid #7c6aef;border-radius:12px;padding:8px 14px;max-width:92%;width:max-content;z-index:8;pointer-events:none}
+#pause{z-index:20;cursor:pointer;text-align:center}
+.tree{border-left:2px solid #7c6aef;padding-left:10px;margin:6px 0}
+@media(max-width:680px){header{padding:5px 9px;gap:7px}.av{width:36px;height:36px;font-size:22px}#stats{gap:6px;padding:4px 9px}.st{font-size:11px}.stl{display:none}nav{gap:4px;padding:5px}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(max-height:440px){body{font-size:12.5px}header{padding:3px 8px}.av{width:28px;height:28px;font-size:18px}#who b{font-size:13px}#who span{font-size:10.5px}#cash{font-size:13px}#cash small{display:none}
+#stats{padding:2px 8px}.st{font-size:10px}.bar{height:4px}nav{padding:3px}nav button{font-size:10px}nav button span{display:inline;font-size:14px;margin-right:2px}#age{font-size:13px}#age small{display:none}.card{padding:10px 12px}.card .q{font-size:13px;margin-bottom:5px}.ch{margin-top:4px;padding:5px 9px}}
+@media(max-width:420px){nav button span{display:block;margin:0}nav button b{display:none}#age b{display:block;font-size:12px}header button{padding:2px 6px}}
+@media(max-height:300px){#stats{display:none}header{padding:1px 6px}.av{width:22px;height:22px;font-size:14px}#who span{display:none}header button{padding:0 6px;font-size:11px}nav{padding:2px;gap:3px}nav button{padding:1px;line-height:1.1;border-radius:7px}nav button span{display:block;font-size:14px}nav button b{display:none}#age b{display:block;font-size:11px}#log,#panel{padding:4px 8px}#ph{top:-4px;margin:-4px 0 2px;padding:3px 0}#ph h3{font-size:13px}#ph button{padding:1px 8px}h5{margin:3px 0}.it{min-height:34px;padding:3px 8px}.ov{padding:4px}.card{padding:6px 9px;border-radius:10px}.card h2{font-size:13px;margin-bottom:2px}.card .q{font-size:12px;margin:2px 0}.ch{padding:3px 8px;margin-top:3px}}
+</style></head><body>
+<div id="app">
+<header><div class="av" id="av"></div><div id="who"><b id="nm"></b><span id="sub" class="mut"></span></div><div id="cash"></div>
+<button id="mute" title="Mute (M)">🔊</button><button id="pbtn" title="Pause (P)">⏸</button></header>
+<div id="stats"></div>
+<div id="mid"><div id="log"></div><div id="panel" class="hide"></div></div>
+<nav id="nav"></nav>
+</div>
+<div id="modal" class="ov hide"></div>
+<div id="toast" class="hide"></div>
+<div id="pause" class="ov hide"><div class="card"><h2>⏸ Paused — click to resume</h2><p class="mut">Your life is saved.</p></div></div>
+<script type="text/plain" id="evdata">
+# 0-4
+0-1||You discover your own feet. This changes everything.
+>Put one in your mouth|Verdict: needs salt.|h+4 v-1
+>Study them carefully|You now hold a PhD in Toes.|s+4
+0-1||{dad} is attempting a lullaby. It is mostly humming and panic.
+>Giggle|{dad} decides they are a musical genius. You have created a monster.|r+8 h+3
+>Cry louder|The song ends. So does {dad}'s music career.|r-4 h+2
+0-2||A spoonful of mashed peas approaches, making aeroplane noises.
+>Eat it|Surprisingly fine. {mum} weeps with joy.|v+5 r+4
+>Redirect the flight to the wall|Modern art. {mum} is not a collector.|h+5 r-3
+>Wear it|The green look is bold this season.|l-2 h+4
+1-2||You are ready to say your first word.
+>Say "{mum}"|{mum} cries. {dad} demands a recount.|r+8
+>"No"|You will use this word 40,000 more times.|h+4 s+2
+>"Photosynthesis"|The room goes silent. Grandma leaves the room to buy you a tiny lab coat.|s+8 h+2
+1-2||You attempt your first steps across the living room.
+>Walk boldly|Three steps, then the sofa. A triumph!|v+5 h+4
+~50|Faceplant. The carpet and you are now very close.|v-2 h-2
+>Crawl forever|Why walk when you can be a very small, very fast crab?|h+3
+2-4||You find a crayon and a large, clean, white wall.
+>Create a masterpiece|The critics ({mum}) are furious. You stand by your work.|h+6 r-5 s+2
+>Draw on paper instead|A shocking display of maturity.|s+3 r+4
+>Eat the crayon|It does not taste like its colour. You feel lied to.|v-3 h+2
+2-4||The hoover roars to life. It has seen you.
+>Fight it|You whack it with a soft giraffe. It retreats to the cupboard. Victory!|h+5 v+2
+>Hide behind {mum}|Safe. The beast cannot get through a parent.|r+5
+>Ride it|Best taxi in town.|h+7 v-2
+2-4||Bath time. You have strong opinions about bath time.
+>Accept the bubbles|You emerge with a magnificent foam beard.|l+4 h+3
+>Make a break for it in a towel cape|SuperBaby cannot be caught! (SuperBaby is caught.)|h+5 v+1
+3-4||At nursery, another toddler wants your red truck.
+>Share it|You have made a friend. Friendship costs exactly one truck.|h+3 +friend
+>Guard it with your life|The truck is safe. Socially, it's quiet out here.|h+2 s+1
+>Trade it for two blue blocks|A shrewd deal. Wall Street takes notes.|s+5
+3-4||{dad} says it is bedtime. You are not tired. You have never been tired.
+>Demand one more story|You get seven. You hear the end of none.|s+4 r+3
+>Negotiate|You secure ten extra minutes and a biscuit clause.|s+3 h+3
+>Just go to sleep|{dad} is so suspicious they check your temperature.|v+5
+3-5||A snail has been identified on the garden path.
+>Befriend it|You name it Sir Gary. He does not write back.|h+5
+>Observe it for an hour|You learn patience, and that snails have no plans.|s+5
+>Put it in {mum}'s shoe|A gift! The reaction is loud.|h+4 r-6
+3-5||You decide to cut your own hair.
+>Commit to the fringe|It is one centimetre long and diagonal. Iconic.|l-6 h+5
+>Put the scissors down|Wisdom beyond your years.|s+4
+3-5||A supermarket. A cereal with a cartoon tiger-wizard. {mum} says no.
+>Full floor meltdown|You get nothing, but the performance was Oscar-level.|h-3 r-4
+>Ask politely|Politeness is a secret weapon. The cereal is yours.|h+6 r+2
+~50|Still no. Betrayed by manners.|h-2 s+2
+>Sneak it into the trolley|It passes through undetected. A career in logistics awaits.|s+3 h+4
+2-4|sib|{sib} has built a tower of blocks. It is tall. It is tempting.
+>Knock it down|The crash is glorious. The consequences are not.|h+4 r-8
+>Help build it higher|Teamwork makes the tower work.|r+8 s+2
+0-3|pet|{pet} licks your entire face.
+>Lick back|Mutual respect established. {mum} disinfects everything.|h+5 v-1
+>Laugh|The best sound in the house.|h+6 r+5
+# 5-11
+5-7|school|First day of school. Your backpack is bigger than you.
+>Stride in bravely|You find the best peg in the cloakroom. Power move.|h+4 g+5
+>Cling to {mum}'s leg|You are gently peeled off like a sticker. It turns out fine.|r+4 h-2
+>Make a friend immediately|"Do you like frogs?" It works.|+friend h+5
+5-10|school|The class hamster is coming home with you for the weekend.
+>Care for it responsibly|It returns fed, happy and only slightly fatter.|g+6 h+5
+>Build it an obstacle course|It goes missing for six hours and is found in a slipper.|h+3 s+3 g-3
+>Say no thank you|The hamster looks relieved.|h-1
+5-9||A wobbly tooth is holding on by a thread.
+>Wiggle it out|The tooth fairy pays up. Capitalism at last.|m+5 h+4
+>Leave it be|It falls out into a sandwich. You do not finish the sandwich.|v-1 h+1
+>Ask the fairy for a better rate|You leave a written invoice. She respects it.|m+12 s+3
+5-9|school|A wasp enters the classroom. Order collapses.
+>Stay perfectly still|You are a statue. The wasp admires you and moves on.|s+3 v+1
+>Scream and run in circles|Honestly, everyone did.|h+2 g-2
+>Escort it out with a paper cup|The class calls you the Wasp Whisperer for a month.|h+7 l+2
+~60|The wasp escorts you instead. Ouch.|v-5 h-3
+5-11||You find a coin on the pavement.
+>Keep it|Finders keepers. The economy has noticed you.|m+2 h+3
+>Hand it to a grown-up|Honesty! The grown-up lets you keep it and adds another.|m+4 h+4
+>Throw it in a fountain and wish|You wish for infinite wishes. Pending approval.|h+5
+6-11||You decide to open a lemonade stand.
+>Charge fair prices|A steady trickle of thirsty neighbours.|m+20 s+3 h+3
+>Charge eleven dollars a cup|One very confused jogger pays.|m+11 h+4
+~40|Zero sales. You drink the stock. Delicious bankruptcy.|h-2 v+1
+>Add a free joke with every cup|Customers return for the jokes, not the lemonade.|m+28 h+5
+6-11|friend|{friend} invites you to a sleepover.
+>Stay up all night|You see 3 a.m. for the first time. It is mostly fridge noises.|r+10 h+5 v-3
+>Bring snacks|You are a hero of the realm.|r+12 m-4
+>Go home at 9 p.m.|Your own bed wins. {friend} understands, mostly.|r-4 v+2
+6-11||It is snowing!
+>Build a giant snowman|He has a carrot nose and real gravitas.|h+8 v+1
+>Start a snowball war|Glorious battle. Cold socks.|h+6 v-2
+>Stay in with cocoa|Marshmallows were involved. No regrets.|h+4
+6-11|school|A spelling bee! Your word is "rhinoceros".
+>Spell it confidently|Gold star! You are a horned-animal authority.|g+10 h+6
+~s|"R-Y-N-O..." The judge winces in slow motion.|h-4 s+2
+>Ask to use it in a sentence|Stalling masterfully, you work it out.|s+4 g+4
+>Spell "cat" instead|Bold. Incorrect. Memorable.|h+3 g-4
+6-11|sib|{sib} has eaten the last biscuit. The one you licked to claim.
+>Declare war|A week of pillow skirmishes.|r-10 h-2 v+1
+>Forgive|You are the bigger person. Still hungry, though.|r+8 h+1
+>Lodge a formal complaint|{mum} rules in your favour. New biscuits are bought.|r-3 s+4 h+3
+6-12||You get a chance to learn to ride a bike.
+>Keep trying until you get it|Wind in your hair! Freedom!|v+7 h+7
+~70|Hedge. You met the hedge.|v-4 h-2
+>Ask for stabilisers|Four wheels. Zero shame.|v+3 h+3
+6-10||You make a potion from shampoo, mud and ketchup.
+>Offer it to {dad}|{dad} pretends to drink it and "turns into a frog". Great acting.|r+8 h+5
+>Record the recipe|Proper scientific method. A star chemist emerges.|s+6
+>Pour it on the lawn|The grass grows in a suspicious new colour.|s+2 h+3
+7-11||You are picked last for dodgeball.
+>Become a dodging legend|You survive every round by sheer wiggliness.|v+6 h+5
+>Sit on the bench and read|Nobody can hit you inside a good book.|s+7 h+1
+>Practise all summer|Next year you're picked third. Revenge is sweet.|v+8 l+2
+7-11|school|You forgot your homework.
+>Tell the truth|Teacher is so stunned by honesty that you get an extension.|g+2 h+2
+>"The dog ate it"|You do not own a dog. Teacher knows you do not own a dog.|g-8 h-2
+>Do it frantically at break|Messy, done, and only slightly jammy.|g+4 s+2
+7-11||{dad} offers to teach you a card trick.
+>Pay attention|You master the Vanishing Seven of Clubs. You fool three aunts.|s+5 r+6
+>Invent your own trick|It takes forty minutes and ends with "ta-da?" Applause anyway.|h+5 r+3
+>Wander off mid-trick|The card is never found. Neither is {dad}'s pride.|r-4
+7-12||Your family goes to the seaside.
+>Build a sandcastle fortress|The tide wins, but history will remember you.|h+8 s+2
+>Swim all day|You return as a wrinkly, happy raisin.|v+6 h+6
+>Guard the chips from seagulls|You lose one chip. The seagull loses its confidence.|h+4 v+1
+7-11||A kid at the park says you can't climb the big tree.
+>Climb it|Top of the world! You can see your house.|v+5 h+7
+~65|You get halfway, then gravity files an objection. A cast is signed by everyone.|v-9 h-3
+>Shrug and do a cartwheel|You were never here to climb. Flawless cartwheel.|l+3 h+3
+8-12||You start writing a comic called "Captain Waffle".
+>Finish all 40 pages|Three classmates are devoted fans.|s+6 h+8 g+2
+>Sell copies for coins|The publishing empire begins.|m+15 s+3
+>Abandon it on page 2|Captain Waffle remains in peril forever.|h-1
+8-12|friend|{friend} dares you to eat a spoonful of hot mustard.
+>Do it|Your sinuses have never been so clear.|h+3 v-2 r+6
+>Refuse with dignity|"I have a delicate palate." {friend} is impressed by the vocabulary.|s+3 r+2
+8-12|school|Science fair time.
+>Build a baking soda volcano|Classic. Messy. Third place.|g+6 h+4
+>Test whether plants like music|They prefer jazz, apparently. First place!|s+8 g+10 h+6
+~s|The plants wilted. Possibly the bagpipes.|g-2 s+3
+>Bring a potato and improvise|"This is a potato." The judges respect the minimalism.|h+5 g-4
+8-12|pet|{pet} has destroyed your favourite sock.
+>Forgive the little goblin|Impossible to stay mad at that face.|h+2 r+8
+>Teach it a trick instead|It learns to sit. On your other sock.|s+2 r+10 h+4
+8-13||{mum} asks you to help cook dinner.
+>Help chop and stir|You discover garlic. Life improves.|s+3 r+7 v+2
+>Add secret ingredient: sprinkles|Spaghetti has never been so festive.|h+6 r+2
+>Claim to be busy|You are lying on the floor. It is noted.|r-5
+8-12||You want a video game console.
+>Do chores for a month|Earned it! It tastes like victory and washing-up liquid.|h+10 s+2
+>Make a slideshow presentation|Slide 9 ("Why I Deserve It") closes the deal.|s+7 h+8
+~50|Rejected. They suggest "outside".|h-4 v+3
+>Beg nonstop|You wear them down to a "maybe on your birthday".|r-6 h+2
+9-12|school|A new kid sits alone at lunch.
+>Sit with them|Turns out they're hilarious and can wiggle their ears.|+friend h+6
+>Wave from a distance|A polite wave. A small start.|h+1
+9-13|school|You're cast in the school play as "Tree Number Two".
+>Be the best tree ever|Critics call your swaying "haunting".|h+7 l+3
+>Ask for a bigger role|You're promoted to Talking Mushroom. Two lines!|h+6 s+2
+~50|Request denied. You remain Tree. A bitter, leafy Tree.|h-3
+>Skip it|Tree Number One has to cover for you.|g-3 h-1
+9-13|sib|{sib} is crying over a broken kite.
+>Fix it together|It flies again, sort of sideways. Best day.|r+14 h+5 s+2
+>Offer your own kite|Heroic. Your kite ends up on a roof within minutes.|r+10 h+2
+>Say "skill issue"|Cold. Very cold.|r-12
+# 12-15
+12-15||A pimple appears on your nose with the confidence of a landlord.
+>Leave it alone|It moves out quietly in a week.|h-1
+>Squeeze it|It invites friends.|l-6 h-4
+>Name it and own it|"Meet Gerald." Your confidence is unstoppable.|h+4 l-1
+12-15|school|Your voice and limbs have started doing their own thing.
+>Join something sporty|The limbs find a purpose.|v+7 l+3
+>Hide in a hoodie|The hoodie era begins. It's cosy in here.|h-1 s+4
+>Laugh about it|Everyone's awkward. You're just honest about it.|h+6
+12-15|school|A pop quiz! You studied... a different subject.
+>Guess with confidence|Somehow 7 out of 10. The universe loves you.|g+4 h+4
+~45|2 out of 10. One of those was your name.|g-8 h-3
+>Write a heartfelt apology on it|Teacher gives a bonus mark for honesty.|g+1 h+2
+12-16|friend|{friend} wants to start a band. Neither of you can play anything.
+>Join as drummer|The neighbours learn to hate rhythm. You love it.|h+8 r+10 v+2
+>Join as lead singer|Your song "Why Is Homework" is a basement hit.|h+7 r+8 l+2
+>Manage the band|You book one gig: a garden centre. Paid in compost.|s+6 r+4
+12-15||Your parents confiscate the games console for "screen time reasons".
+>Read a book in protest|Accidentally, you love it. Protest failed.|s+8 h+1
+>Argue with charts|The charts are good. You get an hour back.|s+4 r-2 h+3
+>Sulk magnificently|Three days of sighing. Olympic standard.|h-4 r-5
+12-16|school|Student council elections.
+>Run on "Pizza Fridays"|Landslide victory. The people have spoken, mostly with mouths full.|h+9 g+4 l+3
+~50|You lose to a kid who promised a slide from the roof.|h-4 s+2
+>Run on sensible bin policy|A small, passionate fanbase.|s+5 g+3
+>Campaign for a friend|Kingmaker. The best job in politics.|h+4 +friend
+12-16||You're offered a try-out for the local football side.
+>Give it everything|You make the team! Orange slices forever.|v+9 h+8
+~v|You are told you have "enthusiasm".|h-3 v+3
+>Volunteer as the mascot|You are a seven-foot badger now. Glorious.|h+8 l-2
+13-15||You decide to reinvent your entire style.
+>All black, very mysterious|You are mysterious until you ask for juice.|l+4 h+3
+>Loud patterns|Visible from space. Respect.|l+2 h+6
+>A hat. Just a huge hat.|The hat is your personality now.|h+5 l-3
+13-16||Someone started a rumour that you're a secret prince or princess.
+>Deny it|Which is exactly what royalty would say.|h+2 s+2
+>Wave regally|You get free crisps from loyal subjects for a week.|h+8 l+2
+>Investigate|It was you. You talk in your sleep on school trips.|s+5
+13-17||{mum} wants to talk about your messy room. It has its own weather.
+>Clean it|You find a sandwich from a previous era.|r+8 v+4
+>"It's organised chaos"|The chaos argument is surprisingly persuasive.|r-7 h+2
+>Charge admission as a museum|One ticket sold, to {dad}.|m+3 h+5
+13-17|school|Your history project is due tomorrow. It is currently tonight.
+>Pull it together with coffee-free grit|Done at 11:58. It's actually decent.|g+6 s+3 v-3
+>Copy from an encyclopedia word for word|Teacher recognises the word "henceforth". Redo.|g-9 h-3
+>Make a diorama out of cereal boxes|Art carries the day.|g+8 h+4
+13-17||A neighbour offers cash to mow the lawn.
+>Mow it beautifully|Stripes! The neighbour is moved to tears and tips.|m+40 v+3
+>Mow your name into it|Short-lived fame.|m+5 h+7
+>Too sunny, no thanks|The lawn becomes a meadow. Bees are grateful.|h+2
+13-17|friend|{friend} is upset after a rough week.
+>Listen properly|Sometimes that's the whole job. You did it well.|r+15 h+4
+>Cheer them up with terrible impressions|Your impression of a kettle saves the day.|r+12 h+6
+>Say "that's crazy" and scroll|Noted. Coldly.|r-14
+14-17|school|A maths olympiad is looking for entrants.
+>Enter|A medal! Numbers fear you now.|s+8 g+10 h+6
+~s|Question one asks you to prove a triangle. You prove you're tired.|s+3 h-2
+>Coach a classmate instead|Teaching it makes you understand it.|s+6 +friend
+14-17||You save up for something big.
+>A skateboard|You learn three tricks and one bruise.|v+4 h+8
+>A telescope|Saturn has rings and you have feelings about it.|s+8 h+5
+>Keep saving|Your piggy bank grows dangerously heavy.|m+60 s+2
+14-17||Your family gathers for a holiday meal and someone asks about your future.
+>"Astronaut."|Aunt Mo slips you a crisp note "for rocket fuel".|m+20 h+4
+>"I don't know yet."|A wise and terrifying answer. Twelve adults give advice.|s+3 h-2
+>Change the subject to gravy|Flawless manoeuvre.|h+4
+14-17|sib|{sib} borrowed your things without asking. Again.
+>Install a lock|Fort Knox, but for socks.|r-4 s+3
+>Borrow their things back|A cold war of hoodies ensues.|r-7 h+3
+>Lend things willingly|Disarmed by kindness, {sib} starts asking first.|r+10
+# 16-18
+16-18|single|There's someone nice in your year who laughs at your jokes. Even the bad one.
+>Ask them to get milkshakes|They say yes. Your straw-wrapper skills impress.|+partner h+10
+~l|"I'd love to, as friends!" Milkshakes are still milkshakes.|+friend h+2
+>Write a poem and hide it forever|It rhymes "you" with "shoe". Probably for the best.|s+4
+>Focus on being fabulous and single|Peace, snacks and zero drama.|h+5 g+4
+16-19|partner|{partner} asks if you want to go to the school dance... or the fair... or anywhere, really.
+>The dance|You both dance like confused flamingos. Perfect.|r+12 h+8
+>The fair|You win them a giant banana. True romance.|r+14 m-15 h+7
+>Stay in and do a jigsaw|1,000 pieces. One is missing. You bond over the outrage.|r+8 s+3
+16-19||Your first driving lesson.
+>Take it slow and steady|The instructor only screams once.|s+4 h+5
+>Show off your parallel parking|You park on the parallel kerb. And slightly on it.|h+2 m-30
+>Ask to practise in an empty car park|Sensible. You master the art of the trolley slalom.|s+3 v+1
+16-18|school|Final exams loom like a thundercloud made of paper.
+>Make a revision timetable|You even follow it. Historians are baffled.|g+14 s+6 h-3
+>Cram the night before|Your brain is now 70% flashcards.|g+4 v-6 s+2
+>Trust your natural brilliance|It turns out you have some!|g+8 h+5
+~s|Natural brilliance was out of office.|g-12 h-5
+16-19||A café offers you weekend shifts.
+>Take them|You learn to make latte art. It's always a blob. Customers call it a cloud.|m+900 s+2 v-2
+>Too busy|Weekends remain gloriously empty.|h+4
+16-19||You're invited to volunteer at an animal shelter.
+>Go every Saturday|A three-legged dog decides you're theirs, emotionally.|h+9 v+2
+>Go once for the photo|The photo is nice. A cat judges you.|l+2 h-1
+16-20|pet|{pet} has learned to open the fridge.
+>Be impressed|A genius lives among you. A hungry one.|h+5 m-20
+>Childproof the fridge|Now neither of you can open it.|s+2 h-2
+16-19|friend|{friend} proposes a camping trip.
+>Bring the tent|You bring the tent but not the poles. A very flat night.|r+10 h+5 v-3
+>Plan it carefully|S'mores under stars. A memory for life.|r+14 h+9
+>Camping is just homelessness with marketing|You stay home. {friend} sends blurry photos.|r-6
+17-19||It's your last summer before adult life.
+>Road trip in a borrowed van|The van smells of cheese. Best summer ever.|h+10 m-200
+>Work and save|Your bank account blushes.|m+2500 v-2
+>Sleep until noon daily|You achieve a new personal best: 2 p.m.|v+6 h+5
+# uni
+18-30|uni|Your flatmate has not washed a pan since autumn began.
+>Wash it yourself|The pan is free. You are its saviour.|v+3 h-2
+>Leave a polite note|The note starts a three-week note war. Your penmanship improves.|s+3 h+2
+>Cook them dinner in that very pan|Psychological warfare. It works.|h+6
+18-30|uni|A lecturer asks a question and stares directly at you.
+>Answer bravely|Correct! They remember your name. Spooky.|g+10 h+5
+~s|"Good try," says the lecturer, in a tone meaning it wasn't.|g+1 h-3
+>Pretend to take notes|Your drawing of a duck is excellent.|h+3 g-2
+18-30|uni|The society fair! Free pens everywhere.
+>Join Quidditch-adjacent Broom Sports|You run with a mop. You have never been happier.|v+7 h+7 +friend
+>Join Debate Society|You can now argue that soup is a drink.|s+7 h+3
+>Just collect pens|Forty-one pens. None work.|h+4
+18-30|uni|It's 2 a.m. and your essay has nine words.
+>Write through the night|Submitted. You see sounds.|g+8 v-7
+>Ask for an extension|Granted! Due to your convincing tale about a goose.|g+4 h+3
+>Sleep and write fresh|A rested brain writes like a champion.|g+6 v+4
+18-30|uni|A summer internship opens up.
+>Apply|You get it, and learn what a spreadsheet really is.|m+3000 s+5 g+4
+>Travel instead|You find yourself. You were in a hostel kitchen.|h+10 m-800
+19-60||You discover you can't fold a fitted sheet.
+>Learn from a video|After 14 attempts: a lumpy rectangle. Victory.|s+2 h+3
+>Roll it into a ball|The ancient method.|h+2
+>Never wash the sheet again|No.|v-6 h-1
+# adult general
+18-26|nojob|{mum} asks "so... any plans?" for the fourth time today.
+>Make a detailed five-year plan|The plan gets framed. You feel motivated.|s+5 r+6
+>"I'm figuring it out"|Said while eating cereal at 3 p.m.|r-5 h+3
+>Volunteer to do all the housework|Plans postponed by popular demand.|r+9 v+3
+18-35||You move your first houseplant into your life.
+>Water it on a schedule|It thrives. You are basically a forest.|h+6 s+2
+>Water it enthusiastically every hour|It drowns, grateful for the attention.|h-3
+>Buy a plastic one|Immortal. Judgement-free.|m-12 h+2
+18-40||You attempt to cook a fancy dinner from a video.
+>Follow the recipe|Restaurant quality! You photograph it from nine angles.|h+7 v+4 s+2
+>Improvise|The smoke alarm gives it one star.|v-3 h+2 m-25
+>Order pizza|The chef recommends.|h+5 v-2 m-20
+18-45|friend|{friend} asks to borrow $300 "just until Tuesday".
+>Lend it|They repay on a Tuesday. Unclear which year. You're still close.|m-300 r+12
+~60|Repaid on Tuesday, with cake! Legend.|r+14 h+4
+>Politely decline|A little awkward, soon forgotten.|r-8
+>Offer to help them budget|Surprisingly, they love it.|r+6 s+2
+18-50||A stranger's parked car has its lights on.
+>Leave a note|They leave you chocolate on your doorstep. Lovely world.|h+7
+>Wait and tell them in person|You make a new acquaintance, who turns into a friend.|+friend h+3 v-1
+>Walk on|You think about that battery all day.|h-2
+18-60|car|Your car is making a noise like a goose in a drum.
+>Take it to a mechanic|It was, in fact, a toy duck in the vent.|m-150 h+3
+>Turn up the radio|Problem solved, sonically.|h+3
+~55|The exhaust falls off at a junction. In front of your old teacher.|m-600 h-5
+>Fix it yourself|You learn a lot, mostly new words.|s+5 m-40
+18-65|house|A pipe bursts in your house.
+>Call a plumber|Swift, expensive, dry.|m-900
+>DIY it|You are a plumbing wizard! And only a bit damp.|s+4 m-80 h+5
+~s|The kitchen is now a water feature.|m-2500 h-7 v-2
+>Put a bucket under it and hope|The bucket is a long-term tenant now.|m-400 h-4
+18-60||A charity fun run is coming to town.
+>Train and run it|You finish! Sweaty, proud, medal in hand.|v+9 h+8 m-20
+>Run it dressed as a hot dog|Slower, but the crowd goes wild.|v+5 h+11 l-1
+>Cheer from the sidelines|Your "GO STRANGER" sign is a hit.|h+4
+>Donate instead|A good deed from a comfy chair.|m-50 h+5
+18-70||You receive an email: "A distant cousin left you a fortune! Send a fee."
+>Delete it|Smart. There is no cousin.|s+3
+>Send the fee|There was never a cousin.|m-500 s+2 h-7
+>Reply as an even more dramatic cousin|The scammer gives up out of exhaustion.|h+8 s+2
+18-70||You find a wallet full of cash on a bus seat.
+>Return it|The owner sends a thank-you card and a reward.|m+100 h+9
+>Hand it to the driver|Good deed done. You walk taller.|h+5
+18-55||Jury duty letter arrives.
+>Serve diligently|The case concerns a disputed garden gnome. Justice is served.|s+5 h+3
+>Doodle the judge|The judge asks to keep it.|h+6
+18-80|pet|{pet} has a vet visit coming up.
+>Get the full check-up|Clean bill of health! Treats all round.|m-180 r+8 h+3
+>Skip it, they look fine|They develop a dramatic sneeze. You pay double later.|m-350 r-6 h-3
+19-50|single|A friend of a friend suggests a blind date at a board game café.
+>Go|You argue playfully over the rules for three hours. Sparks!|+partner h+9 m-30
+~60|They explain their spoon collection. All of it.|h-3 m-30
+>Stay home with a book|Fictional people never talk about spoons.|s+4 h+2
+20-55|partner|{partner} has started redecorating. Everything is beige.
+>Embrace the beige|Peace in the household. Very calm. Very oat.|r+9 h-2
+>Suggest a bold mustard wall|A brilliant compromise. It looks amazing.|r+5 h+5 m-80
+>Stage a colour intervention|A tense evening with paint swatches.|r-10 h+2
+20-70|partner|It's your anniversary with {partner}. You remembered... today.
+>Improvise a candlelit picnic|The last-minute charm lands beautifully.|r+14 m-40 h+6
+>Buy expensive flowers|Reliable. Fragrant.|r+9 m-90
+>"What anniversary?"|The silence lasts until spring.|r-20 h-6
+20-60|married|{partner} wants to take ballroom classes together.
+>Sign up|You step on each other for weeks, then glide.|r+14 v+6 m-200 h+7
+>Watch and clap|You are an excellent audience.|r+2
+# work
+17-70|job|Someone keeps eating your labelled yoghurt from the office fridge.
+>Set a trap: mayonnaise in the pot|The culprit is {boss}. Oh no.|p-8 h+9
+>Write a calm email|The reply-all chain reaches 83 messages.|p-2 h+2
+>Bring two, share one|Office hero.|p+8 h+3
+17-70|job|{boss} asks for a volunteer for the Big Project.
+>Volunteer|It goes brilliantly. Your name is said in important rooms.|p+16 h+2 v-4
+~s|It goes "a learning experience".|p-6 h-5 s+3
+>Study your shoes intently|Your shoes: fascinating. Someone else gets picked.|p-3 h+2
+>Suggest a colleague|They're grateful. {boss} notes your "leadership".|p+6 +friend
+17-70|job|The office party requires karaoke.
+>Sing a power ballad|A legend is born at table six.|p+7 h+9 l+2
+>Run the song machine|You control the night. Power suits you.|p+3 h+4
+>Leave early|Home by eight with chips. Bliss.|p-3 v+3 h+3
+17-70|job|You accidentally sent {boss} a message meant for your friend: "ugh, meetings."
+>Own it with a joke|{boss} replies "SAME." Unexpected alliance.|p+9 h+6
+>Claim you were hacked|The hackers apparently only hate meetings. Suspicious.|p-10 h-4
+>Send 40 cat pictures to bury it|Morale up, professionalism down.|p-4 h+5
+18-70|job|A rival company tries to tempt you with a free lunch.
+>Hear them out, then negotiate with {boss}|Loyalty has a price, and it's a raise.|raise p+2
+~55|{boss} says "Good luck to them!" Ouch.|p-8 h-4
+>Stay loyal|{boss} hears and is genuinely touched.|p+9 h+2
+>Just eat the lunch|Excellent sandwiches. No commitments.|h+5
+18-70|job|The printer has jammed. Everyone looks at you.
+>Fix it|You are now The Printer Person forever.|p+8 h-2 s+2
+>Gently threaten it|It prints 300 blank pages in fear.|h+4 p-2
+>Go completely paperless|Visionary! Or lazy. Either way, approved.|p+6 s+3
+18-70|job|A new coworker is completely lost on day one.
+>Show them around|You also reveal where the good biscuits are.|p+7 h+4 +friend
+>Point vaguely and keep typing|They find the broom cupboard and stay there till noon.|p-4 h-1
+18-70|job|A deadline has been moved up to tomorrow.
+>Work late|Done, delivered, drained.|p+12 v-7 h-4
+>Rally the team with snacks|Teamwork and nachos save the day.|p+12 m-30 h+4
+>Hand in what you've got|"Bold choice of blank slides."|p-10
+25-65|job|You're asked to give a speech at a conference.
+>Practise like mad|Standing ovation! One person cries (allergies, but still).|p+15 h+8 s+3
+>Wing it|You tell an anecdote about a goose. It lands!|h+8 p+10
+~l|You tell an anecdote about a goose. Silence.|h-6 p-5
+>Decline|Someone else mumbles through it. Phew.|p-3
+# adult life & family
+21-60|child:3-9|{child} asks you why the sky is blue.
+>Explain light scattering|{child} is asleep by "wavelength".|s+2 r+4
+>"Because green was taken"|{child} accepts this and will repeat it at school.|h+5 r+7
+>Look it up together|Two curious minds. Lovely afternoon.|s+4 r+10
+21-60|child:3-9|{child} has made you a macaroni necklace.
+>Wear it to work|Fashion history. {child} is radiant.|r+14 h+7 l-2
+>Display it proudly at home|A treasured artefact.|r+8 h+4
+>"Put it over there"|A tiny lip wobbles.|r-14 h-4
+21-60|child:4-10|{child} wants a pet dragon.
+>Get a lizard and call it a dragon|Scales achieved. Fire pending.|r+12 m-150 h+5
+>Build a cardboard dragon together|It takes up the whole hallway. Magnificent.|r+15 s+2 h+7
+>Explain dragons aren't real|Tears. Then a unicorn request.|r-6
+25-65|child:5-13|{child} has a school show and it clashes with something important.
+>Go to the show|{child} spots you and waves so hard they fall off the stage, happily.|r+16 h+8 p-4
+>Watch the recording later|It's not the same, and you both know.|r-8 p+5
+24-65|child:2-7|{child} drew on your important paperwork.
+>Laugh|A dinosaur now endorses your tax return.|h+6 r+6
+>Explain calmly|They understand. They draw on the cat instead.|r+2 s+1
+>Lose it a bit|You apologise with ice cream after.|r-7 h-4 m-10
+35-75|child:9-17|{child} asks for help with homework you don't understand at all.
+>Learn it together|You finally understand fractions, decades late.|s+5 r+10
+>Bluff confidently|Teacher sends a concerned note.|r-5 h+2
+>Hire a tutor|Money well spent.|m-300 r+4
+38-80|child:11-19|{child} teaches you the new slang.
+>Use it immediately, incorrectly|The second-hand embarrassment is historic.|h+7 r+3
+>Take notes politely|{child} is genuinely honoured.|r+9 s+2
+30-60||You find your first grey hair.
+>Pluck it|Two arrive for the funeral.|l-2 h-2
+>Embrace distinguished silver|You look like you own a lighthouse. Excellent.|l+3 h+4
+>Dye everything purple|Why not? Truly, why not?|l+2 h+8 m-60
+28-55||Your back makes a noise when you stand up.
+>Start stretching daily|Flexible as a noodle within months.|v+9 h+3
+>See a physio|Professional noodle-ification.|v+11 m-250
+>Ignore it|It adds percussion to every chair.|v-7
+30-65||A school reunion invitation arrives.
+>Go and be yourself|Someone's now a professional cheese sculptor. You have a great time.|h+8 m-60 +friend
+>Go and exaggerate wildly|"I basically run the moon." Three people believe you.|h+6 l+2
+>Skip it|You see the photos. Everyone got old but you.|h+2
+30-60||You're tempted by a completely new hobby: competitive cheese rolling.
+>Chase the cheese|You catch it! And only one ankle sulks.|h+12 v-4 m+100
+~v|The cheese wins. It always wins.|v-9 h+3
+>Judge instead|Great hat. Great power.|h+6 s+2
+30-65||The neighbours' hedge is invading your garden.
+>Talk it over kindly|You split the trimming and a pie.|h+5 +friend
+>Trim it into a rude shape (a frowning face)|A passive-aggressive masterpiece.|h+6 l-1
+>Let it grow|You now have a jungle wing.|h+2
+35-65||You feel a sudden urge to reinvent yourself.
+>Learn the accordion|The world did not ask. You deliver anyway.|h+9 s+4 m-200
+>Buy an alarmingly yellow jacket|You can be seen from three streets away. Joy.|h+7 l+3 m-120
+>Take up wild swimming|Freezing. Alive. Very smug about it.|v+9 h+7
+>Stay exactly the same|A radical act of contentment.|h+4
+30-70|sib|{sib} phones out of the blue to reminisce.
+>Talk for three hours|You remember the Great Biscuit War. Laughter.|r+16 h+8
+>"Can I call you back?"|You don't quite call back.|r-10 h-2
+25-70|friend|{friend} asks you to help them move house.
+>Carry the piano|A hernia-adjacent act of love.|r+18 v-5
+>Bring the pizza|Equally vital. Possibly more.|r+10 m-25
+>Suddenly have a cold|They see you at the shops.|r-14 h-2
+22-75|parent|{parent} has discovered emojis and sends forty a day.
+>Reply in kind|A rich new language between you.|r+10 h+5
+>Teach proper usage|They now use the broccoli for everything.|r+4 s+2
+>Mute the chat|You miss a photo of a very good dog.|r-9 h-2
+30-70|parent|{parent} needs help with their garden.
+>Spend the weekend there|Soil, tea, and old stories.|r+16 v+4 h+6
+>Pay a gardener for them|Kind, but the tea goes cold.|m-200 r+5
+>Too busy this time|"Never mind, love." Oof.|r-10 h-4
+25-60||A tax form arrives. It is 34 pages.
+>Do it carefully|A refund! You feel invincible.|m+400 s+4
+>Hire an accountant|Smooth and painless.|m-200 h+2
+>Guess|The tax office has questions. Expensive ones.|m-700 h-5
+20-70||You enter a local pie contest.
+>Bake your best|Blue ribbon! People bow in the street.|h+10 m+150 s+2
+~50|Your pie is described as "brave".|h-2
+>Buy one and decorate it|You win, then live with the guilt forever.|h-4 m+100 l+1
+>Volunteer to judge|Seventeen slices. No regrets.|h+8 v-4
+18-65|poor|The fridge contains half a lemon and hope.
+>Sell some old stuff|Your childhood junk is someone's vintage treasure.|m+350 h-1
+>Get creative with lentils|Lentils: cheap, loyal, endless.|v+3 s+2 m+100
+>Ask family for help|They help, with only a short lecture.|m+600 h-3
+25-75|rich|A stranger pitches you "socks with Wi-Fi".
+>Invest|Somehow, it's a hit! You're a sock mogul.|m+25000 h+8
+~25|The socks can't even connect.|m-12000 h-4
+>Politely decline|Your money and feet stay safe.|s+2
+>Fund the local library instead|A reading corner bears your name.|m-8000 h+12
+30-80|rich|Your town asks you to sponsor something.
+>A playground|Children name a slide after you.|m-15000 h+14
+>A giant statue of yourself|Pigeons approve.|m-20000 h+8 l+3
+>No thank you|The town puts up a bench without you.|h-3
+20-70||You're caught in a sudden downpour.
+>Dance in it|Glorious. Squelchy.|h+8 v-2
+>Shelter in a bookshop|You leave with five books and dry socks.|s+5 m-40
+>Sprint home|A personal best and a soggy hero.|v+4
+20-75||A documentary about penguins changes something in you.
+>Adopt a penguin (the certificate kind)|You show everyone the certificate. Everyone.|h+8 m-40
+>Go on a nature kick|You start recycling with real conviction.|h+5 v+4
+>Watch twelve more|You know everything about penguins. Parties improve? No.|s+6 h+3
+25-70||You're stuck in a lift with a stranger for an hour.
+>Chat|They have excellent stories and a spare sandwich.|h+5 +friend
+>Stare at the buttons|A very long, very quiet hour.|h-4
+>Play I-spy|"Something beginning with B." It was buttons. It's always buttons.|h+5
+# midlife & older
+40-70||Reading glasses enter your life.
+>Buy stylish ones|You look like a brilliant librarian.|l+4 m-90
+>Hold things further away|Your arms are no longer long enough.|h-3 s-1
+>Own eleven cheap pairs|There is a pair in the fridge now.|h+2 m-30
+45-70||A doctor suggests you eat more vegetables.
+>Become a salad enthusiast|You have opinions about radishes. Your body thanks you.|v+10
+>Hide them in cake|Carrot cake counts. Surely.|v+2 h+6
+>"Thanks for your input"|The doctor writes something down and underlines it.|v-8 h+2
+50-75||Your knees now predict the weather.
+>Join a walking club|Fresh air, gossip and excellent knees.|v+8 h+6 +friend
+>Become the local forecaster|Accuracy: 80%. Better than TV.|h+7
+>Get a fancy reclining chair|You may never leave it.|h+6 v-5 m-500
+45-80||You start writing your memoirs.
+>Tell the honest truth|Even the hedge incident. Brave.|s+5 h+7
+>Embellish heavily|Chapter 3: you wrestle a shark. You did not.|h+8
+~30|A publisher actually buys it!|m+9000 h+14
+>Give up after the title|"Me: A Me Story." Perfect. Done.|h+3
+50-80||A local museum wants volunteers.
+>Guide tours|You invent nothing. Well, one duke.|s+4 h+8
+>Polish the old armour|Meditative and shiny.|h+5 v+2
+>Too many old things, you being one|You go for coffee instead.|h+2 m-6
+55-75|job|{boss} hints that the new kids "really get the software".
+>Learn the software better than them|Shortcut keys fly. They ask YOU now.|p+14 s+6
+>Share your wisdom instead|Some things no software knows. Respect.|p+8 h+4
+>Print everything out in protest|The printer sides with management.|p-10 h+2
+55-90|child|{child} thinks you should get a medical alert bracelet.
+>Accept graciously|They feel better, and so do you.|r+8 v+3
+>"I'm not OLD"|Said while looking for your glasses on your head.|r-5 h+3
+55-95||A young person offers you their seat on the bus.
+>Take it gratefully|Lovely kid. Lovely seat.|h+4 v+1
+>Refuse and do a lunge|A lunge was a mistake.|v-4 h+5
+55-95||There is a squirrel raiding your bird feeder.
+>Wage strategic war|The squirrel has a better strategist.|h+4 s+2
+>Feed the squirrel too|You have a loyal, fluffy associate now.|h+8
+>Write to the council|They reply in six months: "It's a squirrel."|h+2
+55-95||The community centre offers a "Seniors Learn Coding" course.
+>Sign up|You build a website about your tomatoes. It has 12 visitors.|s+9 h+6
+>Sign up for "Seniors Learn Skateboarding" instead|Viral sensation: Skate Elder.|h+14 v-6
+~v|Stylish, briefly.|v-9 h+4
+>Nap|A very educational nap.|v+4
+60-100||You're asked for the secret to a good life.
+>"Kindness."|It gets embroidered on a cushion.|h+8
+>"Naps."|Scientists nod slowly.|v+5 h+4
+>"Never trust a goose."|Hard-won wisdom.|s+2 h+6
+60-100||The bingo hall is heating up and you're one number away.
+>Shout BINGO early with confidence|It comes up a second later! The hall is stunned.|h+7 m+50
+~50|False bingo. You may never return. (You return Thursday.)|h-4
+>Wait properly|You win a fruit hamper. A very fine one.|h+6 v+3
+60-100|child|The family wants you to host the big holiday dinner.
+>Cook the whole feast|Legendary roast potatoes. Passed down forever.|h+10 r+12 v-3
+>Potluck!|Seven trifles. No mains. Wonderful.|h+8 r+6
+>Order in|Nobody minds. Everyone came for you.|m-250 r+5 h+4
+60-105||You find an old photo of yourself with a truly terrible haircut.
+>Frame it|Own your history.|h+7
+>Recreate the look|Somehow it works now.|l+3 h+6
+>Burn all copies|There's one on the internet. There is always one.|h-2
+65-105||A great-nephew wants to interview you about "the olden days".
+>Tell true stories|They listen, wide-eyed. You feel wonderfully useful.|h+10 s+1
+>Claim dinosaurs roamed your school|An A-plus report with some factual issues.|h+9
+65-105|married|{partner} and you still argue about the thermostat.
+>Surrender the thermostat|A lasting peace. You wear a second cardigan.|r+10 h+1
+>Buy a second thermostat (fake)|They twiddle it happily for years.|r+8 h+6 m-20
+>Fight to the end|The temperature war continues. It keeps you young.|r-6 v+3
+65-105||Your hearing aid picks up gossip from across the café.
+>Listen in|The vicar has a secret: competitive yo-yo.|h+9
+>Turn it off|Blessed silence.|h+3 v+2
+70-110||You consider what to do with your mountain of saved string.
+>Make a giant string ball|A local attraction is born.|h+9 m+60
+>Donate it|The craft club weeps with joy.|h+6
+>Keep it. You never know.|You never will know.|h+2
+75-115||Someone asks how you're so sharp at your age.
+>"Crosswords."|You finish one in pen, to prove it.|s+4 h+5
+>"Spite."|A powerful fuel.|v+4 h+6
+>"Who are you?" (as a joke)|Only you laugh, but you laugh a LOT.|h+8
+80-115||The local paper wants to celebrate your birthday.
+>Pose with a huge cake|Front page! Frosting on chin.|h+11 l+2
+>Demand a skydive instead|Indoor skydiving. You are majestic and flappy.|h+15 v-3 m-90
+>No fuss please|A quiet tea with people who matter.|h+7 v+3
+# extra childhood and youth
+4-8||A cardboard box arrives. The thing inside is irrelevant.
+>It's a spaceship|You visit the Moon before lunch.|h+8 s+2
+>It's a shop|You sell Mum her own spoon at a markup.|m+1 s+4
+>It's a bed|Best nap of the year.|v+5
+5-10||{mum} says you can choose a birthday party theme.
+>Dinosaurs|Roaring. So much roaring.|h+9
+>Science lab|Green slime everywhere, mostly on {dad}.|s+5 h+6
+>Just cake|A purist. The cake is enormous.|h+7 v-2
+9-13||You find a mysterious "treasure map" in the attic.
+>Follow it|X marks a tin of old buttons and two shiny coins.|m+8 h+7 v+2
+>Study it|It's {dad}'s old school doodle. He's delighted you found it.|r+8 s+2
+>Make your own and hide it|Some future child is in for a treat.|h+5 s+3
+10-14||A library reading challenge: 30 books over summer.
+>Read all 30|The librarian gives you a crown. A paper one, but still.|s+12 h+4 g+4
+>Read 30 very short books|Loophole! "The Cat Sat" counts.|s+3 h+5
+>Swim instead|Chlorine over chapters.|v+8 h+5
+10-15|school|Class trip to a museum.
+>Read every plaque|You learn that ancient people also disliked Mondays.|s+6 g+3
+>Make faces at statues|The statues remain unmoved.|h+6 g-3
+>Get gloriously lost in the gift shop|You emerge with a dinosaur eraser.|m-3 h+5
+11-15||You try to set a world record for most socks worn at once.
+>Go for it|44 socks. You cannot bend. You are not officially recognised.|h+9 v-2
+>Recruit a friend as judge|The record is witnessed! Sort of.|h+7 +friend
+15-18||You're offered a spot in a youth talent show.
+>Juggle|Three balls, zero drops. Applause!|h+9 l+2
+~60|Drops, but you bow anyway. Charm wins.|h+3
+>Do stand-up about school dinners|The dinner lady laughs. You are safe.|h+8 s+2
+>Watch from the crowd|You clap for everyone.|h+2
+# more
+18-30|uni|Freshers' week: a stranger hands you a flyer for "Extreme Ironing".
+>Iron on a hill|Your shirt has never been so adventurous.|h+9 v+3
+>Stick to the library tour|You find the one quiet, sunny desk. It's yours now.|g+7 s+3
+18-30|uni|Your group project partners have vanished like mist.
+>Do it all yourself|Flawless, and you age a year.|g+12 v-5 h-2
+>Lure them back with doughnuts|Teamwork, powered by glaze.|g+7 m-12 +friend
+>Email the lecturer|Fair grading is applied. Justice!|g+5 s+2
+65-100|retired|Retirement: your diary is completely empty.
+>Fill it with clubs|You are busier than ever. You need a holiday from retirement.|h+9 v+4 +friend
+>Protect the emptiness|Gloriously nothing. You are a champion at it.|h+7
+>Start a tiny jam business|Your gooseberry jam has a waiting list.|m+600 h+8 s+2
+62-95|retired|A former colleague calls: the office can't find "that one file".
+>Tell them where it is|It's where it always was. You're a legend.|h+9
+>Charge a consultancy fee|They pay it! For one folder.|m+400 h+7
+>"What office?"|Freedom tastes sweet.|h+6
+25-60|dog|{pet} finds something extremely smelly to roll in.
+>Bath time immediately|The bathroom looks like a car wash afterwards.|h-2 v+1 r+2
+>Admire their commitment|Your car will remember this.|h+4 r+8
+10-70|cat|{pet} brings you a "gift": a single, slightly chewed sock.
+>Thank them sincerely|The sock deliveries become daily.|r+10 h+6
+>Refuse the sock|A cat never forgets. Never.|r-8
+25-55|child:4-9 friend|Your child and your friend's child have declared a playground war.
+>Negotiate a peace|Treaty signed in chalk.|s+3 h+4 r+4
+>Take your child's side|Friendships have ended over less. Barely.|r-6 h+2
+20-40|single|You're a plus-one-less guest at a wedding.
+>Dance with everyone's grandma|You are the star of the night.|h+10 v+2
+>Catch the bouquet|A diving save. Somebody cute noticed.|h+5 +partner
+~60|You miss and land in the dessert table.|h+2 v-2 l-2
+>Eat three slices of cake|Romance is temporary; cake is immediate.|h+7 v-2
+# milestones
+20-45|dating|{partner} gets down on one knee in the middle of an ordinary evening, holding a ring (and slightly wobbling).
+>"Yes!"|Happy tears, a small wedding, and a truly excellent cake.|+wed h+16 r+15 m-800
+>"Not yet, but I love you."|The ring goes back in the sock drawer for now.|r-6 h-2
+23-42|married family|{partner} asks, over breakfast, whether it's time your family got bigger.
+>"Let's have a baby."|Nine months and one heroic flat-pack cot later...|+kid h+12
+>"Let's adopt."|Forms, interviews, and then the best day of your lives.|+adopt h+14
+>"Maybe a houseplant first."|The houseplant is very well loved.|r-4 h+2
+
+</script>
+<script>
+'use strict';
+const KEY='mathspot_hs_lifestory';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const chance=p=>Math.random()*100<p;
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- data ---------- */
+const COUNTRIES=[['United Kingdom','🇬🇧','£','en'],['Ireland','🇮🇪','€','en'],['United States','🇺🇸','$','en'],['Canada','🇨🇦','$','en'],['Australia','🇦🇺','$','en'],['New Zealand','🇳🇿','$','en'],['France','🇫🇷','€','fr'],['Germany','🇩🇪','€','de'],['Spain','🇪🇸','€','es'],['Italy','🇮🇹','€','it'],['Mexico','🇲🇽','$','es'],['Brazil','🇧🇷','$','pt'],['India','🇮🇳','$','in'],['Pakistan','🇵🇰','$','pk'],['Japan','🇯🇵','$','jp'],['South Korea','🇰🇷','$','kr'],['Nigeria','🇳🇬','$','ng'],['Kenya','🇰🇪','$','ke'],['Egypt','🇪🇬','$','ar'],['Poland','🇵🇱','€','pl']];
+const NAMES={
+en:['Alex Robin Charlie Sam Jamie Billie Frankie Ellis Rowan Maisie Ollie Freya Theo Isla Arlo Nell','Pickering Marsh Holloway Finch Barlow Thatcher Quill Ashby Pemberton Oakes'],
+fr:['Camille Sacha Noa Lou Théo Manon Hugo Inès Jules Zoé','Moreau Lefèvre Garnier Roux Fontaine Chevalier'],
+de:['Kim Luca Mika Jonas Lena Finn Mia Paul Emma Nico','Becker Vogel Krüger Hartmann Lindner Sommer'],
+es:['Alex Sofía Mateo Lucía Diego Valeria Leo Alma Bruno Inés','Navarro Ortega Vidal Campos Serrano Ibáñez'],
+it:['Andrea Giulia Marco Chiara Luca Sofia Nico Elena','Ricci Fontana Greco Marino Galli Ferri'],
+pt:['Ariel Ana Davi Beatriz Caio Lara Enzo Luiza','Barbosa Carvalho Moreira Teixeira Pinto Rocha'],
+in:['Asha Arjun Kiran Meera Rohan Priya Dev Anaya Kabir Isha','Sharma Iyer Kapoor Nair Bose Mehta'],
+pk:['Ayaan Zara Hamza Noor Bilal Hira Sami Mahnoor','Qureshi Siddiqui Malik Chaudhry Raza Mirza'],
+jp:['Haru Yui Ren Aoi Sora Hina Kaito Mei','Tanaka Mori Kobayashi Hayashi Fujita Ono'],
+kr:['Jiwoo Minjun Seo-yeon Haneul Jisoo Doyun Yuna Siwoo','Kim Lee Park Choi Jung Han'],
+ng:['Ada Chidi Tobi Amara Femi Zainab Emeka Ife','Okafor Adeyemi Balogun Eze Nwosu Bello'],
+ke:['Amani Baraka Zawadi Juma Neema Kamau Akinyi Imani','Mwangi Otieno Wanjiru Kiptoo Njoroge Achieng'],
+ar:['Omar Layla Youssef Salma Karim Mariam Adam Nour','Hassan Mansour Farouk Nabil Saleh Amin'],
+pl:['Ola Kuba Zosia Antek Maja Franek Hania Staś','Nowak Wróbel Lis Zielinski Sikora Kaczmarek']};
+const STYLES=[['👶','🧒','🧑','🧓'],['👶','👧','👩','👵'],['👶','👦','👨','👴'],['👶','🧒','🧑‍🦱','🧓'],['👶','👧','👩‍🦰','👵'],['👶','👦','👨‍🦱','👴'],['👶','👧','👱‍♀️','👵'],['👶','🧒','🧕','🧕'],['👶','👦','👳','👳']];
+const TONES=['','🏻','🏼','🏽','🏾','🏿'];
+const BGS=['#7c6aef','#ff8a5b','#2fbf8f','#3aa0ff','#e85d9a','#d9a514','#5b6472'];
+function face(av,age){let e=STYLES[av.s][age<2?0:age<13?1:age<65?2:3];if(av.t){const c=[...e];c.splice(1,0,TONES[av.t]);e=c.join('')}return e}
+
+const MAJORS={medicine:['Medicine',5,'🩺'],law:['Law',4,'⚖️'],cs:['Computer Science',3,'💻'],eng:['Engineering',4,'⚙️'],biz:['Business',3,'📈'],arts:['Art & Design',3,'🎨'],edu:['Education',3,'🍎'],bio:['Biology',3,'🧬'],psy:['Psychology',3,'🧠'],media:['Media & Writing',3,'📰']};
+/* id, emoji, titles, base pay, requirements */
+const JOBS=[
+['paper','🗞️','Paper Round',900,{age:13,max:17,pt:1}],['dogw','🐕','Dog Walker',1200,{age:14,max:17,pt:1}],['sitter','🧸','Babysitter',1600,{age:15,max:17,pt:1}],['cafe','🧁','Weekend Café Helper',2400,{age:16,max:17,pt:1}],
+['shop','🛒','Shop Assistant|Senior Assistant|Floor Manager|Store Manager',21000,{}],
+['barista','☕','Barista|Head Barista|Café Manager|Coffee Chain Boss',20000,{}],
+['rider','🚲','Delivery Rider|Route Lead|Depot Supervisor|Logistics Chief',21000,{v:30}],
+['clean','🧽','Cleaner|Team Leader|Site Supervisor|Cleaning Company Owner',20000,{}],
+['farm','🚜','Farmhand|Stock Keeper|Farm Manager|Farm Owner',22000,{v:40}],
+['chef','🍳','Kitchen Assistant|Chef|Head Chef|Celebrity Chef',23000,{sk:['cooking',10]}],
+['hair','💇','Junior Stylist|Stylist|Senior Stylist|Salon Owner',22000,{l:30}],
+['spark','💡','Apprentice Electrician|Electrician|Master Electrician|Contracting Boss',28000,{s:35}],
+['plumb','🔧','Apprentice Plumber|Plumber|Master Plumber|Plumbing Tycoon',28000,{s:30}],
+['build','🧱','Labourer|Builder|Site Foreman|Construction Director',27000,{v:50}],
+['fire','🚒','Firefighter|Crew Manager|Station Officer|Fire Chief',33000,{v:65}],
+['police','👮','Police Constable|Sergeant|Inspector|Superintendent',33000,{v:55,s:45}],
+['medic','🚑','Trainee Paramedic|Paramedic|Senior Paramedic|Ambulance Chief',32000,{v:45,s:55}],
+['nurse','💉','Nurse|Senior Nurse|Ward Manager|Director of Nursing',34000,{deg:['medicine','bio','psy']}],
+['doctor','🩺','Junior Doctor|Doctor|Consultant|Chief of Medicine',52000,{deg:['medicine'],s:65}],
+['vet','🐾','Junior Vet|Vet|Senior Vet|Practice Owner',40000,{deg:['bio','medicine'],s:65}],
+['lawyer','⚖️','Trainee Solicitor|Lawyer|Partner|Judge',48000,{deg:['law'],s:60}],
+['dev','💻','Junior Developer|Developer|Lead Developer|Tech Director',42000,{deg:['cs'],s:55}],
+['game','🎮','Game Tester|Game Designer|Lead Designer|Studio Head',30000,{deg:['cs','arts'],s:45}],
+['eng','🛠️','Graduate Engineer|Engineer|Principal Engineer|Chief Engineer',40000,{deg:['eng'],s:60}],
+['arch','📐','Architect Assistant|Architect|Senior Architect|Landmark Designer',36000,{deg:['eng','arts'],s:60}],
+['teach','🍎','Teacher|Head of Year|Deputy Head|Headteacher',33000,{deg:['edu','bio','cs','arts','media','psy','eng']}],
+['count','🧮','Junior Accountant|Accountant|Finance Manager|Finance Director',35000,{deg:['biz'],s:50}],
+['market','📣','Marketing Assistant|Marketer|Brand Manager|Chief Marketing Officer',30000,{deg:['biz','media','psy']}],
+['journo','📰','Junior Reporter|Journalist|Editor|Editor-in-Chief',28000,{deg:['media','arts','law'],s:45}],
+['design','🖌️','Junior Designer|Graphic Designer|Art Director|Creative Director',29000,{deg:['arts','media']}],
+['sci','🔬','Lab Assistant|Scientist|Lead Researcher|Professor',36000,{deg:['bio','eng','medicine'],s:70}],
+['psych','🛋️','Assistant Psychologist|Psychologist|Senior Psychologist|Clinical Director',36000,{deg:['psy'],s:55}],
+['pilot','✈️','First Officer|Pilot|Captain|Chief Pilot',50000,{s:65,v:60,age:21}],
+['actor','🎭','Extra|Actor|Leading Star|Screen Legend',18000,{l:60,odds:.55}],
+['model','📸','Catalogue Model|Fashion Model|Top Model|Style Icon',24000,{l:78,odds:.6,max:40}],
+['music','🎸','Busker|Gigging Musician|Recording Artist|Headline Act',14000,{sk:['music',45],odds:.7}],
+['author','📚','Struggling Writer|Author|Bestseller|National Treasure',15000,{s:60,odds:.8}],
+['athlete','🏅','Academy Player|Pro Player|Star Player|Champion',45000,{v:80,sk:['football',40],odds:.6,max:30}],
+['mayor','🏛️','Councillor|Mayor|Minister|Head of Government',30000,{s:60,l:40,age:25,odds:.6}],
+['astro','🚀','Astronaut Candidate|Astronaut|Mission Commander|Space Agency Chief',65000,{s:88,v:72,age:26,deg:['eng','cs','bio','medicine'],odds:.5}]];
+const JOB=Object.fromEntries(JOBS.map(j=>[j[0],{id:j[0],em:j[1],t:j[2].split('|'),pay:j[3],rq:j[4]}]));
+const MULT=[1,1.3,1.7,2.3];
+const CLUBS=[['chess','♟️','Chess Club',{s:3},'chess'],['football','⚽','Football Team',{v:3},'football'],['drama','🎭','Drama Club',{h:2,l:1},null],['robot','🤖','Robotics',{s:3},'coding'],['choir','🎤','Choir',{h:3},'music'],['art','🎨','Art Club',{h:2,s:1},'painting'],['debate','🗣️','Debate Society',{s:2,l:1},null],['swim','🏊','Swim Squad',{v:3,l:1},null],['cook','🧑‍🍳','Cookery Club',{h:1,v:1},'cooking'],['garden','🌱','Green Fingers',{h:2,v:1},'gardening'],['dance','💃','Dance Crew',{v:2,l:1},'dance']];
+const HOBBIES=[['music','🎸','Play an instrument',{h:4,s:1}],['painting','🖼️','Paint',{h:5}],['coding','💻','Code something',{s:4}],['cooking','🍲','Cook',{v:2,h:2}],['gardening','🌻','Garden',{v:2,h:3}],['chess','♟️','Play chess',{s:4}],['football','⚽','Kick a football',{v:4,h:2}],['dance','💃','Dance',{v:3,l:2,h:2}]];
+const PETS={dog:['🐶','Dog',14,200],cat:['🐱','Cat',17,150],rabbit:['🐰','Rabbit',10,80],hamster:['🐹','Hamster',3,30],goldfish:['🐠','Goldfish',8,15],parrot:['🦜','Parrot',40,600],tortoise:['🐢','Tortoise',90,250],pony:['🐴','Pony',25,3000]};
+var PETNAMES='Biscuit Waffle Pickle Mango Noodle Sprout Pudding Gizmo Clover Banjo Nimbus Crumpet'.split(' ');
+const TRIPS=[['⛺','Camping weekend',150,{h:6,v:2}],['🏖️','Beach holiday',900,{h:11,v:3}],['🏙️','City break',1200,{h:8,s:4}],['🏔️','Mountain trek',1800,{h:9,v:9}],['🦒','Wildlife safari',5000,{h:16,s:5}],['🌌','Northern lights tour',4500,{h:18}],['🌍','Round-the-world trip',22000,{h:28,s:10}]];
+const CARS=[['🛴','Electric scooter',400,2,16],['🚗','Rusty Hatchback',2500,3,17],['🚙','Family Estate',14000,6,17],['🚐','Camper Van',32000,9,18],['🏎️','Zoomy Sports Car',85000,13,18],['🚘','Very Posh Saloon',160000,15,18]];
+const HOUSES=[['🛖','Tiny Studio Flat',70000,3],['🏢','City Apartment',160000,6],['🏠','Semi with a Garden',260000,8],['🏡','Country Cottage',380000,11],['🏘️','Big Family House',600000,12],['🏰','Slightly Silly Mansion',900000,18]];
+
+/* ---------- events ---------- */
+const EVENTS=(()=>{const out=[];let e=null;for(const line of $('evdata').textContent.split('\n')){if(!line||line[0]==='#')continue;
+if(/^\d+-\d+\|/.test(line)){const[a,c,t]=line.split('|');const[lo,hi]=a.split('-').map(Number);e={id:out.length,lo,hi,c:c?c.split(' '):[],t,ch:[]};out.push(e)}
+else if(line[0]==='>'){const[l,t,f]=line.slice(1).split('|');e.ch.push({l,o:[{t,f:f||''}]})}
+else if(line[0]==='~'){const[n,t,f]=line.slice(1).split('|');const c=e.ch[e.ch.length-1];c.chk=n;c.o.push({t,f:f||''})}}
+for(const v of out){const all=v.t+v.ch.map(c=>c.l+c.o.map(o=>o.t).join()).join();v.ph=[...new Set((all.match(/\{(\w+)\}/g)||[]).map(x=>x.slice(1,-1)))]}
+return out})();
+
+/* ---------- state ---------- */
+let store={best:0,lives:0,ach:{},mute:false,S:null};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&typeof d==='object')store=Object.assign(store,d)}catch(e){}
+let S=store.S&&store.S.v===1?store.S:null;
+let quiet=false;
+function save(){if(quiet)return;store.S=S;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+
+const country=()=>COUNTRIES[S.country];
+const cur=()=>country()[2];
+function money(n){const s=n<0?'-':'';n=Math.abs(Math.round(n));return s+cur()+(n>=1e7?(n/1e6).toFixed(1)+'M':n.toLocaleString('en-GB'))}
+const mumWord=c=>/United States|Canada/.test(COUNTRIES[c][0])?'Mom':'Mum';
+function rname(c){return pick(NAMES[COUNTRIES[c][3]][0].split(' '))}
+function rsur(c){return pick(NAMES[COUNTRIES[c][3]][1].split(' '))}
+function uname(c){const used=new Set(S.people.map(p=>p.name));used.add(S.first);let n;for(let i=0;i<20;i++){n=rname(c);if(!used.has(n))break}return n}
+function person(rk,age,o){const p=Object.assign({id:++S.pid,rk,age,rel:R(55,85),alive:true,av:{s:R(0,6),t:S.av.t,b:R(0,BGS.length-1)},done:{}},o);if(!p.name)p.name=uname(S.country);p.call=p.call||p.name;S.people.push(p);return p}
+const alive=rk=>S.people.filter(p=>p.alive&&p.rk===rk);
+const lover=()=>S.people.find(p=>p.alive&&(p.rk==='partner'||p.rk==='spouse'));
+const pets=()=>alive('pet');
+function log(t,cls){let g=S.log[S.log.length-1];if(!g||g.a!==S.age){g={a:S.age,l:[]};S.log.push(g)}g.l.push([t,cls||''])}
+
+function blank(o){return{v:1,pid:0,first:o.first,last:o.last,country:o.country,av:o.av,age:0,money:0,st:{h:R(65,90),v:R(75,100),s:R(25,85),l:R(25,85)},people:[],log:[],queue:[],used:{},en:5,grades:55,clubs:[],skill:{},uni:null,deg:[],job:null,retired:false,pension:0,cars:[],houses:[],debt:0,fin:null,dead:null,gen:1,tree:[],year:o.year||2010,flags:{},done:{},countries:0,peak:0}}
+function newLife(o){o=o||{};const c=o.country??R(0,COUNTRIES.length-1);
+S=blank({country:c,first:o.first||rname(c),last:o.last||rsur(c),av:o.av||{s:R(0,6),t:R(0,5),b:R(0,BGS.length-1)}});
+person('parent',R(20,38),{slot:0,call:mumWord(c),av:{s:1,t:S.av.t,b:4},rel:R(75,95)});
+person('parent',R(21,42),{slot:1,call:'Dad',av:{s:2,t:S.av.t,b:3},rel:R(70,95)});
+if(chance(55))person('sib',R(2,7),{rel:R(45,80)});
+if(chance(30)){const k=pick(['dog','cat','goldfish','tortoise']);person('pet',0,{kind:k,name:pick(PETNAMES),rel:70});}
+const rich=R(1,10);S.wealth=rich;
+log(`You were born in ${COUNTRIES[c][0]} as ${S.first} ${S.last}. ${pick(['You arrived during a thunderstorm and have been dramatic ever since.','The midwife said you had "a very thoughtful frown".','Your first act was to sneeze on a doctor.','You weighed about as much as a large melon.','It was a Tuesday. You were unimpressed.'])}`,'big');
+log(`Your family is ${rich>8?'rather well-off':rich>3?'comfortably ordinary':'short on cash but big on hugs'}.`);
+store.lives++;save()}
+
+/* ---------- effects ---------- */
+const STAT={h:['Happiness','😊','#ffd166'],v:['Health','❤️','#ff6b81'],s:['Smarts','🧠','#5bc0ff'],l:['Looks','✨','#d58cff']};
+function bump(k,d){if(d>0&&S.st[k]>75)d=Math.max(1,Math.round(d*(S.st[k]>90?.3:.5)));S.st[k]=clamp(S.st[k]+d,k==='v'&&S.age<18?8:0)}
+function applyFx(f,target){const chips=[];for(const tk of f.split(' ').filter(Boolean)){let m;
+if((m=tk.match(/^([hvslmrgp])([+-]\d+)$/))){const k=m[1],d=+m[2];
+ if(STAT[k]){bump(k,d);chips.push([STAT[k][0],d])}
+ else if(k==='m'){S.money+=d;chips.push(['Money',d,money(d)])}
+ else if(k==='r'&&target){target.rel=clamp(target.rel+d);chips.push([target.call,d])}
+ else if(k==='g'){if(S.uni||S.age<18){S.grades=clamp(S.grades+d);chips.push(['Grades',d])}}
+ else if(k==='p'&&S.job){S.job.perf=clamp(S.job.perf+d);chips.push(['Performance',d])}}
+else if(tk==='+friend'){const p=person('friend',Math.max(1,S.age+R(-1,1)),{rel:R(50,70)});log(`${p.name} is now your friend.`,'good');chips.push(['New friend: '+p.name,1,''])}
+else if(tk==='+partner'){if(!lover()&&S.age>=16){const p=newDate();p.rk='partner';S.people.push(p);p.id=++S.pid;log(`You and ${p.name} are now together.`,'good');chips.push(['New partner: '+p.name,1,''])}}
+else if(tk==='+wed'){const p=lover();if(p&&S.age>=18&&p.age>=18){p.rk='spouse';p.wed=S.age;p.engaged=false;log(`You married ${p.name}!`,'big');chips.push(['Married!',1,''])}}
+else if(tk==='+kid'||tk==='+adopt'){const c=addChild(tk==='+adopt');chips.push(['New child: '+c.name,1,''])}
+else if(tk==='raise'){if(S.job){S.job.pay=Math.min(Math.round(S.job.pay*1.1),S.job.cap);chips.push(['Pay rise',1,''])}}}
+return chips}
+function addChild(adopt){const age=adopt?R(1,6):0;const c=person('child',age,{rel:R(75,95),av:{s:R(0,5),t:S.av.t,b:R(0,BGS.length-1)}});log(adopt?`You adopted ${c.name}, age ${age}. Welcome home!`:`Your baby ${c.name} was born! Sleep is now a memory.`,'big');return c}
+/* partners: both 16-17 within a year, or both adults within a few years */
+function ageOk(a,b){if(a<16||b<16)return false;if(a<18||b<18)return Math.abs(a-b)<=1;return Math.abs(a-b)<=(Math.min(a,b)<22?3:6)}
+function newDate(){const a=S.age;let age;do{age=a+R(-5,5)}while(!ageOk(a,age));return{id:0,rk:'date',age,name:uname(S.country),call:'',rel:R(50,70),alive:true,looks:R(20,95),av:{s:R(0,6),t:R(0,5),b:R(0,BGS.length-1)},done:{},since:a}}
+/* ---------- event selection ---------- */
+function condOk(c){const a=S.age,l=lover();
+switch(c){case'school':return a>=5&&a<18;case'uni':return!!S.uni;case'job':return!!S.job&&!JOB[S.job.id].rq.pt;case'nojob':return!S.job&&!S.uni&&!S.retired;case'retired':return S.retired;
+case'partner':return!!l;case'single':return!l;case'dating':return!!l&&l.rk==='partner'&&a>=18&&l.age>=18;case'family':return alive('child').length<4&&!!l&&l.age>=18&&l.age<=46;case'married':return!!l&&l.rk==='spouse';case'parent':return true;case'sib':return alive('sib').length>0;case'friend':return alive('friend').length>0;
+case'pet':return pets().length>0;case'dog':case'cat':return pets().some(p=>p.kind===c);case'car':return S.cars.some(i=>i>0);case'house':return S.houses.length>0;case'rich':return S.money>60000;case'poor':return S.money<600}
+if(c.startsWith('child')){const[lo,hi]=(c.split(':')[1]||'0-99').split('-').map(Number);return alive('child').some(k=>k.age>=lo&&k.age<=hi)}
+return true}
+function cast(ev){const out={};for(const ph of ev.ph){let l=[];
+if(ph==='mum'||ph==='dad'){const p=S.people.find(p=>p.rk==='parent'&&p.slot===(ph==='mum'?0:1)&&p.alive);if(p)l=[p]}
+else if(ph==='parent')l=alive('parent');
+else if(ph==='partner'){const p=lover();if(p)l=[p]}
+else if(ph==='child'){const c=ev.c.find(x=>x.startsWith('child:'));const[lo,hi]=c?c.split(':')[1].split('-').map(Number):[2,99];l=alive('child').filter(k=>k.age>=lo&&k.age<=hi)}
+else if(ph==='pet'){const k=ev.c.find(x=>x==='dog'||x==='cat');l=pets().filter(p=>!k||p.kind===k)}
+else if(ph==='boss'){if(!S.job)return null;out.boss={call:S.job.boss};continue}
+else l=alive(ph);
+if(!l.length)return null;out[ph]=pick(l)}
+return out}
+function eligible(ev){return S.age>=ev.lo&&S.age<=ev.hi&&!S.used[ev.id]&&ev.c.every(condOk)}
+function queueEvent(){const pool=EVENTS.filter(eligible);
+while(pool.length){const ws=pool.map(e=>(e.c.length||e.ph.length?2.2:1)*(e.hi-e.lo<6?1.8:1));let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;while((r-=ws[i])>0&&i<pool.length-1)i++;
+const ev=pool.splice(i,1)[0],who=cast(ev);if(!who)continue;S.used[ev.id]=1;
+const ids={};for(const k in who)ids[k]=who[k].id||0;S.queue.push({k:'ev',id:ev.id,ids});return true}
+return false}
+const fill=(t,ids)=>t.replace(/\{(\w+)\}/g,(_,k)=>{if(k==='boss')return S.job?S.job.boss:'your old boss';const p=S.people.find(p=>p.id===ids[k]);return p?p.call:'someone'});
+
+/* what the modal shows for the head of the queue */
+function view(){const q=S.queue[0];if(!q)return null;
+if(q.k==='ev'){const ev=EVENTS[q.id];return{title:'Age '+S.age,text:fill(ev.t,q.ids),ch:ev.ch.map((c,i)=>({l:fill(c.l,q.ids),run:()=>{
+ let o=c.o[0];if(c.chk){const n=STAT[c.chk]?20+S.st[c.chk]*.75:+c.chk;if(!chance(n))o=c.o[1]}
+ const m=(c.l+o.t).match(/\{(\w+)\}/)||ev.t.match(/\{(\w+)\}/);const target=m&&S.people.find(p=>p.id===q.ids[m[1]]);
+ const text=fill(o.t,q.ids),chips=applyFx(o.f,target);const net=chips.reduce((a,c)=>a+Math.sign(c[1]),0);
+ log(fill(ev.t,q.ids)+' → '+fill(c.l,q.ids)+'. '+text,net>0?'good':net<0?'bad':'');return{text,chips}}}))}}
+if(q.k==='leave'){const can=S.grades>=38;return{title:'🎓 School is over!',text:`You finish school with ${gradeWord(S.grades)} grades. What now?`,ch:[
+ {l:can?'Go to university':'University (grades too low — try a night class later)',off:!can,run:()=>{S.queue.push({k:'major'})}},
+ {l:'Head straight into work',run:()=>{log('You decided to earn your own money. Check the Work tab for jobs.')}},
+ {l:'Take a gap year',run:()=>{bump('h',10);log('You took a gap year and learned to juggle. Mostly.','good')}}]}}
+if(q.k==='major')return{title:'🎓 Choose your major',text:'Pick wisely. Or don\'t — you can study again later.',grid:true,ch:Object.entries(MAJORS).map(([k,m])=>({l:`${m[2]} ${m[0]} (${m[1]} yrs)`,run:()=>{
+ S.uni={m:k,left:m[1]};S.grades=clamp(S.grades,40);if(S.job&&JOB[S.job.id].rq.pt)S.job=null;
+ const sch=S.grades>=82;S.uni.pay=sch?'sch':'loan';log(`You started a ${m[0]} degree${sch?' on a full scholarship!':' with a student loan.'}`,'big');return{text:sch?'Your grades won you a full scholarship!':'A student loan will cover the fees. You repay it gently from your salary.',chips:[]}}})).concat([{l:'Never mind',run:()=>{}}])};
+if(q.k==='note')return{title:q.title,text:q.text,ch:[{l:'Continue',run:()=>{}}]};
+return{title:'…',text:'',ch:[{l:'Continue',run:()=>{}}]}}
+function answer(i){const v=view();if(!v)return null;const c=v.ch[i];if(!c||c.off)return null;const res=c.run();S.queue.shift();check();save();return res||null}
+const gradeWord=g=>g>=82?'brilliant':g>=65?'good':g>=45?'average':g>=38?'scraped-through':'poor';
+
+/* ---------- the year ---------- */
+function deathRisk(age,h){if(age<18)return 0;const base=age<40?.0003:age<55?.0018:0;const g=Math.exp((age-87)/8.5)*.1;return clamp((base+g)*(1+Math.max(0,55-h)/22)*(h>85?.75:1),0,.9)}
+function causeOf(age){if(S.st.v<=0)return'health that had simply run out of puff';if(age>=85)return pick(['old age, peacefully, mid-nap','old age, after one last excellent biscuit','old age, while winning an argument','old age, surrounded by unfinished crosswords']);if(age>=55)return pick(['a heart that had worked very hard','a long illness, faced with good humour','a sudden illness']);return pick(['a freak incident involving a runaway cheese wheel','a rare and very sudden illness','an unfortunate meeting with a falling piano'])}
+
+function ageUp(){if(!S||S.dead||S.queue.length)return false;
+S.age++;S.year++;S.en=5;const a=S.age;S.done={};
+/* people */
+for(const p of S.people){if(!p.alive)continue;p.age++;p.done={};
+ if(p.rk==='pet'){if(p.age>PETS[p.kind][2]*(.75+Math.random()*.6)){p.alive=false;bump('h',-9);log(`${p.name} the ${PETS[p.kind][1].toLowerCase()} died after a long, spoiled life. You will miss them.`,'bad')}continue}
+ if(p.age>35&&Math.random()<deathRisk(p.age,70)&&!(p.rk==='parent'&&a<18)&&p.rk!=='child'){p.alive=false;bump('h',p.rk==='ex'?-2:p.rk==='friend'?-7:-14);
+  if(p.rk!=='ex')log(`${p.rk==='parent'?'Your '+p.call:p.rk==='sib'?'Your sibling '+p.name:p.rk==='friend'?'Your friend '+p.name:'Your '+(p.rk==='spouse'?'spouse':'partner')+' '+p.name} passed away at ${p.age}.`,'bad');
+  if(p.rk==='parent'&&!S.people.some(x=>x.rk==='parent'&&x.alive)&&a>=18){const sh=Math.round((p.estate??R(1,9)*S.wealth*800)/(1+alive('sib').length));if(sh>0){S.money+=sh;log(`You inherited ${money(sh)}.`,'big')}}continue}
+ const near=p.rk==='parent'&&a<18||p.rk==='child'&&p.age<18||p.rk==='spouse';
+ p.rel=clamp(p.rel-(near?R(0,3):R(1,6))+(p.rk==='pet'?3:0));
+ if(p.rk==='friend'&&p.rel<12&&alive('friend').length){p.alive=false;p.gone=1;log(`You and ${p.name} drifted apart.`)}
+ if((p.rk==='partner'||p.rk==='spouse')&&p.rel<22&&chance(60)){p.rk='ex';p.married=false;bump('h',-12);log(`${p.name} ${a<18?'and you decided to just be friends':'and you split up'}.`,'bad')}
+ if(p.rk==='child'){if(p.age===5)log(`${p.name} started school.`);if(p.age===18)log(`${p.name} is all grown up!`,'good')}}
+if(S.people.length>60)S.people=S.people.filter(p=>p.alive||p.rk==='parent'||p.rk==='child'||p.rk==='spouse');
+/* school */
+if(a===5)log('You started primary school.','big');
+if(a===11)log('You moved up to secondary school. The corridors are enormous.','big');
+if(a>=5&&a<18){S.grades=clamp(S.grades+(S.st.s-S.grades)*.18+R(-4,4));bump('s',R(0,2));
+ for(const c of S.clubs){const k=CLUBS.find(x=>x[0]===c);for(const s in k[3])bump(s,Math.ceil(k[3][s]/2));if(k[4])S.skill[k[4]]=clamp((S.skill[k[4]]||0)+R(5,9))}
+ if(a<8&&!alive('friend').length&&chance(50)){const p=person('friend',a,{rel:65});log(`You made a friend called ${p.name}.`,'good')}}
+if(a===18){S.clubs=[];if(S.job&&JOB[S.job.id].rq.pt)S.job=null;log('You are officially an adult. Nobody gave you a manual.','big');S.queue.push({k:'leave'})}
+/* university */
+if(S.uni&&a>18){S.grades=clamp(S.grades+(S.st.s-S.grades)*.2+R(-4,5));bump('s',R(1,4));
+ if(--S.uni.left<=0){const m=MAJORS[S.uni.m];if(S.grades>=35){S.deg.push(S.uni.m);S.queue.push({k:'note',title:'🎓 Graduation!',text:`You graduated in ${m[0]}. The hat only fell off twice.`});log(`You graduated with a degree in ${m[0]}!`,'big');bump('h',10);S.uni=null}else{S.uni.left=1;log('You have to repeat a year. The library will see a lot of you.','bad');bump('h',-8)}}}
+/* work */
+const j=S.job;
+if(j&&!JOB[j.id].rq.pt){const J=JOB[j.id];j.yrs++;j.total++;j.perf=clamp(j.perf+(55-j.perf)*.25+R(-8,10)+(S.st.s-50)/15);
+ if(j.perf>45)j.pay=Math.min(Math.round(j.pay*1.015),j.cap);
+ if(j.lvl<3&&j.yrs>=2+j.lvl&&j.perf>58&&chance(j.perf-35-j.lvl*8)){j.lvl++;j.yrs=0;j.pay=Math.min(Math.round(j.pay*MULT[j.lvl]/MULT[j.lvl-1]),j.cap);bump('h',9);log(`Promoted to ${J.t[j.lvl]}! Salary: ${money(j.pay)}.`,'big')}
+ else if(j.perf<22&&chance(45)){log(`You were let go from your job as ${J.t[j.lvl]}.`,'bad');bump('h',-12);S.job=null}
+ if(S.job&&J.rq.max&&a>J.rq.max+6&&chance(40)){log(`Your days as a ${J.t[j.lvl]} are over. Time for a new chapter.`);S.job=null}}
+if(a>=72&&S.job){retire()}
+if(a>=68&&!S.job&&!S.retired&&!S.uni){S.retired=true;S.pension=13000;log('You are now officially retired and drawing a state pension.','big')}
+finances();
+if(S.debt&&(a>=50||S.retired)){S.debt=0;log('What was left of your student loan was written off.','good')}
+/* body and mood */
+if(S.st.v>85&&a>12)bump('v',-R(0,3));if(S.st.s>85&&a>10)bump('s',-R(0,2));
+bump('h',Math.round((60-S.st.h)*.2)+R(-3,3)+(S.money<0?-4:0));
+bump('v',(a<30?R(0,2):a<50?R(-2,1):a<65?R(-3,1):a<80?R(-4,0):R(-6,0)));
+if(a<18&&S.st.v<60)bump('v',8);else if(a<60&&S.st.v<45)bump('v',R(2,6));
+if(a>13&&a<25)bump('l',R(-1,2));else if(a>40)bump('l',-R(0,2));
+if(S.st.h>=95)S.peak++;
+/* mortality */
+if(a>=18&&(Math.random()<deathRisk(a,S.st.v)||S.st.v<=0&&chance(60)||a>=116)){die(causeOf(a));return true}
+/* events */
+const n=queueEvent();if(a>3&&chance(a<20?55:35))queueEvent();
+if(!n&&!S.queue.length)log(pick(['A quiet year. You enjoyed it enormously.','Nothing much happened, apart from one excellent sandwich.','You pottered. It was superb pottering.','You watched the seasons change and had opinions about each.']));
+else if(!S.log.length||S.log[S.log.length-1].a!==a)log(pick(['Another year begins.','You blew out the candles.','Happy birthday to you.']));
+check();save();return true}
+
+function finances(){const a=S.age,inc=[],out=[];const add=(l,n)=>{if(n)inc.push([l,Math.round(n)])},sub=(l,n)=>{if(n)out.push([l,Math.round(n)])};
+const j=S.job;
+if(a<18){if(a>=7)add('Pocket money',S.wealth*4);if(j){add('Part-time job',j.pay);sub('Snacks and fun',j.pay*.5)}}
+else{
+ if(j)add('Salary after tax',j.pay>100000?78000+(j.pay-100000)*.55:j.pay*.78);
+ else if(S.retired)add('Pension',S.pension);
+ else if(S.uni){add('Student loan & grants',9000);if(S.uni.pay==='loan')S.debt+=9000}
+ else add('Support payments',9500);
+ const home=alive('parent').length&&a<23&&!S.houses.length&&(!j||S.uni);const sp=lover();
+ let live=S.uni?9000:home?2500:S.houses.length?7000:(j||S.retired)?12500:9000;if(sp&&sp.rk==='spouse')live*=.7;sub('Living costs',live);
+ sub('Children',alive('child').filter(c=>c.age<18).length*3000);
+ sub('Pets',pets().length*250);
+ sub('Cars',S.cars.reduce((t,i)=>t+CARS[i][2]*.05,0));
+ sub('Home upkeep',S.houses.reduce((t,h)=>t+HOUSES[h.i][2]*.008,0));
+ for(const h of S.houses){if(h.loan>0){const pay=Math.min(h.loan*1.035,h.base/18);sub('Mortgage',pay);h.loan=Math.max(0,Math.round(h.loan*1.035-pay))}h.val=Math.min(h.base*2,Math.round(h.val*(1+R(-2,4)/100)))}
+ if(S.debt>0&&j){const r=Math.min(S.debt,Math.max(0,(j.pay-22000)*.08));sub('Student loan repayment',r);S.debt=Math.round(S.debt-r)}
+ let net=inc.reduce((t,x)=>t+x[1],0)-out.reduce((t,x)=>t+x[1],0);
+ /* lifestyle creep keeps savings believable */
+ if(net>0)sub('Treats & lifestyle',net*(net>60000?.55:.4)+(S.money>1200000?(S.money-1200000)*.04:0));
+ else if(S.money>1200000)sub('Treats & lifestyle',(S.money-1200000)*.04);}
+const net=inc.reduce((t,x)=>t+x[1],0)-out.reduce((t,x)=>t+x[1],0);
+S.money=Math.round(S.money+net);S.fin={inc,out,net};
+if(S.money<-25000){S.money=0;S.houses=[];S.cars=[];bump('h',-15);log('The debts piled up. You sold everything and started again from zero.','bad')}
+for(const p of alive('parent'))if(p.age===65)p.estate=R(1,12)*S.wealth*900}
+
+function retire(){const j=S.job;if(!j)return;S.pension=Math.round(Math.min(60000,11000+j.pay*.28+j.total*120));log(`You retired as ${JOB[j.id].t[j.lvl]} on a pension of ${money(S.pension)}.`,'big');S.job=null;S.retired=true;bump('h',8)}
+
+/* ---------- net worth, achievements, death ---------- */
+const worth=()=>S.money+S.cars.reduce((t,i)=>t+CARS[i][2]*.5,0)+S.houses.reduce((t,h)=>t+h.val-h.loan,0)-S.debt;
+const ACH=[
+['walk','🐣','Born Ready','Start a life',()=>true],['pal','🤝','Popular','Have 5 friends at once',()=>alive('friend').length>=5],['brain','🧠','Big Brain','Reach 100 Smarts',()=>S.st.s>=100],['fit','💪','Unstoppable','Reach 100 Health as an adult',()=>S.age>=18&&S.st.v>=100],
+['joy','🌈','Pure Joy','Reach 100 Happiness',()=>S.st.h>=100],['glow','🌟','Dazzling','Reach 95 Looks',()=>S.st.l>=95],['grad','🎓','Graduate','Earn a degree',()=>S.deg.length>0],['dbl','📚','Forever Student','Earn two degrees',()=>S.deg.length>1],
+['work','💼','First Payslip','Get a job',()=>!!S.job],['top','👑','Top of the Ladder','Reach the highest job level',()=>S.job&&S.job.lvl===3],['astro','🚀','To the Stars','Become an astronaut',()=>S.job&&S.job.id==='astro'],['star','🎤','Famous-ish','Reach level 3 as actor, musician, model or author',()=>S.job&&S.job.lvl>=2&&/actor|music|model|author/.test(S.job.id)],
+['k10','💰','Five Figures','Save 10,000',()=>S.money>=1e4],['k100','🏦','Six Figures','Save 100,000',()=>S.money>=1e5],['mil','💎','Millionaire','Be worth a million',()=>worth()>=1e6],
+['home','🏠','Homeowner','Buy a home',()=>S.houses.length>0],['castle','🏰','Lord of the Silly Manor','Own the mansion',()=>S.houses.some(h=>h.i===5)],['wheels','🚗','Wheels','Own a car',()=>S.cars.some(i=>i>0)],
+['love','💞','Sweethearts','Find a partner',()=>!!lover()],['wed','💍','Just Married','Get married',()=>lover()&&lover().rk==='spouse'],['gold','🥇','Golden Couple','Be with your spouse for 40 years',()=>{const l=lover();return l&&l.rk==='spouse'&&S.age-l.wed>=40}],
+['kid','🍼','New Arrival','Have a child',()=>alive('child').length>0],['brood','🚌','Minibus Required','Have 4 children',()=>alive('child').length>=4],
+['pet','🐶','Best Friend','Adopt a pet',()=>pets().length>0],['zoo','🦁','Home Zoo','Keep 4 pets at once',()=>pets().length>=4],
+['club','🏫','Joiner','Join two clubs',()=>S.clubs.length>=2],['maestro','🎼','Maestro','Master any hobby (100)',()=>Object.values(S.skill).some(v=>v>=100)],['poly','🎨','Renaissance Person','Reach 50 in four hobbies',()=>Object.values(S.skill).filter(v=>v>=50).length>=4],
+['trip','🧳','Globetrotter','Take 8 trips',()=>S.countries>=8],['kind','💛','Good Egg','Volunteer 10 times',()=>(S.flags.vol||0)>=10],
+['o80','🎂','Eighty!','Reach age 80',()=>S.age>=80],['o100','💯','Centenarian','Reach age 100',()=>S.age>=100],['dyn','🌳','Dynasty','Play a third generation',()=>S.gen>=3]];
+let freshAch=[];
+function check(){if(!S)return;for(const a of ACH)if(!store.ach[a[0]]&&a[4]()){store.ach[a[0]]=1;freshAch.push(a);log(`🏆 Achievement: ${a[2]}`,'big')}}
+
+function die(cause){const a=S.age,job=S.job?JOB[S.job.id].t[S.job.lvl]:S.retired?'happily retired':a<23&&S.uni?'student':'free spirit';
+const l=lover(),kids=S.people.filter(p=>p.rk==='child'),friends=alive('friend').length,best=Object.entries(S.skill).sort((x,y)=>y[1]-x[1])[0];
+const love=alive('parent').concat(alive('sib'),alive('friend'),alive('child'),pets(),l?[l]:[]);const avg=love.length?love.reduce((t,p)=>t+p.rel,0)/love.length:0;
+const lines=[`${S.first} ${S.last} of ${country()[0]} died aged ${a} of ${cause}.`,
+`${a<40?'Gone far too soon, they':'They'} will be remembered as ${a>=65&&S.retired?'a proud retiree':'a '+job}${S.deg.length?' with a degree in '+S.deg.map(d=>MAJORS[d][0]).join(' and '):''}.`,
+kids.length?`They raised ${kids.length} ${kids.length>1?'children':'child'}: ${kids.map(k=>k.name).join(', ')}.`:'They had no children, but plenty of stories.',
+l?`${l.name} ${l.rk==='spouse'?'was their beloved spouse':'was their partner'}.`:'',
+best&&best[1]>30?`Friends say they were ${best[1]>75?'astonishingly':'surprisingly'} good at ${best[0]}.`:'',
+avg>65?'Dearly loved, they leave a very full house of mourners.':friends?'A small, loyal crowd came to say goodbye, and there was cake.':'The local pigeons observed a minute of silence.',
+pick(['Their last recorded words were about snacks.','Their wish: "No sad songs. Kazoos only."','They leave behind one very confusing drawer of cables.','Their secret recipe went with them. It was mostly butter.'])].filter(Boolean);
+const score=Math.round(Math.min(a,100)+S.st.h/2+clamp(worth()/5000,0,150)+kids.length*8+S.deg.length*10+(S.job?S.job.lvl*10:S.retired?15:0)+Object.keys(store.ach).length*3);
+const rec={name:S.first+' '+S.last,age:a,job,spouse:l?l.name:'',kids:kids.map(k=>k.name),born:S.year-a,em:face(S.av,a),bg:S.av.b};
+const newBest=score>store.best;if(newBest)store.best=score;
+S.tree.push(rec);S.dead={lines,score,newBest,worth:Math.round(worth())};S.queue=[];log(`💐 You died aged ${a}.`,'big');check();save()}
+
+function heirs(){return S.dead?S.people.filter(p=>p.rk==='child'&&p.alive):[]}
+function continueAs(id){const k=heirs().find(p=>p.id===id);if(!k)return false;const P=S,kids=heirs(),sp=P.people.find(p=>p.alive&&p.rk==='spouse'||p.alive&&p.rk==='partner');
+const estate=Math.max(0,P.dead.worth),share=Math.round((estate>200000?200000+(estate-200000)*.6:estate)*(sp?.6:1)/kids.length);
+S=blank({country:P.country,first:k.name,last:P.last,av:{s:k.av.s,t:P.av.t,b:k.av.b},year:P.year});
+S.gen=P.gen+1;S.tree=P.tree;S.age=k.age;S.wealth=clamp(Math.round(estate/40000)+3,1,10);S.st.s=clamp(Math.round((P.st.s+R(25,90))/2));S.money=Math.min(share,3000000);
+const meCall=P.av.s===0||P.av.s===3?P.first:[1,4,6,7].includes(P.av.s)?mumWord(P.country):'Dad';
+if(sp){let c=meCall===mumWord(P.country)?'Dad':mumWord(P.country);if(meCall===P.first)c=sp.name;person('parent',sp.age,{name:sp.name,call:c,av:sp.av,rel:R(70,90),slot:meCall===mumWord(P.country)?1:0})}
+for(const s of kids)if(s!==k)person('sib',s.age,{name:s.name,av:s.av,rel:R(45,80)});
+if(S.age>=6)for(let i=R(1,2);i--;)person('friend',Math.max(1,S.age+R(-1,1)),{});
+const a=S.age;S.grades=S.st.s;if(a>18){if(a>=22&&chance(S.st.s-15)){S.deg.push(pick(Object.keys(MAJORS)))}}
+log(`You are ${k.name}, carrying on the ${P.last} family story at age ${a}.`,'big');if(share)log(`${meCall===P.first?P.first:'Your '+meCall} left you ${money(share)}${a<18?', kept safe for you':''}.`,'good');
+if(a===18)S.queue.push({k:'leave'});store.lives++;check();save();return true}
+/* ---------- panels (data only, so they can be tested headlessly) ---------- */
+const need=(cost)=>S.en<1?'No energy left — Age +1':cost>0&&S.money<cost?'Not enough money':'';
+function act(o){ /* o: {i,t,d,cost,why,fn,free} */
+const why=o.why||(o.free?'':need(o.cost||0));
+return{i:o.i,t:o.t,d:why&&!o.keep?why:o.d,bar:o.bar,off:!!why,run:o.fn&&(()=>{if(!o.free)S.en--;if(o.cost)S.money-=o.cost;const m=o.fn();check();save();return m})}}
+const once=(key,obj=S)=>obj.done[key]?'Done this year':'';
+const nav=(i,t,d,sub,bar)=>({i,t,d,sub,bar});
+const info=(i,t,d,bar)=>({i,t,d,bar,info:true});
+function gain(fx,target){return applyFx(fx,target).map(c=>c[0]+(c[2]!==undefined?'':(c[1]>0?' ▲':' ▼'))).join('  ')}
+const jobTitle=()=>S.job?JOB[S.job.id].t[S.job.lvl]:S.uni?MAJORS[S.uni.m][0]+' student':S.retired?'Retired':S.age<5?'Professional baby':S.age<18?(S.age<11?'Primary school pupil':'Secondary school student'):'Unemployed';
+
+function jobWhy(J){const r=J.rq,a=S.age,min=r.age||18;if(a<min)return'Age '+min+'+';if(r.max&&a>r.max)return'Age limit '+r.max;
+if(r.deg&&!r.deg.some(d=>S.deg.includes(d)))return'Degree: '+r.deg.slice(0,3).map(d=>MAJORS[d][0]).join(' / ');
+for(const k of['s','v','l'])if(r[k]&&S.st[k]<r[k])return STAT[k][0]+' '+r[k]+'+';
+if(r.sk&&(S.skill[r.sk[0]]||0)<r.sk[1])return r.sk[0]+' skill '+r.sk[1]+'+';return''}
+function applyJob(J){S.done['job'+J.id]=1;const pt=J.rq.pt;
+let odds=92*(J.rq.odds||1)+(S.st.s-50)/5;if(S.retired)odds-=30;if(!pt&&!chance(odds)){bump('h',-4);const m=`Your application to be a ${J.t[0]} was politely rejected.`;log(m,'bad');return m}
+const pay=pt?J.pay:Math.round(J.pay*(.94+Math.random()*.14));
+S.job={id:J.id,lvl:0,pay,cap:Math.round(J.pay*3.6),perf:55,yrs:0,total:0,boss:uname(S.country)};S.retired=false;bump('h',7);const m=`You got a job as a ${J.t[0]}! ${money(pay)} a year.`;log(m,'good');return m}
+
+function panelWork(){const a=S.age,secs=[];
+if(a<5)return[{h:'Too young',items:[info('🍼','No career yet','Your current job is napping.')]}];
+if(a<18){secs.push({h:'School',items:[info('🏫',jobTitle(),'Grades: '+gradeWord(S.grades),S.grades),
+ act({i:'📖',t:'Study harder',d:'Grades and Smarts up',why:once('study'),fn:()=>{S.done.study=1;return gain('g+9 s+3 h-2')}}),
+ act({i:'💭',t:'Daydream in class',d:'Happier, grades slip',why:once('dream'),fn:()=>{S.done.dream=1;return gain('g-6 h+7')}}),
+ act({i:'🙋',t:'Help a classmate',d:'Kindness counts',why:once('help'),fn:()=>{S.done.help=1;return gain(chance(40)?'h+4 +friend':'h+5 s+2 g+2')}})]});
+ secs.push({h:`Clubs (${S.clubs.length}/2)`,items:CLUBS.map(c=>{const has=S.clubs.includes(c[0]);return act({i:c[1],t:c[2],d:has?'Member — tap to leave':'Join',keep:has,free:has,why:!has&&S.clubs.length>=2?'Two clubs max':'',fn:()=>{if(has){S.clubs=S.clubs.filter(x=>x!==c[0]);return'You left '+c[2]+'.'}S.clubs.push(c[0]);log('You joined '+c[2]+'.','good');return'Joined '+c[2]+'!'}})})})}
+else{const items=[];
+ if(S.uni){items.push(info('🎓',MAJORS[S.uni.m][0],`${S.uni.left} year(s) left · grades ${gradeWord(S.grades)}`,S.grades),
+  act({i:'📖',t:'Study hard',d:'Grades and Smarts up',why:once('study'),fn:()=>{S.done.study=1;return gain('g+10 s+3 h-3')}}),
+  act({i:'🎉',t:'Enjoy campus life',d:'Happiness up',why:once('campus'),fn:()=>{S.done.campus=1;return gain(chance(40)?'h+8 g-4 +friend':'h+9 g-4')}}),
+  act({i:'🚪',t:'Drop out',d:'Leave your course',free:1,fn:()=>{S.uni=null;log('You left university to find your own path.');return'You dropped out.'}}))}
+ const j=S.job;if(j){const J=JOB[j.id];items.push(info(J.em,J.t[j.lvl],`${money(j.pay)} a year · boss: ${j.boss}`),info('📊','Performance',`${j.total} year(s) in this job`,j.perf),
+  act({i:'🔥',t:'Work extra hard',d:'Better performance, tiring',why:once('hard'),fn:()=>{S.done.hard=1;return gain('p+14 v-3 h-3')}}),
+  act({i:'🛋️',t:'Take it easy',d:'Relax a bit',why:once('easy'),fn:()=>{S.done.easy=1;return gain('p-10 h+6 v+2')}}),
+  act({i:'💵',t:'Ask for a raise',d:'Better with high performance',why:once('raise'),fn:()=>{S.done.raise=1;if(chance(j.perf-25)){gain('raise h+6');log(`Raise granted! Now ${money(j.pay)}.`,'good');return'Raise granted!'}gain('p-4 h-4');return'"Not this year." Ouch.'}}),
+  act({i:'👋',t:'Quit',d:'Hand in your notice',free:1,fn:()=>{log(`You quit your job as a ${J.t[j.lvl]}.`);S.job=null;return'You quit. Freedom!'}}));
+  if(a>=55)items.push(act({i:'🏖️',t:'Retire',d:'Collect your pension',free:1,fn:()=>{retire();return'Happy retirement!'}}))}
+ if(!j&&!S.uni)items.push(info('🧾',jobTitle(),S.retired?'Pension '+money(S.pension)+' a year':'Pick a job below'));
+ if(!S.uni)items.push(act({i:'🎓',t:'Apply to university',d:'Study a new major',free:1,why:S.grades<38&&S.st.s<50?'Needs 50 Smarts (try a night class)':'',fn:()=>{S.grades=Math.max(S.grades,Math.round(S.st.s*.8));S.queue.push({k:'major'});return''}}));
+ secs.push({h:'Now',items})}
+const list=JOBS.map(x=>JOB[x[0]]).filter(J=>a<18?J.rq.pt:!J.rq.pt);
+const rows=list.map(J=>{const why=jobWhy(J),mine=S.job&&S.job.id===J.id;return{ok:!why,it:act({i:J.em,t:J.t[0],d:`${money(J.pay)} a year`,free:1,why:mine?'Your current job':why||once('job'+J.id),fn:()=>applyJob(J)})}});
+rows.sort((x,y)=>y.ok-x.ok);
+secs.push({h:a<18?'Part-time jobs':'Job board (applying is free, once a year each)',items:rows.map(r=>r.it)});return secs}
+
+const relName=p=>p.rk==='parent'?p.call+(p.call===p.name?' (parent)':''):p.name;
+const relKind=p=>({parent:'Parent',sib:'Sibling',friend:'Friend',partner:'Partner',spouse:'Spouse',ex:'Ex',child:'Child',pet:p.kind?PETS[p.kind][1]:'Pet'}[p.rk]);
+const pface=p=>p.rk==='pet'?PETS[p.kind][0]:face(p.av,p.age);
+function panelPeople(){const groups=[['Family',['parent','sib']],['Love',['spouse','partner','ex']],['Children',['child']],['Friends',['friend']],['Pets',['pet']]];const secs=[];
+const top=[act({i:'👥',t:'Make a new friend',d:'Put yourself out there',why:once('newf')||(S.age<3?'Age 3+':''),fn:()=>{S.done.newf=1;if(chance(70))return gain('+friend h+3');gain('h-2');return'You said hello. They were on the phone.'}})];
+if(S.age>=16&&!lover())top.push(act({i:'💘',t:'Find a date',d:S.age<18?'Meet someone your own age':'Meet someone new',why:once('date'),fn:()=>{S.done.date=1;const d=newDate();S.cand=d;return{sub:panelDate}}}));
+secs.push({h:'Meet people',items:top});
+for(const[h,ks]of groups){const l=S.people.filter(p=>p.alive&&ks.includes(p.rk));if(l.length)secs.push({h,items:l.map(p=>Object.assign(nav(pface(p),relName(p),`${relKind(p)} · age ${p.age}`,()=>panelPerson(p.id),p.rel)))})}
+return secs}
+function panelDate(){const d=S.cand;if(!d||lover())return[{h:'',items:[info('💘','Nobody new right now','Head back to People.')]}];
+return[{h:'You met someone!',items:[info(face(d.av,d.age),d.name,`Age ${d.age} · ${d.looks>70?'dazzling':d.looks>45?'cute':'charmingly odd'} · likes ${pick(['board games','kayaking','terrible puns','baking','birdwatching','space facts'])}`,d.rel),
+act({i:'💬',t:'Ask them out',d:'Fingers crossed',free:1,fn:()=>{S.cand=null;if(chance(35+S.st.l*.4+S.st.h*.15)){d.rk='partner';d.id=++S.pid;d.call=d.name;d.since=S.age;S.people.push(d);bump('h',10);const m=`You started going out with ${d.name}!`;log(m,'good');return{msg:m,back:1}}bump('h',-4);return{msg:`${d.name} just wants to be friends.`,back:1}}}),
+act({i:'🙅',t:'Not for me',d:'Maybe next year',free:1,fn:()=>{S.cand=null;return{back:1}}})]}]}
+function panelPerson(id){const p=S.people.find(x=>x.id===id&&x.alive);if(!p)return[{h:'',items:[info('🍂','Gone','They are no longer around.')]}];
+const a=S.age,items=[],k=p.rk,love=k==='partner'||k==='spouse';
+const A=(key,i,t,d,fn,cost,why)=>items.push(act({i,t,d,cost,why:why||once(key,p),fn:()=>{p.done[key]=1;return fn()}}));
+const talk=()=>pick(['the weather','socks','dreams','dinner','the best biscuit','a very long film','nothing at all, happily']);
+if(k==='pet'){A('play','🎾','Play','Fun for both',()=>gain('r+12 h+6 v+1',p));A('treat','🦴','Give a treat','Instant popularity',()=>gain('r+10 h+2',p),20);A('train','🎓','Train','Teach a trick',()=>chance(60)?gain('r+6 s+2 h+4',p):`${p.name} looked at you blankly.`);
+ items.push(act({i:'🏡',t:'Rehome',d:'Find them another family',free:1,fn:()=>{p.alive=false;bump('h',-6);log(`You found ${p.name} a lovely new home.`);return{back:1,msg:'Goodbye, friend.'}}}))}
+else if(k==='ex'){A('hi','👋','Say hello','Keep it civil',()=>gain('r+6',p));if(!lover()&&ageOk(a,p.age))A('back','💞','Get back together','Are you sure?',()=>{if(chance(p.rel*.6)){p.rk='partner';p.rel=clamp(p.rel+20);log(`You and ${p.name} got back together.`,'good');return'Back together!'}return gain('h-5',p)})}
+else{
+A('chat','💬','Chat','Catch up',()=>{const t=talk();return`You chatted about ${t}. `+gain('r+7 h+1',p)});
+A('time','🎲',k==='child'&&p.age<10?'Play together':'Spend time together','Quality time',()=>gain('r+13 h+5',p));
+A('nice','🌷','Compliment','Say something lovely',()=>chance(85)?gain('r+8 h+1',p):'It came out weird. '+gain('r-4',p));
+const g=a<16?5:60;A('gift','🎁','Give a gift',money(g),()=>gain('r+12 h+2',p),g);
+A('argue','💢','Argue','About who left the lid off',()=>gain('r-14 h-4',p));
+if(k==='parent'&&a>=6&&a<26)A('ask','🪙','Ask for money','Be charming',()=>{if(chance(p.rel*.7)){const m=a<18?R(1,4)*S.wealth*2:R(2,8)*S.wealth*40;gain('m+'+m+' r-4',p);return`${p.call} gave you ${money(m)}.`}return'"Money doesn\'t grow on trees." '+gain('r-4',p)});
+if(k==='child'&&p.age>=4&&p.age<18){A('hw','📐','Help with homework','Be a hero',()=>gain('r+10 s+1',p));A('pm','🪙','Give pocket money',money(100),()=>gain('r+9',p),100)}
+if(k==='friend'&&!lover()&&ageOk(a,p.age))A('out','💘','Ask them out','Risk the friendship?',()=>{if(chance(p.rel*.6)){p.rk='partner';p.since=a;log(`You and ${p.name} are now more than friends.`,'good');return'They said yes!'+' '+gain('h+10',p)}return'Awkward! '+gain('r-12 h-6',p)});
+if(love){A('date','🌅','Go on a date','Walk, picnic or mini golf',()=>gain('r+15 h+7',p),a<18?10:60,ageOk(a,p.age)?'':'Not right now');
+ if(k==='partner'&&a>=18&&p.age>=18){if(!p.engaged)A('prop','💍','Propose','Pop the question',()=>{if(chance(p.rel-20)){p.engaged=true;bump('h',14);log(`${p.name} said yes! You are engaged.`,'big');return'They said YES!'}return'"Not yet." '+gain('r-8 h-10',p)},400,p.rel<60?'Relationship 60+':'');
+  else{const wed=(i,t,c,fx)=>A('wed'+c,i,t,money(c),()=>{p.rk='spouse';p.wed=S.age;p.rel=clamp(p.rel+12);log(`You married ${p.name}! ${fx[1]}`,'big');return gain(fx[0],p)},c);
+   wed('📝','Small registry wedding',500,['h+12','Just you, them and a very good lunch.']);wed('⛪','Big party wedding',15000,['h+22','Two hundred guests and a conga line.'])}}
+ if(a>=18&&a<=52&&p.age>=18&&(k==='spouse'||a-(p.since||a)>=2)){const nk=alive('child').length;const why=nk>=6?'The house is full':p.rel<55?'Relationship 55+':S.done.fam?'Done this year':'';
+  const baby=adopt=>{S.done.fam=1;const c=addChild(adopt);bump('h',14);return adopt?`Welcome home, ${c.name}!`:`${c.name} has arrived!`};
+  if(a<=45)A('baby','🍼','Have a baby','Start or grow your family',()=>chance(a<36?80:50)?baby(false):'No news this year. Maybe next time.',0,why);
+  A('adopt','🏠','Adopt a child','Give a child a home',()=>baby(true),1000,why)}
+ items.push(act({i:'💔',t:k==='spouse'?'Separate':'Break up',d:'End the relationship',free:1,fn:()=>{p.rk='ex';p.engaged=false;p.rel=clamp(p.rel-30);bump('h',-10);if(k==='spouse'){S.money-=Math.round(Math.max(0,S.money)*.3)}log(`You and ${p.name} broke up.`,'bad');return{back:1,msg:'It is over.'}}}))}}
+return[{h:relKind(p)+(p.engaged&&k==='partner'?' · engaged':''),items:[info(pface(p),`${relName(p)}, ${p.age}`,p.rel>75?'You are very close':p.rel>45?'Things are good':p.rel>20?'A bit distant':'Frosty',p.rel)]},{h:'Actions',items}]}
+
+function panelDo(){const a=S.age;const g=[];
+const D=(key,i,t,d,min,fx,cost,txt,max=2)=>g.push(act({i,t,d:a<min?'Age '+min+'+':d+(cost?' · '+money(cost):''),cost,why:a<min?'Age '+min+'+':(S.done[key]||0)>=max?'Enough for one year':'',fn:()=>{S.done[key]=(S.done[key]||0)+1;return(txt?txt+' ':'')+gain(fx)}}));
+D('gym','🏋️','Gym','Health and Looks up',14,'v+7 l+3 h+1',a<18?0:40);
+D('run','🏃',a<8?'Run around':'Go for a run','Free fresh air',3,'v+5 h+3');
+D('lib','📚','Library','Read something good',4,'s+5 h+1');
+D('med','🧘','Meditate','Calm the noise',7,'h+7 v+1');
+D('night','🕯️','Night class','Smarts up',16,'s+9 h-1',250);
+D('style','💈','Makeover','New look, new you',10,'l+8 h+4',a<18?15:90);
+g.push(act({i:'🩺',t:'See a doctor',d:'Get checked over'+(a<18?'':' · '+money(120)),cost:a<18?0:120,why:once('doc'),fn:()=>{S.done.doc=1;const low=S.st.v<60;gain(`v+${low?R(14,24):R(4,8)}`);return pick(['"Drink more water," says the doctor. ','You were prescribed vegetables. ','A clean bill of health, mostly. '])+'Health up.'}}));
+g.push(act({i:'🤲',t:'Volunteer',d:a<8?'Age 8+':'Help your community',why:a<8?'Age 8+':once('vol'),fn:()=>{S.done.vol=1;S.flags.vol=(S.flags.vol||0)+1;return pick(['You sorted food bank tins. ','You planted forty saplings. ','You read to a very keen audience. '])+gain('h+9 s+1')}}));
+return[{h:'Body and mind',items:g},{h:'More',items:[nav('🎯','Hobbies','Build skills',panelHobby),nav('✈️','Travel','See the world',panelTravel),nav('🐾','Pet shop','Adopt a companion',panelPets)]}]}
+function panelHobby(){return[{h:'Practise to improve',items:HOBBIES.map(h=>{const v=S.skill[h[0]]||0;return act({i:h[1],t:h[2],d:S.age<4?'Age 4+':`Skill ${v}/100`,bar:v,keep:true,why:S.age<4?'Age 4+':need(0)||((S.done['h'+h[0]]||0)>=2?'Enough':''),fn:()=>{S.done['h'+h[0]]=(S.done['h'+h[0]]||0)+1;const up=R(6,12);S.skill[h[0]]=clamp(v+up);let extra='';if(S.age>=16&&v>=70&&(h[0]==='painting'||h[0]==='cooking'||h[0]==='gardening')&&chance(25)){const m=R(2,9)*100;S.money+=m;extra=` You sold some work for ${money(m)}!`}const f=Object.entries(h[3]).map(([k,n])=>k+'+'+n).join(' ');return`Skill +${up}. `+gain(f)+extra}})})}]}
+function panelTravel(){return[{h:S.age<18?'Family trips (your parents pay)':'Where to?',items:TRIPS.map((t,i)=>{const free=S.age<18,c=free?0:t[2];const kidNo=free&&(S.age<2||i>2);return act({i:t[0],t:t[1],d:kidNo?'When you are older':free?'Ask the family':money(c),cost:c,why:kidNo?'When you are older':once('trip'),fn:()=>{S.done.trip=1;S.countries++;const f=Object.entries(t[3]).map(([k,n])=>k+'+'+n).join(' ');log(`You went on a ${t[1].toLowerCase()}. ${pick(['Superb.','You took 900 photos.','You lost one sock and gained a memory.','The snacks alone were worth it.'])}`,'good');return gain(f)}})})}]}
+function panelPets(){return[{h:'Adopt (max 5)',items:Object.entries(PETS).map(([k,p])=>{const min=k==='pony'?12:5,c=S.age<18&&k!=='pony'?0:p[3];const why=S.age<min?'Age '+min+'+':pets().length>=5?'No more room':'';return act({i:p[0],t:p[1],d:c?money(c):'Ask nicely — family pays',cost:c,why,fn:()=>{const used=pets().map(x=>x.name);const n=pick(PETNAMES.filter(x=>!used.includes(x)));person('pet',0,{kind:k,name:n,rel:70});bump('h',10);const m=`You adopted ${n} the ${p[1].toLowerCase()}!`;log(m,'good');return m}})})}]}
+
+function panelAssets(){const a=S.age,secs=[];
+const fin=S.fin,items=[info('💰','Cash',money(S.money)),info('📦','Net worth',money(worth()))];
+if(S.debt>0)items.push(info('🎓','Student loan',money(S.debt)),act({i:'✅',t:'Pay off loan',d:money(S.debt),cost:S.debt,free:1,fn:()=>{S.debt=0;return'Loan cleared!'}}));
+secs.push({h:'Money',items});
+if(fin&&(fin.inc.length||fin.out.length))secs.push({h:`Last year (${fin.net>=0?'+':''}${money(fin.net)})`,items:[...fin.inc.map(x=>info('🟢',x[0],'+'+money(x[1]))),...fin.out.map(x=>info('🔴',x[0],'-'+money(x[1])))]});
+const own=[];
+S.houses.forEach((h,ix)=>{const H=HOUSES[h.i];own.push(act({i:H[0],t:'Sell '+H[1],d:`Worth ${money(h.val)}${h.loan?' · mortgage '+money(h.loan):''}`,free:1,fn:()=>{S.money+=Math.round(h.val*.97-h.loan);S.houses.splice(ix,1);log(`You sold your ${H[1]}.`);return'Sold!'}}))});
+S.cars.forEach((i,ix)=>{const C=CARS[i];own.push(act({i:C[0],t:'Sell '+C[1],d:money(C[2]*.5),free:1,fn:()=>{S.money+=C[2]*.5;S.cars.splice(ix,1);return'Sold!'}}))});
+if(own.length)secs.push({h:'You own (tap to sell)',items:own});
+secs.push({h:'Garage',items:CARS.map((C,i)=>act({i:C[0],t:C[1],d:money(C[2]),cost:C[2],free:1,why:a<C[4]?'Age '+C[4]+'+':S.cars.length>=4?'Garage full':S.money<C[2]?money(C[2])+' needed':'',fn:()=>{S.cars.push(i);bump('h',C[3]);log(`You bought a ${C[1]}.`,'good');return'Vroom!'}}))});
+secs.push({h:'Property (20% deposit, needs a job for a mortgage)',items:HOUSES.map((H,i)=>{const dep=H[2]*.2,full=S.money>=H[2];const inc=S.job?S.job.pay:0;
+const why=a<18?'Age 18+':S.houses.length>=3?'Three homes is plenty':S.money<dep?`Deposit ${money(dep)} needed`:!full&&inc*7<H[2]-dep?'Salary too low for mortgage':'';
+return act({i:H[0],t:H[1],d:`${money(H[2])} · ${full?'pay in full':'deposit '+money(dep)}`,free:1,why,fn:()=>{const paid=full?H[2]:dep;S.money-=paid;S.houses.push({i,base:H[2],val:H[2],loan:H[2]-paid});bump('h',H[3]);log(`You moved into a ${H[1]}!`,'big');return'Keys in hand!'}})})});
+return secs}
+function panelAwards(){return[{h:`Achievements ${Object.keys(store.ach).length}/${ACH.length}`,items:ACH.map(a=>info(store.ach[a[0]]?a[1]:'🔒',a[2],a[3]))}]}
+function panelMenu(){return[{h:'This life',items:[info('🌳',`Generation ${S.gen}`,`Best life score: ${store.best} · lives lived: ${store.lives}`),...S.tree.map(t=>info(t.em,t.name,`${t.born}–${t.born+t.age} · ${t.job}`)),
+{i:'🔁',t:'Start a new life',d:S.sure?'Tap again to confirm — this life is lost':'Abandon this one',run:()=>{if(!S.sure){S.sure=1;return''}S=null;save();return{restart:1}}}]}]}
+const TABS={work:['💼','Work',panelWork],people:['👨‍👩‍👧','People',panelPeople],do:['🎒','Activities',panelDo],assets:['🏠','Assets',panelAssets],awards:['🏆','Awards',panelAwards],menu:['☰','Menu',panelMenu]};
+/* ---------- UI ---------- */
+let stack=[],result=null,paused=false,screen='start',toastT=0,draft=null;
+let ac=null;
+function tone(f,d=.09,w='triangle',when=0,g=.07){if(store.mute||!ac||quiet)return;const o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime+when;o.type=w;o.frequency.value=f;n.gain.setValueAtTime(g,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n);n.connect(ac.destination);o.start(t);o.stop(t+d)}
+const SND={age:()=>{tone(392);tone(523,.12,'triangle',.07)},tap:()=>tone(330,.05),good:()=>{tone(523);tone(659,.1,'triangle',.08);tone(784,.16,'triangle',.16)},bad:()=>tone(160,.22,'sawtooth',0,.05),end:()=>[392,330,262,196].forEach((f,i)=>tone(f,.4,'sine',i*.28,.08))};
+function audio(){if(!ac)try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume()}
+addEventListener('pointerdown',audio,true);addEventListener('keydown',audio,true);
+
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
+function btn(html,cls,fn){const b=el('button',cls,html);b.onclick=fn;return b}
+function toast(m){if(!m)return;const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2600)}
+function flushAch(){if(freshAch.length){toast('🏆 '+freshAch.map(a=>a[2]).join(', '));freshAch=[];SND.good()}}
+
+function renderTop(){if(!S)return;const av=$('av');av.textContent=S.dead?'🕊️':face(S.av,S.age);av.style.background=BGS[S.av.b];
+$('nm').textContent=`${S.first} ${S.last} ${country()[1]}`;$('sub').textContent=`Age ${S.age} · ${jobTitle()}${S.gen>1?' · gen '+S.gen:''}`;
+const c=$('cash');c.innerHTML=esc(money(S.money))+`<small>⚡ ${S.en} energy</small>`;c.classList.toggle('neg',S.money<0);
+const st=$('stats');if(!st.children.length)for(const k in STAT)st.appendChild(el('div','st',`<div><span>${STAT[k][1]} <span class="stl">${STAT[k][0]}</span></span><b></b></div><div class="bar"><i style="background:${STAT[k][2]}"></i></div>`));
+Object.keys(STAT).forEach((k,i)=>{const e=st.children[i];e.title=STAT[k][0];e.querySelector('b').textContent=Math.round(S.st[k]);e.querySelector('i').style.width=S.st[k]+'%'})}
+function renderLog(){const L=$('log');L.innerHTML=S.log.slice(-60).map(g=>`<div class="yr"><h4>Age ${g.a}${g.a===0?' · newborn':''}</h4>${g.l.map(x=>`<p class="${x[1]}">${esc(x[0])}</p>`).join('')}</div>`).join('');L.scrollTop=L.scrollHeight}
+function renderNav(){const n=$('nav');n.innerHTML='';const tab=k=>{const t=TABS[k],b=btn(`<span>${t[0]}</span><b style="font-weight:500">${t[1]}</b>`,stack.length&&stack[0].k===k?'on':'',()=>openTab(k));b.title=t[1];b.dataset.tab=k;return b};
+n.append(tab('work'),tab('people'),tab('do'));const a=btn('<b>➕ Age +1</b><small>Space</small>','pri',doAge);a.id='age';a.disabled=!!(S&&(S.queue.length||S.dead));n.append(a,tab('assets'),tab('awards'),tab('menu'))}
+function renderPanel(keep){const P=$('panel');if(!stack.length){P.classList.add('hide');return}const top=stack[stack.length-1],y=keep?P.scrollTop:0;P.classList.remove('hide');P.innerHTML='';
+const ph=el('div','',`<h3>${esc(top.title)}</h3><span class="mut">⚡ ${S.en}</span>`);ph.id='ph';if(stack.length>1)ph.prepend(btn('‹ Back','',()=>{stack.pop();render()}));ph.append(btn('✕ Close','',closePanel));P.append(ph);
+for(const sec of top.fn()){if(sec.h)P.append(el('h5','',esc(sec.h)));const g=el('div','grid');for(const it of sec.items){
+ const e=el(it.info?'div':'button','it',`<span class="ic">${it.i}</span><span class="tx"><b>${esc(it.t)}</b><small>${esc(it.d||'')}</small>${it.bar!==undefined?`<div class="bar"><i style="width:${clamp(it.bar)}%;background:${it.bar>60?'#6ee7a0':it.bar>30?'#ffd166':'#ff7b8a'}"></i></div>`:''}</span>${it.sub?'<span class="mut">›</span>':''}`);
+ if(it.off)e.disabled=true;
+ if(it.sub)e.onclick=()=>{SND.tap();stack.push({k:top.k,title:it.t,fn:it.sub});render()};
+ else if(it.run)e.onclick=()=>{const r=it.run();SND.tap();if(r&&typeof r==='object'){if(r.restart){showStart();return}if(r.sub)stack.push({k:top.k,title:'Someone new',fn:r.sub});if(r.back)stack.pop();toast(r.msg)}else toast(r);flushAch();render(true)};
+ g.append(e)}P.append(g)}
+P.scrollTop=y}
+function openTab(k){if(!S||S.queue.length)return;SND.tap();if(stack.length===1&&stack[0].k===k)stack=[];else stack=[{k,title:TABS[k][1],fn:TABS[k][2]}];if(S)S.sure=0;render()}
+function closePanel(){stack=[];if(S)S.sure=0;render()}
+function modal(node){const m=$('modal');m.innerHTML='';if(!node){m.classList.add('hide');return}m.classList.remove('hide');m.append(node)}
+function renderModal(){
+if(screen==='start')return;
+if(result){const c=el('div','card',`<h2>${result.chips.some(c=>c[1]<0)&&!result.chips.some(c=>c[1]>0)?'Hmm.':'So…'}</h2><p class="q">${esc(result.text)}</p><div>${result.chips.map(c=>`<span class="chip ${c[1]>0?'up':'dn'}">${esc(c[0])}${c[2]===undefined?(c[1]>0?' +':' ')+c[1]:c[2]?' '+esc(c[2]):''}</span>`).join('')}</div>`);
+ const b=btn('Continue ⏎','ch pri',()=>{result=null;render()});c.append(b);modal(c);return}
+const v=view();if(v){stack=[];const c=el('div','card',`<h2>${esc(v.title)}</h2><p class="q">${esc(v.text)}</p>`);const box=el('div',v.grid?'grid':'');
+ v.ch.forEach((ch,i)=>{const b=btn(`${v.grid?'':`<kbd>${i+1}</kbd> `}${esc(ch.l)}`,'ch',()=>choose(i));if(ch.off)b.disabled=true;box.append(b)});c.append(box);modal(c);return}
+if(S.dead){deathScreen();return}
+modal(null)}
+function deathScreen(){const d=S.dead,c=el('div','card',`<h2>💐 In loving memory</h2>${d.lines.map((l,i)=>`<p class="${i?'mut':'q'}" style="margin-bottom:4px">${esc(l)}</p>`).join('')}
+<p style="margin:8px 0"><span class="chip">Life score ${d.score}${d.newBest?' — new best!':''}</span><span class="chip">Best ${store.best}</span><span class="chip">Estate ${esc(money(Math.max(0,d.worth)))}</span><span class="chip">🏆 ${Object.keys(store.ach).length}/${ACH.length}</span></p>
+<h5>Family tree</h5>${S.tree.map((t,i)=>`<div class="tree"><b>${t.em} ${esc(t.name)}</b> <span class="mut">gen ${i+1} · ${t.born}–${t.born+t.age} · ${esc(t.job)}</span>${t.spouse?`<div class="mut">💞 ${esc(t.spouse)}</div>`:''}${t.kids.length?`<div class="mut">👶 ${t.kids.map(esc).join(', ')}</div>`:''}</div>`).join('')}`);
+for(const k of heirs())c.append(btn(`${face(k.av,k.age)} Continue as your child, ${esc(k.name)} (${k.age})`,'ch pri',()=>{if(continueAs(k.id)){stack=[];SND.good();flushAch();render()}}));
+c.append(btn('✨ New life','ch'+(heirs().length?'':' pri'),()=>{S=null;save();showStart()}));modal(c)}
+function render(keep){if(!S||screen==='start')return;renderTop();renderLog();renderModal();renderPanel(keep);renderNav()}
+function doAge(){if(paused||screen!=='game'||result||!S||S.dead||S.queue.length)return;stack=[];ageUp();SND.age();if(S.dead)SND.end();flushAch();render()}
+function choose(i){if(paused||result)return;const r=answer(i);if(r){result=r;r.chips.reduce((a,c)=>a+Math.sign(c[1]),0)>=0?SND.good():SND.bad()}else SND.tap();flushAch();render()}
+
+function showStart(){screen='start';stack=[];result=null;const has=S&&!S.dead||S&&S.dead;
+if(!draft)draft={first:'',last:'',country:R(0,COUNTRIES.length-1),av:{s:R(0,6),t:R(0,5),b:R(0,6)}};
+const c=el('div','card',`<h2>📖 Life Story</h2><p class="mut">Live a whole life, one birthday at a time. Press <b>Age +1</b> (Space), choose with <b>1–4</b>, explore the tabs. P pause · M mute.${store.best?` Best life score: <b>${store.best}</b>.`:''}</p>`);
+if(has)c.append(btn(`▶ Continue ${esc(S.first)}, age ${S.age}`,'ch pri',()=>{screen='game';render()}));
+c.append(btn('🎲 Random life','ch'+(has?'':' pri'),()=>start({})));
+c.append(el('h5','','Or design your own'));
+const row=el('div','row');const f=el('input'),l=el('input'),sel=el('select');f.placeholder='First name';l.placeholder='Family name';f.maxLength=l.maxLength=16;f.value=draft.first;l.value=draft.last;f.oninput=()=>draft.first=f.value;l.oninput=()=>draft.last=l.value;f.style.flex=l.style.flex='1 1 110px';
+sel.innerHTML=COUNTRIES.map((x,i)=>`<option value="${i}">${x[1]} ${x[0]}</option>`).join('');sel.value=draft.country;sel.onchange=()=>draft.country=+sel.value;sel.style.flex='1 1 150px';row.append(f,l,sel);c.append(row);
+const prow=el('div','row pick');prow.style.marginTop='8px';const prev=el('div','av');const s=el('div','row pick'),t=el('div','row pick'),b=el('div','row pick');s.style.marginTop=t.style.marginTop=b.style.marginTop='6px';
+const paint=()=>{prev.textContent=face(draft.av,25);prev.style.background=BGS[draft.av.b];for(const[box,k]of[[s,'s'],[t,'t'],[b,'b']])[...box.children].forEach((x,i)=>x.classList.toggle('on',i===draft.av[k]));[...s.children].forEach((x,i)=>x.textContent=face({s:i,t:draft.av.t},25))};
+STYLES.forEach((_,i)=>s.append(btn('','',()=>{draft.av.s=i;paint()})));
+['✋',...TONES.slice(1).map(x=>'✋'+x)].forEach((e,i)=>t.append(btn(e,'',()=>{draft.av.t=i;paint()})));
+BGS.forEach((col,i)=>{const x=btn('','sw',()=>{draft.av.b=i;paint()});x.style.background=col;x.title='Colour '+(i+1);b.append(x)});
+const av=el('div','row');av.style.marginTop='8px';av.append(prev,b);c.append(av,s,t);paint();
+c.append(btn('Start this life ➜','ch pri',()=>start({first:draft.first.trim(),last:draft.last.trim(),country:draft.country,av:{...draft.av}})));
+modal(c);$('nm').textContent='Life Story';$('sub').textContent='A whole life in your pocket';$('av').textContent='📖';$('av').style.background=BGS[0];$('cash').textContent='';$('log').innerHTML='';$('panel').classList.add('hide');$('stats').innerHTML='';$('nav').innerHTML=''}
+function start(o){newLife(o);draft=null;screen='game';SND.good();flushAch();check();save();render()}
+
+function setPause(p){if(p&&screen!=='game')return;paused=p;$('pause').classList.toggle('hide',!p);if(!p)render(true)}
+$('pause').onclick=()=>setPause(false);
+$('pbtn').onclick=()=>setPause(true);
+function setMute(){store.mute=!store.mute;$('mute').textContent=store.mute?'🔇':'🔊';save()}
+$('mute').onclick=setMute;$('mute').textContent=store.mute?'🔇':'🔊';
+addEventListener('blur',()=>setPause(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
+addEventListener('keydown',e=>{const typing=/INPUT|SELECT/.test(document.activeElement&&document.activeElement.tagName);
+if(typing)return;const k=e.key.toLowerCase();
+if(k===' '||k.startsWith('arrow'))e.preventDefault();
+if(k==='m'){setMute();return}
+if(paused){if(k==='p'||k==='escape'||k===' '||k==='enter'){e.preventDefault();setPause(false)}return}
+if(k==='p'){setPause(true);return}
+if(k==='escape'){stack.length?closePanel():setPause(true);return}
+if(k.startsWith('arrow')){const box=!$('modal').classList.contains('hide')?$('modal').firstChild:stack.length?$('panel'):$('log');box.scrollTop+=k==='arrowdown'?60:k==='arrowup'?-60:0;return}
+if(screen!=='game'||e.repeat)return;
+if(result){if(k==='enter'||k===' '){e.preventDefault();result=null;render()}return}
+if(S.queue.length){const n=+k;if(n>=1&&n<=9)choose(n-1);return}
+if(k===' '||k==='enter'){e.preventDefault();doAge()}});
+/* test hooks */
+window.LifeSim={get S(){return S},get store(){return store},set quiet(v){quiet=v},newLife,ageUp,view,answer,heirs,continueAs,worth,TABS,EVENTS,JOBS,ACH};
+if(S&&S.dead){screen='game';render()}else showStart();
+
+</script></body></html>
