@@ -362,7 +362,7 @@ body.win-dragging{user-select:none}
 .mv-card .mv-desc{font-size:11px;color:var(--muted);line-height:1.4}
 
 /* ═══ BROWSER TABS ═══ */
-.bwin{display:flex;flex-direction:column;height:100%}
+.bwin{position:relative;display:flex;flex-direction:column;height:100%}
 .tabstrip{display:flex;align-items:flex-end;gap:3px;padding:6px 8px 0;background:rgba(0,0,0,0.2);overflow-x:auto;scrollbar-width:none;flex-shrink:0}
 .tabstrip::-webkit-scrollbar{display:none}
 .btab{display:flex;align-items:center;gap:7px;min-width:96px;max-width:210px;flex:1 1 170px;height:31px;padding:0 6px 0 11px;border-radius:9px 9px 0 0;font-size:11.5px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s;animation:tabIn .32s cubic-bezier(.34,1.56,.64,1);transform-origin:bottom center}
@@ -448,6 +448,15 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 body.lite .start-menu,body.perf .start-menu{background:#181824}
 .gicon b{font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}
 @media (max-height:660px){.start-recommended{display:none}}
+/* ═══ AD BLOCKER ═══ */
+.shield{position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:#4ade80;transition:background .2s}
+.shield:hover{background:rgba(255,255,255,.06)}
+.shield.off{color:var(--muted)}
+.shield b{position:absolute;right:-3px;top:-1px;min-width:15px;height:14px;padding:0 3px;border-radius:7px;background:#4ade80;color:#0b1a10;font-size:9px;line-height:14px;text-align:center;font-weight:700}
+.shield b:empty,.shield.off b{display:none}
+.shield-pop{position:absolute;right:12px;top:84px;width:250px;background:#1d1d29;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;z-index:20;box-shadow:0 14px 36px rgba(0,0,0,.5);font-size:12.5px;line-height:1.45}
+.shield-pop h4{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}.shield-pop p{color:var(--muted);margin:3px 0 11px}
+.shield-pop .tool-btn{width:100%}
 /* ═══ EXTRAS: games search, start search, tools, looks ═══ */
 .si-icon svg,.rec-icon svg{width:21px;height:21px}
 .rec-icon img{width:20px;height:20px;border-radius:4px}
@@ -839,6 +848,7 @@ async function initProxy(){
     if(sw&&sw.state!=="activated"){
       await new Promise(r=>{sw.addEventListener("statechange",function(){if(this.state==="activated")r()});setTimeout(r,5000)});
     }
+    sendAdblock(reg);
     // (The page itself is outside the worker's /service/ scope, so there's no "controller" to wait for —
     //  the old 3-second wait here was pure delay on every visit.)
     // Connect straight to our own relay; only go hunting for a fallback if it turns out to be unreachable.
@@ -1666,6 +1676,7 @@ function syncToolbar(){
   const t=bTabs.find(x=>x.id===bActive);
   const bar=document.querySelector(".bwin .browser-url");
   if(bar&&document.activeElement!==bar)bar.value=t&&t.url?t.url:"";
+  updateShield();
   const w=browserWin();if(!w)return;
   const label=t&&t.url?(t.title||hostOf(t.url)):"New Tab";
   w.title="Browser — "+label;
@@ -1817,6 +1828,7 @@ function openBrowser(url){
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
         <input class="browser-url" placeholder="Search or paste a URL..." onkeydown="if(event.key==='Enter')browserNav(this.value)">
+        <button class="shield" id="shield" onclick="toggleShieldPop(event)" title="Ad blocker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.500 4.500 5.500v6c0 4.700 3.100 8.300 7.500 10 4.400-1.700 7.500-5.300 7.500-10v-6z"/><path class="tick" d="m8.800 11.800 2.300 2.300 4.200-4.400"/></svg><b></b></button>
         <button class="browser-bookmark-btn" onclick="bookmarkCurrent()" title="Add to desktop">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
         </button>
@@ -1828,6 +1840,42 @@ function openBrowser(url){
   newTab(url);
   return wid;
 }
+
+// ═══ Ad blocker (runs inside the proxy's service worker, see proxy/adblock) ═══
+let adCounts={},adOff=[];
+try{adOff=JSON.parse(localStorage.getItem("mathspot_ab_off")||"[]")}catch(e){}
+const adblockOn=()=>localStorage.getItem("mathspot_ab")!=="off";
+// "www.bbc.co.uk" → "bbc.co.uk", "play.xumo.com" → "xumo.com"
+function siteOf(u){const h=hostOf(u).split("."),n=h.length>2&&h[h.length-1].length===2&&/^(com?|org|net|gov|ac|edu)$/.test(h[h.length-2])?3:2;return h.slice(-n).join(".")}
+function sendAdblock(reg){
+  const go=r=>{const w=r&&(r.active||r.waiting||r.installing);if(w)w.postMessage({mathspotAdblock:{on:adblockOn(),off:adOff}})};
+  if(reg)go(reg);else if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration("/service/").then(go).catch(()=>{});
+}
+try{new BroadcastChannel("mathspot-ab").onmessage=e=>{if(e.data&&e.data.counts){adCounts=e.data.counts;updateShield()}}}catch(e){}
+const shieldSite=()=>{const t=bTabs.find(x=>x.id===bActive);return t&&t.url?siteOf(t.url):""};
+function updateShield(){
+  const b=document.getElementById("shield");if(!b)return;
+  const h=shieldSite(),off=!adblockOn()||adOff.includes(h),n=adCounts[h]||0;
+  b.classList.toggle("off",off);b.querySelector("b").textContent=n?(n>99?"99+":n):"";
+  b.title=off?"Ad blocker is off here":"Ad blocker is on"+(n?" ("+n+" blocked)":"");
+  b.querySelector(".tick").setAttribute("d",off?"M8.500 8.500l7 7":"m8.800 11.800 2.300 2.300 4.200-4.400");
+}
+function closeShieldPop(){const p=document.getElementById("shield-pop");if(p)p.remove()}
+function toggleShieldPop(e){
+  e.stopPropagation();if(document.getElementById("shield-pop")){closeShieldPop();return}
+  const h=shieldSite(),on=adblockOn(),off=adOff.includes(h),n=adCounts[h]||0,p=document.createElement("div");
+  p.id="shield-pop";p.className="shield-pop";p.onclick=x=>x.stopPropagation();
+  p.innerHTML=!on?`<h4>Ad blocker is off</h4><p>Ads and pop-ups will show on every site.</p><button class="tool-btn accent" onclick="setAdblock(true)">Turn it on</button>`
+    :!h?`<h4>Ad blocker is on</h4><p>Open a site and it starts blocking ads and pop-ups.</p><button class="tool-btn" onclick="setAdblock(false)">Turn off everywhere</button>`
+    :off?`<h4>Off for ${esc(h)}</h4><p>Ads show on this site.</p><button class="tool-btn accent" onclick="toggleSiteAds()">Turn on for this site</button>`
+    :`<h4>On for ${esc(h)}</h4><p>${n?n+(n===1?" ad or tracker":" ads and trackers")+" blocked.":"Nothing blocked here yet."} If a video or page won't load, turn it off for this site.</p><button class="tool-btn" onclick="toggleSiteAds()">Turn off for this site</button>`;
+  document.querySelector(".bwin").appendChild(p);
+}
+document.addEventListener("click",closeShieldPop);
+window.addEventListener("blur",closeShieldPop);
+function saveAdblock(){localStorage.setItem("mathspot_ab_off",JSON.stringify(adOff));sendAdblock();updateShield();closeShieldPop();setTimeout(browserReload,150)}
+function toggleSiteAds(){const h=shieldSite();if(!h)return;adOff=adOff.includes(h)?adOff.filter(x=>x!==h):[...adOff,h];saveAdblock();toast(adOff.includes(h)?"Ad blocker is off for "+h:"Ad blocker is on for "+h)}
+function setAdblock(on){localStorage.setItem("mathspot_ab",on?"on":"off");saveAdblock()}
 
 function renderNewTab(){
   return`<div class="newtab">
@@ -2088,6 +2136,9 @@ const MOVIE_SITES=[
   {name:"Pluto TV",url:"pluto.tv",desc:"Free live channels + on-demand"},
   {name:"Plex",url:"watch.plex.tv",desc:"Free movies & shows, no account needed"},
   {name:"The Roku Channel",url:"therokuchannel.roku.com",desc:"Free movies, works in browser"},
+  {name:"Xumo Play",url:"play.xumo.com",desc:"Free live channels and movies"},
+  {name:"Fawesome",url:"fawesome.tv",desc:"Action, horror and indie movies"},
+  {name:"Internet Archive",url:"archive.org/details/moviesandfilms",desc:"Classic movies, no ads at all"},
   {name:"YouTube Movies",url:"youtube.com/feed/storefront",desc:"Free-with-ads movies on YouTube"},
   {name:"Kanopy",url:"kanopy.com",desc:"Ad-free with a library card"},
   {name:"Hoopla",url:"hoopladigital.com",desc:"Ad-free with a library card"},
@@ -2097,10 +2148,11 @@ function openMoviesWindow(){
   if(existing){if(existing.minimized)restoreWindow(existing.id);else focusWindow(existing.id);return}
   const content=`<div class="mv-wrap">
     <h2 style="font-size:19px;font-weight:600">Movies</h2>
-    <p style="font-size:12px;color:var(--muted);margin-top:3px">Free, legit streaming. Search goes to Tubi.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:3px">Free, legit streaming. "Find it free" shows which service has a movie right now.</p>
     <div class="mv-search">
       <input id="mv-q" placeholder="Search a movie or show..." onkeydown="if(event.key==='Enter')searchMovies()">
-      <button onclick="searchMovies()">Search</button>
+      <button onclick="searchMovies()">Find it free</button>
+      <button onclick="searchMovies('tubi')" style="background:rgba(255,255,255,.08)">Search Tubi</button>
     </div>
     <div class="mv-grid">${MOVIE_SITES.map(m=>`
       <div class="mv-card" onclick="openBrowser('${m.url}')">
@@ -2111,9 +2163,9 @@ function openMoviesWindow(){
   </div>`;
   createWindow({title:"Movies",icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',app:"movies",width:720,height:520,content});
 }
-function searchMovies(){
+function searchMovies(where){
   const q=document.getElementById("mv-q")?.value.trim();if(!q)return;
-  openBrowser("tubitv.com/search/"+encodeURIComponent(q));
+  openBrowser(where==="tubi"?"tubitv.com/search/"+encodeURIComponent(q):"www.justwatch.com/us/search?q="+encodeURIComponent(q));
 }
 
 // ═══════════════════════════════════════
@@ -2805,6 +2857,17 @@ function openSettings(){
             <option value="lite"${effectsMode()==="lite"?" selected":""}>Lite — fastest</option>
           </select>
         </div>
+      </div>
+      <div class="setting-section">
+        <h3>Ad blocker</h3>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Blocks ads, pop-up ads and trackers on sites you open in Browser, using uBlock Origin's filter lists. <a href="/uv/adblock-licenses.txt" target="_blank" style="color:var(--accent)">Credits</a></p>
+        <div class="setting-row"><label>Block ads</label>
+          <select onchange="setAdblock(this.value==='on')">
+            <option value="on"${adblockOn()?" selected":""}>On</option>
+            <option value="off"${adblockOn()?"":" selected"}>Off</option>
+          </select>
+        </div>
+        ${adOff.length?`<div class="setting-row"><label>Off for ${esc(adOff.slice(0,4).join(", "))}${adOff.length>4?" and "+(adOff.length-4)+" more":""}</label><button class="tool-btn" onclick="adOff=[];saveAdblock();this.parentElement.remove()">Turn back on</button></div>`:""}
       </div>
       <div class="setting-section">
         <h3>Tab Cloaking</h3>

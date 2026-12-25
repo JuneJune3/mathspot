@@ -1,0 +1,7 @@
+{
+  "name": "mathspot-adblock",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@ghostery/adblocker": "2.20.3", "esbuild": "^0.25.0" }
+}

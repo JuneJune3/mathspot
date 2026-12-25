@@ -22,3 +22,6 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 /vm/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+# Ad blocker: both files are requested with a version in the address
+/uv/adblock*
+  Cache-Control: public, max-age=2592000

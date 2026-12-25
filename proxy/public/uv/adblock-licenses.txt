@@ -1,0 +1,14 @@
+MathSpot ad blocker - open source software and filter lists used
+
+Engine: @ghostery/adblocker 2.20.3, Mozilla Public License 2.0
+  https://github.com/ghostery/adblocker
+
+Filter lists and page helpers: uBlock Origin / uAssets, GNU General Public License v3.0
+  https://github.com/uBlockOrigin/uAssets
+  https://github.com/gorhill/uBlock
+
+EasyList and EasyPrivacy, GNU General Public License v3.0 or Creative Commons Attribution-ShareAlike 3.0
+  https://easylist.to/
+
+The lists are repacked, unchanged in meaning, into adblock-<date>.bin. The build script and the source of
+adblock.js are in the site's repository under proxy/adblock. MathSpot is not affiliated with any of these projects.
