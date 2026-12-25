@@ -448,6 +448,8 @@ body.perf .desktop::before,body.perf .desktop::after,body.lite .desktop::before,
 body.lite .start-menu,body.perf .start-menu{background:#181824}
 .gicon b{font-size:30px;font-weight:700;color:rgba(255,255,255,.85)}
 @media (max-height:660px){.start-recommended{display:none}}
+#cloak-prev{display:inline-flex;align-items:center;gap:8px;max-width:220px;padding:7px 14px;border-radius:9px 9px 0 0;background:rgba(255,255,255,.09);font-size:12px}
+#cloak-prev img{width:16px;height:16px;object-fit:contain;flex-shrink:0}
 /* ═══ SITE EDITOR ═══ */
 #edit-bar{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#23232f;border:1px solid var(--accent);border-radius:12px;padding:9px 10px 9px 16px;font-size:12.5px;z-index:3500;box-shadow:0 12px 34px rgba(0,0,0,.5);max-width:calc(100vw - 24px)}
 #edit-bar button{flex-shrink:0}
@@ -739,14 +741,16 @@ const ENGINES=[
 {name:"Brave",url:"https://search.brave.com/search?q="},
 ];
 
+// Each logo has a backup address, because sites move their icon files around
+const favUrl=d=>"https://www.google.com/s2/favicons?sz=64&domain="+d;
 const CLOAKING_PRESETS=[
-{id:"default",name:"MathSpot (Default)",title:"MathSpot",icon:""},
-{id:"aboutblank",name:"about:blank Cloak",title:"",icon:""},
-{id:"google_classroom",name:"Google Classroom",title:"Classes",icon:"https://ssl.gstatic.com/classroom/favicon.png"},
-{id:"clever",name:"Clever",title:"Clever | Portal",icon:"https://assets.clever.com/assets/p-clever-favicon.ico"},
-{id:"canvas",name:"Canvas",title:"Dashboard",icon:"https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico"},
-{id:"khan",name:"Khan Academy",title:"Dashboard | Khan Academy",icon:"https://www.khanacademy.org/favicon.ico"},
-{id:"edpuzzle",name:"Edpuzzle",title:"Edpuzzle",icon:"https://edpuzzle.imgix.net/edpuzzle-logo-icon.png"},
+{id:"default",name:"MathSpot (Default)",title:"MathSpot",icons:[]},
+{id:"aboutblank",name:"about:blank Cloak",title:"",icons:[]},
+{id:"google_classroom",name:"Google Classroom",title:"Classes",icons:[favUrl("classroom.google.com"),"https://ssl.gstatic.com/classroom/favicon.png"]},
+{id:"clever",name:"Clever",title:"Clever | Portal",icons:[favUrl("clever.com"),"https://clever.com/favicon.ico"]},
+{id:"canvas",name:"Canvas",title:"Dashboard",icons:[favUrl("canvas.instructure.com"),"https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico"]},
+{id:"khan",name:"Khan Academy",title:"Dashboard | Khan Academy",icons:[favUrl("khanacademy.org"),"https://www.khanacademy.org/favicon.ico"]},
+{id:"edpuzzle",name:"Edpuzzle",title:"Edpuzzle",icons:[favUrl("edpuzzle.com")]},
 ];
 
 // Only the decoy study sites that are actually deployed (Cloudflare Pages projects on the study-resources repo)
@@ -937,30 +941,51 @@ function navigate(input){
 // ═══════════════════════════════════════
 // STEALTH
 // ═══════════════════════════════════════
+const HOME_ICON=document.querySelector("link[rel~='icon']").href;
+let lookSeq=0;
+// The look used for the tab: the chosen preset, or for about:blank the last school site picked (Google Classroom to start with)
+function cloakLook(){
+  const get=id=>CLOAKING_PRESETS.find(x=>x.id===id),p=get(localStorage.getItem("mathspot_cloak_preset")||"default")||get("default");
+  return p.id==="aboutblank"?get(localStorage.getItem("mathspot_cloak_look"))||get("google_classroom"):p;
+}
+function setTabLook(p){
+  const docs=[document],seq=++lookSeq;
+  // In the about:blank tab the site sits in a frame, so the outer tab needs the name and logo too
+  try{if(window.top!==window&&window.top.document.head)docs.push(window.top.document)}catch(e){}
+  const put=href=>docs.forEach(d=>{d.querySelectorAll("link[rel~='icon']").forEach(l=>l.remove());const l=d.createElement("link");l.rel="icon";l.href=href;d.head.appendChild(l)});
+  docs.forEach(d=>{d.title=p.title});
+  put(p.icons[0]||HOME_ICON);
+  (function check(i){
+    if(i>=p.icons.length)return;const im=new Image();
+    im.onload=()=>{if(i&&seq===lookSeq)put(p.icons[i])};im.onerror=()=>{if(seq===lookSeq)check(i+1)};im.src=p.icons[i];
+  })(0);
+}
 function applyCloak(){
-  const id=localStorage.getItem("mathspot_cloak_preset")||"default";
-  const p=CLOAKING_PRESETS.find(x=>x.id===id);
-  if(!p||id==="default"){document.title="MathSpot";return}
-  if(id==="aboutblank"){
+  const id=localStorage.getItem("mathspot_cloak_preset")||"default",p=cloakLook();
+  if(id==="aboutblank"&&window.top===window&&!sessionStorage.getItem("mathspot_cloaked")){
     // about:blank cloaking — open site in an about:blank popup
-    if(window.top===window&&!sessionStorage.getItem("mathspot_cloaked")){
-      sessionStorage.setItem("mathspot_cloaked","1");
-      const w=window.open("about:blank","_blank");
-      if(w){
-        const doc=w.document;
-        doc.open();
-        doc.write('<!DOCTYPE html><html><head><title>'+p.title+'</title>'+(p.icon?'<link rel="icon" href="'+p.icon+'">':'')+'<style>*{margin:0;padding:0}body,html{height:100%;overflow:hidden}iframe{width:100%;height:100%;border:none}</style></head><body><iframe src="'+location.href+'"></iframe></body></html>');
-        doc.close();
-        window.location.replace(localStorage.getItem("mathspot_panic_url")||"https://classroom.google.com");
-        return;
-      }
+    sessionStorage.setItem("mathspot_cloaked","1");
+    const w=window.open("about:blank","_blank");
+    if(w){
+      const doc=w.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><title>'+esc(p.title)+'</title><link rel="icon" href="'+esc(p.icons[0])+'"><style>*{margin:0;padding:0}body,html{height:100%;overflow:hidden}iframe{width:100%;height:100%;border:none}</style></head><body><iframe src="'+esc(location.href)+'" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; encrypted-media" allowfullscreen></iframe></body></html>');
+      doc.close();
+      window.location.replace(localStorage.getItem("mathspot_panic_url")||"https://classroom.google.com");
+      return;
     }
-    return;
   }
-  document.title=p.title;
-  let link=document.querySelector("link[rel~='icon']");
-  if(!link){link=document.createElement("link");link.rel="icon";document.head.appendChild(link)}
-  if(p.icon)link.href=p.icon;
+  setTabLook(p);
+}
+function pickCloak(id){
+  localStorage.setItem("mathspot_cloak_preset",id);
+  if(!["default","aboutblank"].includes(id))localStorage.setItem("mathspot_cloak_look",id);
+  if(id==="aboutblank")sessionStorage.removeItem("mathspot_cloaked");
+  applyCloak();const v=document.getElementById("cloak-prev");if(v)v.outerHTML=cloakPreview();
+}
+function cloakPreview(){
+  const p=cloakLook();
+  return `<span id="cloak-prev"><img alt="" src="${esc(p.icons[0]||HOME_ICON)}"${p.icons[1]?` data-b="${esc(p.icons[1])}" onerror="this.onerror=null;this.src=this.dataset.b"`:""}>${esc(p.title)}</span>`;
 }
 function setupPanicKey(){
   document.addEventListener("keydown",e=>{
@@ -3031,10 +3056,11 @@ function openSettings(){
         <h3>Tab Cloaking</h3>
         <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Disguise this tab to look like a school site. about:blank cloak opens in a new window.</p>
         <div class="setting-row"><label>Cloak Preset</label>
-          <select onchange="localStorage.setItem('mathspot_cloak_preset',this.value);applyCloak()">
+          <select onchange="pickCloak(this.value)">
             ${CLOAKING_PRESETS.map(p=>`<option value="${p.id}"${p.id===cloak?" selected":""}>${p.name}</option>`).join("")}
           </select>
         </div>
+        <div class="setting-row"><label>Your tab looks like</label>${cloakPreview()}</div>
       </div>
       <div class="setting-section">
         <h3>Panic Button</h3>
